@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "proposal_critic.schema.json",
+  "title": "Phase 2.1 deterministic proposal critic",
+  "type": "object",
+  "required": [
+    "schema_version", "case_count", "cases_with_findings",
+    "cases_without_generalizable_findings", "finding_count",
+    "ledger_decision_count", "enacted_decision_count",
+    "max_enacted_decisions", "replacement_characters",
+    "max_replacement_characters", "candidate_regression_case_ids",
+    "candidate_regression_decision_ids", "passed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "phase2-proposal-critic-v1"},
+    "case_count": {"type": "integer", "minimum": 1},
+    "cases_with_findings": {"type": "integer", "minimum": 0},
+    "cases_without_generalizable_findings": {"type": "integer", "minimum": 0},
+    "finding_count": {"type": "integer", "minimum": 0},
+    "ledger_decision_count": {"type": "integer", "minimum": 0},
+    "enacted_decision_count": {"type": "integer", "minimum": 0},
+    "max_enacted_decisions": {"type": "integer", "minimum": 0},
+    "replacement_characters": {"type": "integer", "minimum": 0},
+    "max_replacement_characters": {"type": "integer", "minimum": 0},
+    "candidate_regression_case_ids": {"type": "array", "uniqueItems": true},
+    "candidate_regression_decision_ids": {
+      "type": "array", "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "passed": {"const": true}
+  }
+}

@@ -1,0 +1,1 @@
+Execute one read-only SQLite SELECT query and return its column names and result rows. Use this to validate both syntax and output shape: check that the query returns only the columns requested by the question and the expected number of rows. Data-changing statements and multiple statements are rejected.

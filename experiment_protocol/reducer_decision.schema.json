@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reducer_decision.schema.json",
+  "title": "Phase 2 reducer decision",
+  "type": "object",
+  "required": ["ledger", "proposal"],
+  "additionalProperties": false,
+  "properties": {
+    "ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "decision_id",
+          "finding_ids",
+          "status",
+          "normalized_failure_mode",
+          "decision_reason",
+          "affected_path",
+          "final_rule",
+          "independent_batch_count",
+          "supporting_batch_ids",
+          "preservation_constraints",
+          "conflicts_with"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "decision_id": {"type": "string", "minLength": 1},
+          "finding_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "status": {
+            "enum": ["accepted", "merged", "rejected", "conflicting"]
+          },
+          "normalized_failure_mode": {"type": "string", "minLength": 1},
+          "decision_reason": {"type": "string", "minLength": 1},
+          "affected_path": {
+            "enum": [
+              "system_prompt.md",
+              "tools/list_tables.md",
+              "tools/list_columns_for_table.md",
+              "tools/get_column_meaning.md",
+              "tools/execute_sql.md"
+            ]
+          },
+          "final_rule": {
+            "oneOf": [
+              {"type": "string", "minLength": 1},
+              {"type": "null"}
+            ]
+          },
+          "independent_batch_count": {"type": "integer", "minimum": 1},
+          "supporting_batch_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^batch_[0-9]{3}$"
+            }
+          },
+          "preservation_constraints": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "conflicts_with": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "proposal": {"$ref": "proposal.schema.json"}
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "map_findings_v2.schema.json",
+  "title": "Phase 2.1 case-complete map findings",
+  "type": "object",
+  "required": ["batch_id", "findings", "case_dispositions"],
+  "additionalProperties": false,
+  "properties": {
+    "batch_id": {"type": "string", "pattern": "^batch_[0-9]{3}$"},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "normalized_failure_mode", "supporting_case_ids", "evidence",
+          "affected_path", "recommended_rule", "generality", "confidence",
+          "likely_benefit", "regression_risk", "preserve_behavior"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "normalized_failure_mode": {"type": "string", "minLength": 1},
+          "supporting_case_ids": {"type": "array", "minItems": 1, "uniqueItems": true},
+          "evidence": {"type": "string", "minLength": 1},
+          "affected_path": {
+            "enum": [
+              "system_prompt.md", "tools/list_tables.md",
+              "tools/list_columns_for_table.md",
+              "tools/get_column_meaning.md", "tools/execute_sql.md"
+            ]
+          },
+          "recommended_rule": {"type": "string", "minLength": 1},
+          "generality": {"enum": ["low", "medium", "high"]},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "likely_benefit": {"type": "string", "minLength": 1},
+          "regression_risk": {"type": "string", "minLength": 1},
+          "preserve_behavior": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "case_dispositions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "question_id", "finding_numbers", "no_generalizable_finding_reason",
+          "candidate_regression", "best_execute_sql_index",
+          "regression_execute_sql_index"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "question_id": {},
+          "finding_numbers": {
+            "type": "array", "uniqueItems": true,
+            "items": {"type": "integer", "minimum": 1}
+          },
+          "no_generalizable_finding_reason": {
+            "oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
+          },
+          "candidate_regression": {"type": "boolean"},
+          "best_execute_sql_index": {
+            "oneOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]
+          },
+          "regression_execute_sql_index": {
+            "oneOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": "phase1-treatment-plan-v1",
+  "protocol_version": "phase1-v1",
+  "incumbent": {
+    "tag": "phase0-baseline-a",
+    "version": 0,
+    "harness_sha256": "b901185c7bc910618fd0d574653d007ede24aeff868fdad1703dfd8954e8ba15",
+    "trace": "runs/phase0-baseline-a/v0/traces.jsonl",
+    "trace_sha256": "c782de7b80d87bb94b10e42695937e1f12b44fa30f9497af80076ad7705df6c5"
+  },
+  "dataset_sha256": "5572c7c7b2229684612d716194f16e135e8d4dc9e74102da224748574c0c24c1",
+  "fixed_budget": {
+    "failure_cases": 20,
+    "reflection_calls": 1,
+    "challenger_evaluation_questions": 77
+  },
+  "treatments": [
+    {
+      "treatment_id": "s0-first",
+      "policy": "first",
+      "seed": 0,
+      "challenger_tag": "phase1-s0-first"
+    },
+    {
+      "treatment_id": "s1-random-11",
+      "policy": "random",
+      "seed": 11,
+      "challenger_tag": "phase1-s1-random-11"
+    },
+    {
+      "treatment_id": "s1-random-29",
+      "policy": "random",
+      "seed": 29,
+      "challenger_tag": "phase1-s1-random-29"
+    },
+    {
+      "treatment_id": "s1-random-47",
+      "policy": "random",
+      "seed": 47,
+      "challenger_tag": "phase1-s1-random-47"
+    },
+    {
+      "treatment_id": "s2-stratified-11",
+      "policy": "stratified",
+      "seed": 11,
+      "challenger_tag": "phase1-s2-stratified-11"
+    },
+    {
+      "treatment_id": "s3-diverse-11",
+      "policy": "diverse",
+      "seed": 11,
+      "challenger_tag": "phase1-s3-diverse-11"
+    },
+    {
+      "treatment_id": "s3-diverse-29",
+      "policy": "diverse",
+      "seed": 29,
+      "challenger_tag": "phase1-s3-diverse-29"
+    },
+    {
+      "treatment_id": "s3-diverse-47",
+      "policy": "diverse",
+      "seed": 47,
+      "challenger_tag": "phase1-s3-diverse-47"
+    }
+  ]
+}

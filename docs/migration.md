@@ -1,0 +1,68 @@
+# Migration record
+
+On 2026-12-08, the experiment working tree from the local
+`recursive-self-improvement` repository was copied into
+[`shannonycj/exp-self-improving-agents`](https://github.com/shannonycj/exp-self-improving-agents)
+to record the work on GitHub. The destination's initial commit is retained.
+The source repository and its private local artifacts were left intact.
+
+## Provenance and scope
+
+The source HEAD was `06b059d` (`phase 1 done`). The migration also includes the
+working-tree changes beyond that commit: Phase 2 and Phase 3 implementations,
+their tests and protocols, reflection prompts, challenger snapshots, and study
+notes. These are recorded together as a migration snapshot; they do not pretend
+to preserve the original sequence of development commits.
+
+Copied material includes all root Python modules, offline tests, Markdown harness
+files under `plugins/`, protocol schemas, curated result summaries, study notes
+and their SVG figure, and the output-free trace-inspection notebook. The original
+`.notes/improve_experiment_plan.md` is published as
+[`experiment_plan.md`](experiment_plan.md). Its phase descriptions are historical
+plans; use the protocol index and recorded results to determine completion.
+
+Documentation and project metadata were updated for the destination. Explicit
+module discovery was added to `pyproject.toml` because the source's implicit
+flat-layout discovery prevented editable installation. Experiment code and
+historical prompt contents were preserved.
+
+`.gitattributes` disables automatic line-ending conversion so the original mixed
+LF/CRLF files retain their exact bytes in Git and after checkout. This matters
+because the experiment protocols record content hashes.
+
+## Excluded material
+
+- Source Git history and repository internals. A curated working-tree snapshot
+  avoids importing historical blobs that have not been reviewed for publication.
+- `data/`: questions, reference SQL, databases, schema metadata, and raw datasets.
+- `runs/`: execution traces, raw model responses, proposals with case evidence,
+  generated manifests, and transition packages. Only explicitly curated,
+  non-raw summaries under `experiment_protocol/` are published.
+- `config/.env` and all real credentials. The checked-in example contains
+  placeholders only; no credential file was copied.
+- Python caches, environments, test caches, and editor configuration.
+
+Hashes, question IDs, aggregate metrics, and generic harness instructions are
+retained to identify and explain the experiments without publishing raw inputs.
+The new Phase 3 summary extracts only aggregate metrics, usage, and provenance
+hashes from the local retrospective reports, excluding their per-case content.
+
+## Reproduction boundary
+
+A fresh clone supports offline tests immediately after dependency installation.
+Model-backed reproduction also requires the exact local corpus described by
+`experiment_protocol/dataset_manifest.json`, `data/bird-financial/schema.yaml`,
+`data/sqlite_dbs/financial.sqlite`, and a locally configured API key.
+
+To reproduce historical method comparisons, restore the referenced local traces,
+selections, and proposals under `runs/`. In particular, the Phase 3 retrospective
+source preparation reconstructs bsl77 v2 from `runs/bsl77/v0/proposal.json` and
+`runs/bsl77/v1/proposal.json`; these private artifacts are required even though
+the reconstructed source snapshot is checked in. Paths in older manifests or
+reports may refer to the original checkout; they are provenance, not portable
+input bundles. Raw data and credentials were not copied into the destination.
+
+At migration, Phase 0, Phase 1, Phase 2, its refinement, and Phase 3 retrospective
+results were present. No prospective Phase 3 confirmation artifacts were present
+in the inspected source; its commands and acceptance rule remain a planned
+follow-up, not a completed positive result. Migration itself made no model calls.

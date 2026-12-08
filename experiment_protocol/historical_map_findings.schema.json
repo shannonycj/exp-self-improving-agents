@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "historical_map_findings.schema.json",
+  "title": "Phase 3 historical map findings",
+  "type": "object",
+  "required": ["batch_id", "evidence_class", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "batch_id": {"type": "string", "pattern": "^batch_[0-9]{3}$"},
+    "evidence_class": {
+      "enum": [
+        "current_failure", "regression", "recovery",
+        "persistent_failure", "stable_correct"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "normalized_failure_mode", "supporting_case_ids", "evidence",
+          "affected_path", "recommended_rule", "generality", "confidence",
+          "likely_benefit", "regression_risk", "preserve_behavior",
+          "transition_class", "causal_link", "causal_confidence",
+          "preservation_constraint"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "normalized_failure_mode": {"type": "string", "minLength": 1},
+          "supporting_case_ids": {"type": "array", "minItems": 1, "uniqueItems": true},
+          "evidence": {"type": "string", "minLength": 1},
+          "affected_path": {
+            "enum": [
+              "system_prompt.md", "tools/list_tables.md",
+              "tools/list_columns_for_table.md",
+              "tools/get_column_meaning.md", "tools/execute_sql.md"
+            ]
+          },
+          "recommended_rule": {"type": "string", "minLength": 1},
+          "generality": {"enum": ["low", "medium", "high"]},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "likely_benefit": {"type": "string", "minLength": 1},
+          "regression_risk": {"type": "string", "minLength": 1},
+          "preserve_behavior": {"type": "string", "minLength": 1},
+          "transition_class": {
+            "enum": [
+              "current_failure", "regression", "recovery",
+              "persistent_failure", "stable_correct"
+            ]
+          },
+          "causal_link": {"type": "string", "minLength": 1},
+          "causal_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "preservation_constraint": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

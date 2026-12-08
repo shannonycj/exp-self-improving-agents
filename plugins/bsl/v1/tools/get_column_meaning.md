@@ -1,0 +1,1 @@
+Return the documented business meaning, coded-value definitions, units, and examples for one column. Use this before interpreting opaque names, filtering on domain-specific values, or choosing between columns with similar meanings (e.g. `amount` vs `balance`, `client.district_id` vs `account.district_id`).

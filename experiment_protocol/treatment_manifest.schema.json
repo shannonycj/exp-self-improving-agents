@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "treatment_manifest.schema.json",
+  "title": "Treatment manifest",
+  "type": "object",
+  "required": [
+    "schema_version", "protocol_version", "treatment_id", "model", "harness",
+    "reflection_prompt_hash", "dataset_hash", "selection", "budget", "token_usage"
+  ],
+  "properties": {
+    "schema_version": {"const": "treatment-manifest-v1"},
+    "protocol_version": {"type": "string"},
+    "treatment_id": {"type": "string"},
+    "model": {
+      "type": "object",
+      "required": ["identity", "temperature"]
+    },
+    "harness": {
+      "type": "object",
+      "required": ["tag", "version", "sha256"]
+    },
+    "reflection_prompt_hash": {"type": "string"},
+    "dataset_hash": {"type": "string"},
+    "selection": {
+      "type": "object",
+      "required": ["policy", "seed", "selected_question_ids", "batch_membership"]
+    },
+    "budget": {"type": "object", "required": ["regime", "limits"]},
+    "token_usage": {
+      "type": "object",
+      "required": ["evaluation", "reflection"]
+    }
+  }
+}

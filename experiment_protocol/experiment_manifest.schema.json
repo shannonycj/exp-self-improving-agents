@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment_manifest.schema.json",
+  "title": "Experiment manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "protocol_version",
+    "tag",
+    "dataset_hash",
+    "evaluation_population",
+    "baseline_repeatability",
+    "resource_regimes",
+    "artifact_naming"
+  ],
+  "properties": {
+    "schema_version": {"const": "experiment-manifest-v1"},
+    "protocol_version": {"type": "string"},
+    "tag": {"type": "string"},
+    "dataset_hash": {"type": "string"},
+    "evaluation_population": {"const": "all_77_fixed_questions"},
+    "baseline_repeatability": {
+      "type": "object",
+      "required": ["status"]
+    },
+    "resource_regimes": {"type": "object"},
+    "artifact_naming": {"type": "string"}
+  }
+}

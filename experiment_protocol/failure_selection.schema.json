@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "failure_selection.schema.json",
+  "title": "Phase 1 failure selection",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "feature_extractor",
+    "policy",
+    "seed",
+    "requested_sample_size",
+    "failure_count",
+    "selected_count",
+    "selected_question_ids",
+    "rationale",
+    "population_stratum_counts",
+    "selected_stratum_counts"
+  ],
+  "properties": {
+    "schema_version": {"const": "failure-selection-v1"},
+    "feature_extractor": {"const": "observable-strata-v1"},
+    "policy": {"enum": ["first", "random", "stratified", "diverse"]},
+    "seed": {"type": "integer"},
+    "requested_sample_size": {"type": "integer", "minimum": 1},
+    "failure_count": {"type": "integer", "minimum": 0},
+    "selected_count": {"type": "integer", "minimum": 0},
+    "selected_question_ids": {"type": "array", "uniqueItems": true},
+    "rationale": {"type": "array"},
+    "population_stratum_counts": {"type": "object"},
+    "selected_stratum_counts": {"type": "object"}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "paired_comparison.schema.json",
+  "title": "Paired trace comparison",
+  "type": "object",
+  "required": [
+    "schema_version", "dataset_hash", "question_count", "trace_hashes",
+    "accuracy", "paired_counts", "paired_question_ids", "rates",
+    "challenger_reason_counts", "exact_mcnemar_p_value", "transitions"
+  ],
+  "properties": {
+    "schema_version": {"const": "paired-comparison-v1"},
+    "dataset_hash": {"type": "string"},
+    "question_count": {"type": "integer", "minimum": 1},
+    "paired_counts": {
+      "type": "object",
+      "required": ["stable_correct", "regression", "recovery", "stable_wrong"]
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Execute one read-only SQLite SELECT query and return its column names and result rows. Use this to validate the final query and to inspect data during planning. Data-changing statements and multiple statements are rejected. When validating, check that the result has exactly the requested columns and the correct row shape (scalar vs list, one row vs many rows).

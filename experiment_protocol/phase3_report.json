@@ -1,0 +1,202 @@
+{
+  "schema_version": "phase3-retrospective-summary-v1",
+  "compiled_on": "2026-12-08",
+  "scope": "Retrospective closed-corpus comparison; this summary contains no raw cases, SQL, or model responses.",
+  "dataset": {
+    "schema_version": "dataset-manifest-v1",
+    "dataset_path": "data/dev.json",
+    "sha256": "5572c7c7b2229684612d716194f16e135e8d4dc9e74102da224748574c0c24c1",
+    "question_count": 77,
+    "ordered_question_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      23,
+      24,
+      25,
+      26,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      38,
+      39,
+      40,
+      44,
+      45,
+      46,
+      48,
+      49,
+      50,
+      51,
+      52,
+      55,
+      58,
+      59,
+      60,
+      63,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      72,
+      73,
+      74,
+      75,
+      76,
+      78,
+      79,
+      81,
+      82,
+      84,
+      85,
+      87,
+      88,
+      89,
+      90,
+      91,
+      93,
+      95,
+      96,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "database_ids": [
+      "financial"
+    ]
+  },
+  "incumbent": {
+    "tag": "bsl77",
+    "version": 2,
+    "correct": 71,
+    "question_count": 77
+  },
+  "treatments": [
+    {
+      "id": "h0-current",
+      "correct": 69,
+      "question_count": 77,
+      "paired_counts_vs_incumbent": {
+        "stable_correct": 65,
+        "regression": 6,
+        "recovery": 4,
+        "stable_wrong": 2
+      },
+      "net_change": -2,
+      "exact_mcnemar_p_value_vs_incumbent": 0.75390625,
+      "reflection_usage": {
+        "status": "measured",
+        "input_tokens": 24360,
+        "output_tokens": 19705,
+        "total_tokens": 44065,
+        "model_calls": 2,
+        "latency_seconds": 166.468228,
+        "calls_with_missing_usage": 0
+      },
+      "source_paired_report_sha256": "1fb57739d19444a02d4850fe481bf2c2a4b1211808799d99d7b86fec0ed30df7",
+      "source_treatment_manifest_sha256": "58a922f2c10266bf2e7df7c4f3d635cd9eb35eafce5ca32c4f98c52bc0d0333c"
+    },
+    {
+      "id": "h1-regressions",
+      "correct": 66,
+      "question_count": 77,
+      "paired_counts_vs_incumbent": {
+        "stable_correct": 64,
+        "regression": 7,
+        "recovery": 2,
+        "stable_wrong": 4
+      },
+      "net_change": -5,
+      "exact_mcnemar_p_value_vs_incumbent": 0.1796875,
+      "reflection_usage": {
+        "status": "measured",
+        "input_tokens": 33215,
+        "output_tokens": 36839,
+        "total_tokens": 70054,
+        "model_calls": 3,
+        "latency_seconds": 289.004279,
+        "calls_with_missing_usage": 0
+      },
+      "source_paired_report_sha256": "a741fe44f9a07d03cfc01788401cf0079eceead45e61bf974a2f8a6fbec61bad",
+      "source_treatment_manifest_sha256": "f568ffe57af662a30decd3b66cdd16d54200cd40b4c65bebaecc189330dc5b3d"
+    },
+    {
+      "id": "h2-recoveries",
+      "correct": 65,
+      "question_count": 77,
+      "paired_counts_vs_incumbent": {
+        "stable_correct": 63,
+        "regression": 8,
+        "recovery": 2,
+        "stable_wrong": 4
+      },
+      "net_change": -6,
+      "exact_mcnemar_p_value_vs_incumbent": 0.109375,
+      "reflection_usage": {
+        "status": "measured",
+        "input_tokens": 59677,
+        "output_tokens": 40126,
+        "total_tokens": 99803,
+        "model_calls": 4,
+        "latency_seconds": 303.120951,
+        "calls_with_missing_usage": 0
+      },
+      "source_paired_report_sha256": "a638a17a93b747aaf19f1f9419b5be2a837e19a494f3c822bb680fa4fc1f4c24",
+      "source_treatment_manifest_sha256": "4777e3d0a5bfbd0b8f9e475a457558b4a0b1cd893eae907ae569d9f079a70f3a"
+    },
+    {
+      "id": "h3-full",
+      "correct": 69,
+      "question_count": 77,
+      "paired_counts_vs_incumbent": {
+        "stable_correct": 67,
+        "regression": 4,
+        "recovery": 2,
+        "stable_wrong": 4
+      },
+      "net_change": -2,
+      "exact_mcnemar_p_value_vs_incumbent": 0.6875,
+      "reflection_usage": {
+        "status": "measured",
+        "input_tokens": 98702,
+        "output_tokens": 59588,
+        "total_tokens": 158290,
+        "model_calls": 6,
+        "latency_seconds": 457.382001,
+        "calls_with_missing_usage": 0
+      },
+      "source_paired_report_sha256": "5c69b079a2b4e63a0fefadcddbfe6cdfcf0e2fec5c2d9bdc3fca58fa109af87f",
+      "source_treatment_manifest_sha256": "85f96fb4cb3e11ea7e494b9cd9b8f02c6af8ef4bd6126ee3f317c8a466915a5d"
+    }
+  ],
+  "decision": "No arm improved on the incumbent. H3 reduced regressions relative to H0 at higher reflection cost, with the same net change. Do not adopt without prospective confirmation.",
+  "prospective_confirmation": {
+    "status": "pending_in_migrated_record",
+    "protocol": "experiment_protocol/phase3_protocol.md"
+  }
+}

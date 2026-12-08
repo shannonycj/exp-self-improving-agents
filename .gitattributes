@@ -1,0 +1,2 @@
+# Preserve exact bytes for historical experiment assets and provenance hashes.
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

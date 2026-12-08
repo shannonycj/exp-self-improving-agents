@@ -1,0 +1,106 @@
+{
+  "schema_version": "phase2-treatment-plan-v1",
+  "protocol_version": "phase2-v1",
+  "incumbent": {
+    "tag": "phase0-baseline-a",
+    "version": 0,
+    "harness_sha256": "b901185c7bc910618fd0d574653d007ede24aeff868fdad1703dfd8954e8ba15",
+    "trace": "runs/phase0-baseline-a/v0/traces.jsonl",
+    "trace_sha256": "c782de7b80d87bb94b10e42695937e1f12b44fa30f9497af80076ad7705df6c5",
+    "failure_count": 32
+  },
+  "selection": {
+    "policy": "random",
+    "seed": 29,
+    "selected_subset_size": 20,
+    "selection_sha256": "219d8a099f928129ff3fad5ae766113e94462c2ca4077f25c2b4a01885beee33"
+  },
+  "m0_measured_budget": {
+    "input_tokens": 52346,
+    "output_tokens": 5995,
+    "total_tokens": 58341,
+    "reflection_calls": 1
+  },
+  "protocol_amendments": [
+    {
+      "date": "2026-08-17",
+      "treatment": "m1-single-expanded",
+      "trigger": "The initial model response failed JSON parsing before raw response persistence was implemented.",
+      "change": "Permit one recorded retry, add safe resume, and persist raw content and response metadata for every subsequent attempt.",
+      "preservation": "Retain the initial reflection_failed manifest error in prior_errors; do not delete or replace the treatment directory."
+    },
+    {
+      "date": "2026-08-17",
+      "treatment": "m1b-single-expanded-operational",
+      "trigger": "Both recorded M1 attempts ended at exactly 7000 output tokens with finish_reason length; one returned no final content and one returned truncated JSON.",
+      "change": "Add a post-failure diagnostic single-call control over the same 32 failures with a 16000-token output ceiling and no retry.",
+      "preservation": "Keep M1 classified as budget-failed. Report M1b separately as post hoc and compare it primarily with operational-budget M3."
+    },
+    {
+      "date": "2026-08-17",
+      "treatment": "m3-mapreduce-operational",
+      "trigger": "All four M2 map attempts consumed exactly their 1500-token ceilings and returned empty content, showing that completion budgets include substantial hidden reasoning.",
+      "change": "Before M3 execution, increase each map ceiling from 2500 to 6000 tokens, increase the reducer ceiling from 6000 to 8000, and disable retries; the maximum completion budget becomes 32000 tokens.",
+      "preservation": "Keep M2 classified as equal-budget infeasible and report the M3 calibration as adaptive rather than predeclared."
+    },
+    {
+      "date": "2026-08-17",
+      "treatment": "m3-mapreduce-all-failures",
+      "trigger": "Course correction: the primary purpose of MapReduce is to review all failures, not to fit a single-call token budget.",
+      "change": "Run all 32 failures in four batches of eight with independent 32000-token map ceilings, a 32000-token reducer ceiling, thinking retained, native JSON output enabled, and no automatic retries.",
+      "preservation": "Treat earlier M2 and low-ceiling M3 runs as pilot diagnostics. Judge MapReduce on whether this operational treatment produces a safe proposal and improves the full 77-question evaluation."
+    }
+  ],
+  "treatments": [
+    {
+      "id": "m0-single-selected-subset",
+      "kind": "single",
+      "case_count": 20,
+      "source": "runs/phase1/s1-random-29",
+      "execution": "reuse"
+    },
+    {
+      "id": "m1-single-expanded",
+      "kind": "single",
+      "case_count": 32,
+      "max_output_tokens": 7000,
+      "retries": 1,
+      "execution": "run"
+    },
+    {
+      "id": "m2-mapreduce-equal-budget",
+      "kind": "mapreduce",
+      "case_count": 20,
+      "batch_size": 10,
+      "map_calls": 2,
+      "max_concurrency": 2,
+      "map_max_output_tokens_each": 1500,
+      "reducer_max_output_tokens": 4000,
+      "maximum_output_budget": 7000,
+      "execution": "run"
+    },
+    {
+      "id": "m1b-single-expanded-operational",
+      "kind": "single",
+      "case_count": 32,
+      "max_output_tokens": 16000,
+      "retries": 0,
+      "execution": "post_failure_diagnostic"
+    },
+    {
+      "id": "m3-mapreduce-all-failures",
+      "kind": "mapreduce",
+      "case_count": 32,
+      "batch_size": 8,
+      "map_calls": 4,
+      "max_concurrency": 4,
+      "map_max_output_tokens_each": 32000,
+      "reducer_max_output_tokens": 32000,
+      "maximum_output_budget": 160000,
+      "retries": 0,
+      "thinking": true,
+      "json_mode": true,
+      "execution": "primary_operational_run"
+    }
+  ]
+}

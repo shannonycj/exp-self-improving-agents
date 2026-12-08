@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phase1_treatment.schema.json",
+  "title": "Phase 1 treatment manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "protocol_version",
+    "treatment_id",
+    "method",
+    "model",
+    "incumbent",
+    "source_trace",
+    "reflection_prompt_hash",
+    "selection",
+    "usage",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {"const": "phase1-treatment-v1"},
+    "protocol_version": {"const": "phase1-v1"},
+    "status": {
+      "enum": [
+        "selection_complete",
+        "reflection_failed",
+        "complete",
+        "evaluated"
+      ]
+    }
+  }
+}

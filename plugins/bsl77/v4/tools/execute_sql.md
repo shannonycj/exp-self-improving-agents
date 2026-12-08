@@ -1,0 +1,1 @@
+Execute one read-only SQLite SELECT query and return its column names and result rows. Use this to validate the final query. When validating, compare the returned columns and rows with the exact fields the question asks for; extra columns, extra rows, or rounded/truncated values may indicate the query needs repair. Data-changing statements and multiple statements are rejected.

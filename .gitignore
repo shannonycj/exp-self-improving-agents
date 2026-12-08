@@ -1,0 +1,57 @@
+# Local benchmark inputs and generated experiment artifacts
+data/
+runs/
+*.jsonl
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-*
+*.csv
+*.tsv
+*.parquet
+*.arrow
+*.zip
+*.tar
+*.gz
+
+# Credentials and machine-local configuration
+.env
+.env.*
+!.env.example
+.envrc
+config/*
+!config/.env.example
+*credentials*.json
+*service-account*.json
+*.pem
+*.key
+.aws/
+.ssh/
+
+# Python environments, builds, caches, and test output
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+*.log
+
+# Editor and operating-system state
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
