@@ -1,0 +1,218 @@
+# Trace2Skill on AppWorld: challenge-only training round
+
+> Historical DeepSeek round report. The experiment is now
+> [closed](trace2skill-closeout-2026-12-07.md), including the later Qwen result
+> and final attribution/cost conclusions. Additional trials mentioned below
+> describe evidence that is missing, not work scheduled for this experiment.
+>
+> The subsequent [no-skill control](deepagent-no-skill-2026-12-06.md) completes
+> the three-condition comparison under the repaired runtime: 80/100 without
+> skills, 87/100 with the initial skill and 90/100 with the refined skill.
+>
+> The later [case-level analysis](trace2skill-challenge64-case-analysis-2026-12-06.md)
+> qualifies attribution of the gains, identifies semantic gaps behind two
+> forwarding passes, and accounts for the token overhead from repeated skill text.
+
+## Outcome
+
+The second round is complete. Training one skill from 64 scenario-disjoint
+`test_challenge` tasks produced **90/100 successes**, versus **87/100** for a
+fresh evaluation of the original initial skill on the fixed 100 tasks.
+There were eight improvements and five regressions: **+3 percentage points**,
+with a paired scenario-bootstrap 95% interval of **[−4, +10] percentage points**.
+This is an encouraging observation, with insufficient evidence to establish a
+reliable improvement from one stochastic comparison.
+
+| Measurement | Initial skill | Challenge-refined skill |
+|---|---:|---:|
+| Fixed-100 successes | 87/100 | 90/100 |
+| Total evaluation tokens | 47,635,735 | 57,911,378 |
+| Input tokens | 46,285,953 | 56,496,897 |
+| Output tokens | 1,349,782 | 1,414,481 |
+| Model calls | 4,091 | 4,135 |
+| Python calls | 3,216 | 3,272 |
+| Root skill words, whitespace count | 947 | 2,629 |
+
+Both arms passed 82 tasks and failed five tasks. The candidate consumed
+**21.6% more total tokens**, despite only 1.1% more model calls. No candidate
+was selected using development outcomes, and neither skill was revised using
+these evaluation results. The initial skill in `assets/` remains unchanged.
+
+## Sampling and evaluation protocol
+
+The official challenge split contains 417 tasks across 139 scenarios. A scenario
+has related task variants, so excluding only exact evaluation task IDs could
+still expose a closely related task during learning. We excluded every scenario
+represented in the fixed 100-task evaluation set. This left **117 eligible tasks
+across 39 scenarios**.
+
+A uniform sample of 64 tasks, using seed `20261206`, covers 36 scenarios. Sampling
+used task IDs only and was frozen before inspecting instructions or outcomes.
+There is **zero task overlap and zero scenario overlap** with evaluation.
+Sampling is uniform over eligible tasks; it does not force equal representation
+of scenarios. The exact IDs, source-list hashes and seed are retained in the
+[registered partition](../../configs/partitions/challenge64-seed20261206.json).
+
+The round starts from the original initial skill, not the candidate from the
+first round. It uses one combined success/failure Trace2Skill refinement, with
+the same optimizer settings, analyst/proposer/merger prompts, model client and
+consolidation logic as the first round. The official train and dev tasks supply
+no collection or learning evidence. Failure diagnostics and replays are limited
+to the explicitly registered 64-task training allowlist.
+
+Both evaluation arms use `deepseek:deepseek-flash`, the same DeepAgents
+supervisor/researcher/operator harness, four workers, a 200-model-call limit and
+a 300-Python-call limit per task. The fresh initial control was collected while
+training was collected; its accuracy was not inspected until the candidate was
+frozen. The study reused this control after exact task, model, execution,
+runtime, dependency and source-fingerprint checks.
+
+The fixed 100 tasks were inspected in the preceding experiment. This is a
+follow-up comparison on a **known evaluation set**, not an untouched holdout.
+No evaluation traces or outcomes entered this round's refinement.
+
+## Training and refinement
+
+The original skill succeeded on **47/64 training tasks (73.4%)**, leaving 17
+failures. All 64 episodes passed evidence-integrity and eligibility checks and
+fit the unchanged trace-size budget. This training sample was harder for the
+initial skill than the fixed evaluation sample in this run; membership in the
+same official split does not make their difficulty identical.
+
+The optimizer produced 168 retained lessons and 62 nonempty proposals. One
+success analysis cited nonexistent execution event IDs and was rejected. For
+16 of the 17 failed training tasks, a bounded correction changed the evaluator
+outcome from failure to success in separate fresh-world replays. The remaining
+failure did not yield a verified correction. Rejected analyses were retained as
+rejected rather than rerun to obtain a preferred proposal pool.
+
+The stable merge hierarchy consolidated the proposals into ten edits. The
+candidate root skill grew from 6,738 to 18,004 bytes. It contains general
+procedures rather than copied task-instance IDs, credentials or answers, and
+received no manual edits. A real DeepAgents graph check confirmed that all
+three agent roles could read it completely, without provider calls.
+
+In the live evaluation, the supervisor completely read the initial skill on
+81 tasks and the candidate on 87 tasks. All three roles read the skill on 77
+and 80 tasks respectively. Compatibility with skill loading does not guarantee
+that every actor chooses to load the skill in every episode.
+
+| Frozen skill | SHA-256 tree digest |
+|---|---|
+| Original initial skill | `138eb70c94ea8626e2ad8c377e43f45a098a3f11face35f976c5ad09d99ebf67` |
+| Challenge-refined candidate | `2da7c750f90b1f225f31805feb8e28ffb822d434540a5606b364f872bcc6d1e4` |
+
+## Runtime corrections and comparability
+
+Two runtime corrections were necessary before learning and evaluation could
+support this comparison:
+
+1. **Checkout timestamps.** SQLModel 0.0.50 inferred an aware timestamp type
+   for plain Python datetime annotations, whereas AppWorld uses naive local
+   timestamps. Checkout could partially mutate the world and then fail. Before
+   collection, the compatibility adapter restored legacy SQLAlchemy inference
+   for plain datetime fields, preserving explicitly aware types and explicit
+   column declarations. A public-API checkout preflight created five order items
+   in an isolated registered training world, without model calls or task scoring.
+   Both evaluation arms use this correction.
+2. **Replay clock.** The replay wrapper captured the host datetime before
+   entering AppWorld, restoring real time between snippets. A pre-refinement
+   probe observed task time in the first snippet and host time in the second.
+   Capturing the clock inside the world fixed both snippets to task time,
+   matching the solving runner. This correction was recorded before refinement
+   was prepared; it does not change the already running collection code.
+
+These are benchmark/runtime fixes rather than skill edits. The fresh paired
+control is essential: the earlier 67/100 control, the earlier 64/100 candidate
+and the historical 72% baseline are not interchangeable with this run. The
+experiment does **not** isolate the effect of changing training distribution
+relative to the first round, because the runtime also changed. Its 87-to-90
+comparison does hold runtime and training-independent solver settings fixed.
+
+The [pre-refinement amendment](../../experiments/workflows/challenge64-pre-refinement-amendment.json)
+records the replay correction, preflights, source hashes and immutable source
+archive. A [comparability check](../../experiments/diagnostics/challenge64-method-comparability.json)
+confirms that the seed, method settings, optimizer prompts, model client and
+consolidation logic match the preceding round.
+
+## Resource usage and interpretation
+
+| Phase | Recorded total tokens |
+|---|---:|
+| Training collection, 64 tasks | 36,741,973 |
+| Refinement, 210 model responses | 5,081,559 |
+| Initial control, 100 tasks | 47,635,735 |
+| Candidate evaluation, 100 tasks | 57,911,378 |
+| Total retained model usage | 147,370,645 |
+
+These are token counts, not billed dollar costs. Runtime preflights, offline
+tests and post-test audits made no model calls. Refinement usage includes
+responses associated with rejected analyses. It is separate from the additional
+10,275,643 tokens consumed by the candidate during evaluation.
+
+Input tokens increased by 22.1%, whereas output tokens increased by 4.8% and
+Python calls by 1.7%. This pattern is consistent with carrying a larger skill
+and larger accumulated contexts through repeated calls; this run does not
+isolate how much each source contributes. Median episode token usage rose from
+426,256.5 to 550,838.5. Token growth did not correspond to a measured latency
+increase: median recorded episode durations were 83.4 and 82.9 seconds, subject
+to provider and collection-time variability.
+
+For example, task `f6be291_3` asks the agent to buy items from an emailed
+checklist. Both skills passed, but the candidate used 1,661,498 tokens versus
+620,659 and made 71 Python calls versus 39. Task `66b7899_2`, a payment request
+for a delivered order, also passed in both arms, but tokens rose from 609,104 to
+1,228,981. A better aggregate score therefore does not imply that extra work
+is useful on every task.
+
+The eight gains cannot all be attributed to learned procedures. On
+`6474048_3`, the initial arm ended after one model response saying it would
+start planning, without reading the skill or executing a tool; the candidate
+completed the task. Conversely, the candidate did the same planning-only stop
+on regression `b0934aa_1`. Those two changes occur before skill-body use and
+illustrate stochastic harness/model behavior. They cancel in the net score,
+but limit claims about individual improvements.
+
+Other differences include two gains from supplying the correct empty completion
+answer after successful purchases, one loss from returning an order ID instead,
+and an answer-format loss from returning a unit-bearing string where the
+evaluator expects a number. The score measures AppWorld's exact outcome
+contracts, combining task actions and completion formatting. This report does
+not establish a causal explanation for every changed task or validate every
+semantic aspect of successful outputs.
+
+The conclusion is a **small positive accuracy signal with a clear token-use
+penalty**, rather than a demonstrated robust or cost-efficient improvement.
+Repeated paired evaluations or targeted ablations would be needed to establish
+reliability and attribute gains to specific learned guidance. No such additional
+paid runs were performed in this round.
+
+## Verification and artifacts
+
+- **65 offline tests passed**, including deterministic partitioning, leakage
+  rejection, registered replay restrictions, no-dev studies, matched control
+  reuse, naive timestamp round trips and replay-clock preservation. Ruff and
+  wheel build checks passed before refinement. Unit tests made no model calls.
+- All 264 primary collection episodes have one attempt, complete ordered events,
+  matching frozen skill identities and matching event/file evaluator outcomes.
+  Frozen run inputs, dependencies, refinement evidence, study protocol and
+  source archive were verified again after evaluation. The paired report and
+  refinement token totals recomputed exactly.
+- Training and both evaluation arms have zero missing/unscored episodes,
+  execution errors, evaluation errors or cleanup errors. Neither evaluation arm
+  reached its model/Python call limit. Static trace scans found zero known
+  checkout timestamp errors, host-bridge exceptions or internal-access flags.
+  These scans detect specified patterns, not every possible policy violation.
+- [Study report](../../experiments/studies/skill-study-20261206T092844Z-4e437081/report.json),
+  [registered protocol](../../experiments/studies/skill-study-20261206T092844Z-4e437081/protocol.json)
+  and [post-test audit with paired case inventory](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_audit.json).
+- [Refinement summary](../../experiments/refinements/trace2skill-combined-20261206T090717Z-0c497cc8/summary.json)
+  and [frozen candidate skill](../../experiments/refinements/trace2skill-combined-20261206T090717Z-0c497cc8/candidate/appworld-task-execution/SKILL.md).
+- [Workflow record](../../experiments/workflows/challenge64-trace2skill-20261206.json),
+  [training trace scan](../../experiments/diagnostics/challenge64-training-health.json),
+  [control trace scan](../../experiments/diagnostics/challenge64-control-health.json)
+  and [candidate trace scan](../../experiments/diagnostics/challenge64-candidate-health.json).
+
+Generated traces and experiment artifacts remain ignored by Git. The candidate
+is preserved separately from the original skill; completing this round requires
+no further runs or user decisions.

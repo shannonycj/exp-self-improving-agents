@@ -1,0 +1,188 @@
+{
+  "schema_version": "phase1-report-v1",
+  "protocol_version": "phase1-v1",
+  "date": "2026-08-16",
+  "treatment_plan_sha256": "9be881f00c9f7a0fe0b8b71b1c9966103c762edf276459ea26bd40c0b4c4e830",
+  "incumbent": {
+    "tag": "phase0-baseline-a",
+    "version": 0,
+    "correct": 45,
+    "question_count": 77,
+    "harness_sha256": "b901185c7bc910618fd0d574653d007ede24aeff868fdad1703dfd8954e8ba15",
+    "trace_sha256": "c782de7b80d87bb94b10e42695937e1f12b44fa30f9497af80076ad7705df6c5"
+  },
+  "treatments": [
+    {
+      "id": "s0-first",
+      "policy": "first",
+      "seed": 0,
+      "correct": 64,
+      "net_recoveries": 19,
+      "regressions": 3,
+      "recoveries": 22,
+      "reflection_tokens": 62239,
+      "evaluation_tokens": 1159746,
+      "changed_files": 3,
+      "replacement_characters": 3057,
+      "paired_report_sha256": "01ff17719b04d2dfd6ac097ebe79e2c6bc6ff1c33a521c0ddddb6c674b737f61"
+    },
+    {
+      "id": "s1-random-11",
+      "policy": "random",
+      "seed": 11,
+      "correct": 60,
+      "net_recoveries": 15,
+      "regressions": 7,
+      "recoveries": 22,
+      "reflection_tokens": 69809,
+      "evaluation_tokens": 1270793,
+      "changed_files": 3,
+      "replacement_characters": 2736,
+      "paired_report_sha256": "def74e47a9063c69f161d1345e39bea86306ea3e9c38de44fcebbb9693ad31f4"
+    },
+    {
+      "id": "s1-random-29",
+      "policy": "random",
+      "seed": 29,
+      "correct": 64,
+      "net_recoveries": 19,
+      "regressions": 1,
+      "recoveries": 20,
+      "reflection_tokens": 58341,
+      "evaluation_tokens": 1230736,
+      "changed_files": 1,
+      "replacement_characters": 2125,
+      "paired_report_sha256": "005b05840600758773a643495d7bfb2ed28216c07a7ce71bac97f94fda5469d9"
+    },
+    {
+      "id": "s1-random-47",
+      "policy": "random",
+      "seed": 47,
+      "correct": 64,
+      "net_recoveries": 19,
+      "regressions": 4,
+      "recoveries": 23,
+      "reflection_tokens": 64525,
+      "evaluation_tokens": 1220816,
+      "changed_files": 2,
+      "replacement_characters": 3127,
+      "paired_report_sha256": "54c475510e8894e8e40c9eafa34050ace51d2d7bb96b1a84519561b6eddb32a0"
+    },
+    {
+      "id": "s2-stratified-11",
+      "policy": "stratified",
+      "seed": 11,
+      "correct": 59,
+      "net_recoveries": 14,
+      "regressions": 8,
+      "recoveries": 22,
+      "reflection_tokens": 63888,
+      "evaluation_tokens": 1158072,
+      "changed_files": 1,
+      "replacement_characters": 2440,
+      "paired_report_sha256": "5080c6e560f027d7389da6df83cfc2adb9ff90c60beacb2ac063d38897fb99a7"
+    },
+    {
+      "id": "s3-diverse-11",
+      "policy": "diverse",
+      "seed": 11,
+      "correct": 59,
+      "net_recoveries": 14,
+      "regressions": 6,
+      "recoveries": 20,
+      "reflection_tokens": 73615,
+      "evaluation_tokens": 1093083,
+      "changed_files": 1,
+      "replacement_characters": 2836,
+      "paired_report_sha256": "85393c0a4fbe40965cb0312de8dc3262868207689aa9c5aa555704628ff431f4"
+    },
+    {
+      "id": "s3-diverse-29",
+      "policy": "diverse",
+      "seed": 29,
+      "correct": 66,
+      "net_recoveries": 21,
+      "regressions": 2,
+      "recoveries": 23,
+      "reflection_tokens": 69517,
+      "evaluation_tokens": 1124468,
+      "changed_files": 3,
+      "replacement_characters": 3108,
+      "paired_report_sha256": "78fd67240fe60a207790c24298b7e9202132c96d149cb4831dc379ffb3e9ecff"
+    },
+    {
+      "id": "s3-diverse-47",
+      "policy": "diverse",
+      "seed": 47,
+      "correct": 64,
+      "net_recoveries": 19,
+      "regressions": 1,
+      "recoveries": 20,
+      "reflection_tokens": 64441,
+      "evaluation_tokens": 1169491,
+      "changed_files": 3,
+      "replacement_characters": 2707,
+      "paired_report_sha256": "1cfd8abb4a6fd68852902aa3eb289b2f28ff8aac3385beee84ed9764b00f29fc"
+    }
+  ],
+  "policy_aggregates": {
+    "first": {
+      "runs": 1,
+      "mean_correct": 64.0,
+      "min_correct": 64,
+      "max_correct": 64,
+      "mean_regressions": 3.0,
+      "mean_recoveries": 22.0,
+      "mean_reflection_tokens": 62239.0
+    },
+    "random": {
+      "runs": 3,
+      "mean_correct": 62.666666666666664,
+      "min_correct": 60,
+      "max_correct": 64,
+      "population_sd_correct": 1.8856180831641267,
+      "mean_regressions": 4.0,
+      "mean_recoveries": 21.666666666666668,
+      "mean_reflection_tokens": 64225.0,
+      "mean_pairwise_correctness_agreement": 0.8008658008658008
+    },
+    "stratified": {
+      "runs": 1,
+      "mean_correct": 59.0,
+      "min_correct": 59,
+      "max_correct": 59,
+      "mean_regressions": 8.0,
+      "mean_recoveries": 22.0,
+      "mean_reflection_tokens": 63888.0
+    },
+    "diverse": {
+      "runs": 3,
+      "mean_correct": 63.0,
+      "min_correct": 59,
+      "max_correct": 66,
+      "population_sd_correct": 2.943920288775949,
+      "mean_regressions": 3.0,
+      "mean_recoveries": 21.0,
+      "mean_reflection_tokens": 69191.0,
+      "mean_pairwise_correctness_agreement": 0.8008658008658008
+    }
+  },
+  "combined_usage": {
+    "reflection_tokens": 526375,
+    "evaluation_tokens": 9427205,
+    "total_tokens": 9953580,
+    "reflection_calls": 8,
+    "evaluation_calls": 3583,
+    "total_calls": 3591,
+    "latency_seconds": 10111.089507
+  },
+  "selected_configuration": {
+    "policy": "random",
+    "seed": 29,
+    "sample_size": 20,
+    "treatment_id": "s1-random-29",
+    "selection_sha256": "219d8a099f928129ff3fad5ae766113e94462c2ca4077f25c2b4a01885beee33",
+    "phase2_role": "M0 single-call selected-subset control"
+  },
+  "conclusion": "No representative policy reliably outperformed first-20. Random seed 29 is frozen as the anti-positional-bias operational configuration because it matched the first-20 accuracy, had one regression, used the fewest reflection tokens, and changed one file. This is a configuration choice, not evidence that random sampling is superior."
+}

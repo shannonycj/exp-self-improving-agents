@@ -1,0 +1,165 @@
+{
+  "as_of": "2026-12-08",
+  "sources": [
+    {
+      "id": "S01",
+      "title": "SBS original quality comparison",
+      "original_path": "D:\\projects\\gleam\\agent-skill-spec\\skill-foundry\\QUALITY-PERFORMANCE-COMPARISON-2026-10-31.md",
+      "snapshot": "evidence/S01-quality-performance-comparison-2026-10-31.txt",
+      "sha256": "cdf63aaef1a02269004c3a7a761d0a0fc7dc1e61d4978270e85357b031cb89ad",
+      "bytes": 20903
+    },
+    {
+      "id": "S02",
+      "title": "SBS semantic feedback",
+      "original_path": "D:\\projects\\gleam\\agent-skill-spec\\skill-foundry\\TRACE2SKILL-SEMANTIC-V2-2026-11-01.md",
+      "snapshot": "evidence/S02-trace2skill-semantic-v2-2026-11-01.txt",
+      "sha256": "92c849646000c6e85a5188edcb0178968506de74653ca5b6601044e9ca33570a",
+      "bytes": 17818
+    },
+    {
+      "id": "S03",
+      "title": "SBS machine-first final study",
+      "original_path": "D:\\projects\\gleam\\agent-skill-spec\\skill-foundry\\MACHINE-FIRST-DEFINITIONS-REPORT-2026-11-08.md",
+      "snapshot": "evidence/S03-machine-first-definitions-report-2026-11-08.txt",
+      "sha256": "f5ffb7286b51f1c2d9b6291c27259f59b7b1f1cb18a88440781223aa5264ab9b",
+      "bytes": 10060
+    },
+    {
+      "id": "S04",
+      "title": "SBS checker coverage audit",
+      "original_path": "D:\\projects\\gleam\\agent-skill-spec\\skill-foundry\\MACHINE-SEMANTIC-DISAGREEMENTS-2026-11-07.md",
+      "snapshot": "evidence/S04-machine-semantic-disagreements-2026-11-07.txt",
+      "sha256": "ce1aff38c4875c96b2575c013feed1d2606b6afe1e6d0993f8329d4ea417c5a8",
+      "bytes": 32012
+    },
+    {
+      "id": "S05",
+      "title": "AppWorld Trace2Skill closeout",
+      "original_path": "D:\\projects\\research\\agent-benchmarks\\bmk-appworld\\docs\\experiments\\trace2skill-closeout-2026-12-07.md",
+      "snapshot": "evidence/S05-trace2skill-closeout-2026-12-07.txt",
+      "sha256": "f4a5e59d52b9ab205acca1137acf9dd983ef60f35fd3026ff69a3f7dc6e1d92f",
+      "bytes": 10361
+    },
+    {
+      "id": "S06",
+      "title": "AppWorld DeepSeek no-skill control",
+      "original_path": "D:\\projects\\research\\agent-benchmarks\\bmk-appworld\\docs\\experiments\\deepagent-no-skill-2026-12-06.md",
+      "snapshot": "evidence/S06-deepagent-no-skill-2026-12-06.txt",
+      "sha256": "55b942683bf35ba8cb7ec4a89dbeedd826c96ab6de935de0a4b8c9738d50f8ee",
+      "bytes": 8257
+    },
+    {
+      "id": "S07",
+      "title": "AppWorld Trace2Skill DeepSeek challenge",
+      "original_path": "D:\\projects\\research\\agent-benchmarks\\bmk-appworld\\docs\\experiments\\trace2skill-challenge64-2026-12-06.md",
+      "snapshot": "evidence/S07-trace2skill-challenge64-2026-12-06.txt",
+      "sha256": "5165340702545ce395e676741ab3f16bbc20ff6934930c407044be0bd14fe1f7",
+      "bytes": 12961
+    },
+    {
+      "id": "S08",
+      "title": "AppWorld Trace2Skill Qwen case analysis",
+      "original_path": "D:\\projects\\research\\agent-benchmarks\\bmk-appworld\\docs\\experiments\\trace2skill-qwen4-case-analysis-2026-12-07.md",
+      "snapshot": "evidence/S08-trace2skill-qwen4-case-analysis-2026-12-07.txt",
+      "sha256": "69c14e75569d4e6c21b4b0588e8e011896674a86e42ecac86e52f61b3d91cb49",
+      "bytes": 33475
+    },
+    {
+      "id": "S09",
+      "title": "AppWorld SkillX pilot",
+      "original_path": "D:\\projects\\research\\agent-benchmarks\\bmk-appworld\\docs\\experiments\\skillx-pilot-2026-12-07.md",
+      "snapshot": "evidence/S09-skillx-pilot-2026-12-07.txt",
+      "sha256": "28d9992bd8f92af703d1ba5d1e07b7bf41b589879b57466ccbf5d3f521a670e0",
+      "bytes": 5949
+    },
+    {
+      "id": "S10",
+      "title": "AppWorld SkillX rerun",
+      "original_path": "D:\\projects\\research\\agent-benchmarks\\bmk-appworld\\docs\\experiments\\skillx-rerun-2026-12-08.md",
+      "snapshot": "evidence/S10-skillx-rerun-2026-12-08.txt",
+      "sha256": "91e3fd412b68a772d736ed7b79633a387c29675735b2cdc7949a0d0d0c8795d9",
+      "bytes": 12491
+    },
+    {
+      "id": "S11",
+      "title": "AppWorld SkillX rerun protocol",
+      "original_path": "D:\\projects\\research\\agent-benchmarks\\bmk-appworld\\docs\\experiments\\skillx-rerun-plan-2026-12-07.md",
+      "snapshot": "evidence/S11-skillx-rerun-plan-2026-12-07.txt",
+      "sha256": "51c8163f7b8a54069e7304c5fd6bccba8a226e06a044c08aff3ccab9ad921f01",
+      "bytes": 6973
+    },
+    {
+      "id": "S12",
+      "title": "SBS Trace2Skill adaptation",
+      "original_path": "D:\\projects\\gleam\\agent-skill-spec\\skill-foundry\\TRACE2SKILL.md",
+      "snapshot": "evidence/S12-trace2skill.txt",
+      "sha256": "2cdbb064ac011f8c9738d70c1f875e7d56edc44ea31e53455c12c95f6d2f9778",
+      "bytes": 13441
+    },
+    {
+      "id": "Q00",
+      "title": "Text-to-SQL baseline repeatability",
+      "original_path": "D:\\projects\\research\\exp-self-improving-agents\\experiment_protocol\\baseline_report.json",
+      "snapshot": "evidence/Q00-baseline-report.txt",
+      "sha256": "6df8cea70fd2ffef6e6098acb3a94492cc22f3e79eeda547207d7b0f9b884970",
+      "bytes": 1911
+    },
+    {
+      "id": "Q01",
+      "title": "Text-to-SQL failure selection",
+      "original_path": "D:\\projects\\research\\exp-self-improving-agents\\experiment_protocol\\phase1_report.json",
+      "snapshot": "evidence/Q01-phase1-report.txt",
+      "sha256": "ff6c587c7758b885a03ed22fae1c424ec078a90b38a7e21de0832e9720c87ba6",
+      "bytes": 5877
+    },
+    {
+      "id": "Q02",
+      "title": "Text-to-SQL MapReduce",
+      "original_path": "D:\\projects\\research\\exp-self-improving-agents\\experiment_protocol\\phase2_report.json",
+      "snapshot": "evidence/Q02-phase2-report.txt",
+      "sha256": "8ffec2682767baeb1d20b79a7346561a9e65248706cb4f5c8e6aaaa1e5153cec",
+      "bytes": 7284
+    },
+    {
+      "id": "Q03",
+      "title": "Text-to-SQL history evidence",
+      "original_path": "D:\\projects\\research\\exp-self-improving-agents\\experiment_protocol\\phase3_report.json",
+      "snapshot": "evidence/Q03-phase3-report.txt",
+      "sha256": "44288ab1dccea58ae3a5cf21bee11db7ab8b8e89abf4abf688dbe35bb52dc3ab",
+      "bytes": 5105
+    },
+    {
+      "id": "Q04",
+      "title": "Text-to-SQL refinement negative result",
+      "original_path": "D:\\projects\\research\\exp-self-improving-agents\\experiment_protocol\\phase2_refinement_protocol.md",
+      "snapshot": "evidence/Q04-phase2-refinement-protocol.txt",
+      "sha256": "b62b4cc9cf98df62999e00157067de952cd1f95db6082aaac4b0d64f144a8a9f",
+      "bytes": 5107
+    },
+    {
+      "id": "S13",
+      "title": "AppWorld DeepSeek transfer case analysis",
+      "original_path": "D:\\projects\\research\\agent-benchmarks\\bmk-appworld\\docs\\experiments\\trace2skill-challenge64-case-analysis-2026-12-06.md",
+      "snapshot": "evidence/S13-trace2skill-challenge64-case-analysis-2026-12-06.txt",
+      "sha256": "e0163984c8f2a7c107fffb6af73bba5da2f96ce4d1d43a40f52696b0a1f79d35",
+      "bytes": 48890
+    },
+    {
+      "id": "Q05",
+      "title": "Text-to-SQL residual analysis",
+      "original_path": "D:\\projects\\research\\exp-self-improving-agents\\experiment_protocol\\phase2_residual_analysis.md",
+      "snapshot": "evidence/Q05-phase2-residual-analysis.txt",
+      "sha256": "c91b71707fac6031f69d0d656a8aa083eb1c9e2d3193f528da542bb63d5bc313",
+      "bytes": 7000
+    },
+    {
+      "id": "S14",
+      "title": "SBS synthetic metric definition",
+      "original_path": "D:\\projects\\gleam\\agent-skill-spec\\skill-foundry\\src\\skill_foundry\\resources\\knowledge-definitions\\metric.md",
+      "snapshot": "evidence/S14-sbs-metric-definitions.txt",
+      "sha256": "7d30fe8b8e54587ff8233e1b1075aedf714132d46d1ea0d08ccce3e8ab7b7c8f",
+      "bytes": 1016
+    }
+  ]
+}

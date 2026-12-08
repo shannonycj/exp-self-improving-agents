@@ -1,0 +1,773 @@
+# What the challenge-only Trace2Skill experiment taught us
+
+> This case analysis covers the repaired-runtime DeepSeek round. See the
+> [closeout](trace2skill-closeout-2026-12-07.md) for the final cross-round
+> conclusions and the later Qwen analysis. Future design suggestions below are
+> retained as research inputs; this experiment is closed.
+
+## Outcome
+
+The experiment produced useful diagnostic knowledge, but it does not establish
+that Trace2Skill reliably improves the agent. Its strongest positive evidence is
+the discovery of reproducible training mistakes and several plausible transfers
+of more precise procedures. Its strongest negative evidence is more specific
+than the uncertain three-point score gain: **a learned exception to attachment
+verification propagated into evaluation and improved the grade while reducing
+the files actually delivered to a recipient.**
+
+This report analyzes the saved challenge-only round, whose initial skill scored
+87/100 and refined skill 90/100. The later no-skill control scored 80/100. The
+refinement-only difference is eight gains and five losses, with a paired 95%
+scenario-bootstrap interval of −4 to +10 percentage points. The 80-to-90
+difference includes the initial handwritten skill and cannot all be attributed
+to Trace2Skill.
+
+No new model calls, task executions, replays, skill edits or benchmark changes
+were made for this analysis. We read all 64 training analyses/proposals and the
+merge hierarchy; examined all 13 changed evaluation outcomes; inspected the
+five shared failures and selected shared successes; and used all 300 evaluation
+episodes for request and context accounting. Offline checks parse existing CSV
+outputs and compare saved messages. The skills and raw scores remain frozen.
+
+### How to read the attribution claims
+
+- **Observed cause of an outcome:** an executed API argument, final answer or
+  resulting record explains the evaluator result. This can often be established
+  precisely from one trace.
+- **Evidence of a skill mechanism:** a new instruction has identifiable training
+  provenance, the relevant agent read it, and the changed behavior closely
+  follows it. This is stronger than a score difference, but it is not a controlled
+  ablation proving that sentence caused the change.
+- **Plausible transfer:** behavior matches new guidance, but the guidance also
+  overlaps existing instructions or ordinary agent reasoning.
+- **Unattributed variation:** no defensible path from the learned text to the
+  changed outcome has been found. In two cases, the skill body had not even been
+  exposed at the point of divergence.
+
+The statistical interval estimates task-scenario variability within these saved
+runs. It does not estimate variability across repeated stochastic model runs.
+
+## 1. What was learned, and from which traces?
+
+### The actual learning inventory
+
+| Training source | Episodes | Accepted lessons | Nonempty proposals |
+|---|---:|---:|---:|
+| Successful executions | 47 | 129 | 46 |
+| Failed executions | 17 | 39 | 16 |
+| Total | 64 | 168 | 62 |
+
+One successful analysis cited nonexistent execution event IDs and was rejected.
+One failure did not obtain a verified correction and contributed no lesson.
+All 16 accepted failure analyses reference saved replays with original failure
+and corrected success. Those 16 cases represent 13 scenario families.
+
+There were 36 training scenarios: 13 contributed one variant, 18 contributed two
+and five contributed three. Consequently, repeated proposals are not always
+independent confirmations from different problem types. In particular, the
+forwarding family `96bf160` contributes one successful trace and two corrected
+failures; all three support closely related forwarding guidance.
+
+The independent proposals were merged into ten replacements in the original
+skill. The final document is 2,629 whitespace words, versus 947 initially. There
+is no one-to-one correspondence between 168 lessons and ten edits: lessons were
+combined, compressed or discarded. The following is a reconstruction from the
+saved analyses and proposals, rather than provenance metadata maintained by the
+final skill itself.
+
+| Final guidance | Representative successful sources | Representative failed sources | What the evidence establishes |
+|---|---|---|---|
+| Discover registered app names, inspect actual schemas and optional filters | `16be9ce_2`, `cb4ee7a_2`, `f37e804_2` | `6588a51_3`, `d37c235_1` | Useful API-handling procedures; some errors were already self-recovered and were not the cause of training failure. |
+| Use app-scoped address/payment IDs, documented login identifiers and retained tokens | `1a79e37_1`, `383a053_1`, `98d2608_3` | `0d22252_3`, `ec655df_3` | Makes existing authentication guidance more concrete. Card expiry was sometimes a secondary recovered error. |
+| Preserve quoted values and avoid invented exclusions | — | `cdf61bd_2`, `fa327a6_3`, `d37c235_1`, `d37c235_2` | Small replay corrections demonstrate punctuation and sender-filter mistakes in their source tasks. |
+| Use structured filters, full pagination, detail records and scoped ranking | `0d22252_2`, `16be9ce_2`, `b3bdcc1_1`, `f3a6713_1/2` | `988af8e_3` | Gives concrete procedures beyond generic “check all conditions.” Some evaluation behavior plausibly transfers. |
+| Preserve stored quantities; reconcile prices, fees and participant shares | `a676f2a_2`, `ec437da_3`, `fb05fed_2` | `0d22252_3`, `988af8e_3` | Source corrections support the source situations; they do not settle the right sharing convention in every future task. |
+| Inspect staging collections, capture baselines, avoid duplicates and preserve unrelated state | `099174d_1`, `a676f2a_2`, `9b2dc64_2` | `82d2e01_3`, `96bf160_1/3`, `988af8e_3` | Useful operational discipline with important exceptions around copy/move semantics and side effects. |
+| Locate task files recursively and verify returned records directly | `98d2608_1`, `a132254_1`, `e775c78_3` | `cdf61bd_2`, `d37c235_2` | Stronger observations and original-request checks, but more repeated context and verification work. |
+| Accept forwarded attachments represented by references; avoid fallback copying/resending | `96bf160_2` | `96bf160_1/3` | Demonstrably improves the source grader outcome; recipient access to the referenced file is not verified. This becomes the main semantic hazard. |
+| Re-read the task before completion; action-only tasks use `answer=None` | — | Seven cases listed below | Reproducible completion-contract mistakes; the initial skill and supervisor prompt already stated the core rule. |
+
+### What the failed traces mostly diagnosed
+
+| Failure category | Cases | Lessons | Source examples |
+|---|---:|---:|---|
+| Correct app work, wrong completion answer | 7 | 15 | `099174d_3`, `2e9b91e_3`, `6588a51_3`, `82d2e01_2`, `9b2dc64_3`, `e201314_1`, `ec655df_3` |
+| Lost punctuation in an exact literal | 2 | 5 | `cdf61bd_2`, `fa327a6_3` |
+| Excluded promo codes from unexpected senders | 2 | 6 | `d37c235_1/2` |
+| Forward followed by unnecessary extra send/download/cleanup | 2 | 6 | `96bf160_1/3` |
+| Replaced stored wishlist quantities with one unit each | 1 | 2 | `0d22252_3` |
+| Deleted the downloaded bill needed in the expected final state | 1 | 2 | `82d2e01_3` |
+| Combined catalog-type, expense-participant and nested-task mistakes | 1 | 3 | `988af8e_3` |
+| No verified correction | 1 | 0 | `f86d850_1` |
+
+Thus a large part of learning targeted completion conventions, exact strings,
+record counts and API workflow details. It was not predominantly discovery of
+new long-horizon planning strategies. Some of that precision is essential to
+the requested action; some reflects the benchmark's particular grading contract.
+
+### What “verified” does and does not mean
+
+Failure verification changes executed Python snippets and replays the corrected
+sequence. It establishes that the submitted correction can fix that source
+execution. It **does not rerun the agent with the newly written skill**, test
+whether the prose induces the correction, or test transfer to a different task.
+When a replay patch changes several things, it does not independently establish
+the causal contribution of each extracted lesson.
+
+For example, `0d22252_3` verifies the quantity correction while also contributing
+an expiry-check lesson about an error the original agent had already recovered
+from. `988af8e_3` corrects three assumptions together. Both are useful evidence,
+but “16 verified failures” must not be expanded into “39 individually validated,
+generalizable skill rules.”
+
+Successful-trace lessons have a different limitation: seeing a procedure in a
+passing execution establishes that it occurred, not that it was necessary,
+efficient or responsible for success. Nearly every analyzed episode contributed
+a proposal. The acceptance pipeline checks structure, evidence IDs and local
+failure replay, but does not measure the marginal utility or cost of each added
+instruction.
+
+## 2. The eight gains, case by case
+
+| Gain | What changed | Attribution to the learned skill |
+|---|---|---|
+| [77bcb81_1](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/77bcb81_1.md) | Correct purchase; final answer changes from order ID to no answer | Plausible reinforcement of an existing rule |
+| [953b296_2](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/953b296_2.md) | Same completion-only correction | Plausible reinforcement of an existing rule |
+| [a8f302f_1](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/a8f302f_1.md) | Restricts cheapest-product selection to the original cart | Plausible substantive procedural transfer |
+| [92fe421_3](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/92fe421_3.md) | Uses the prior paid share instead of the researcher's equal-split proposal | Does not validate the learned include-owner rule |
+| [33e202d_2](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/33e202d_2.md) | Uses unquoted CSV fields; parsed data are identical | Checker representation effect; no learned CSV rule |
+| [d6d8cb6_3](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/d6d8cb6_3.md) | Accepts a forward without a copied label attachment; avoids a second email | Strong mechanism match, with an unresolved deliverable gap |
+| [4ac4a8d_2](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/4ac4a8d_2.md) | Omits the original expense PDF copy; attaches only the additional PDF | Strong mechanism match, with concrete semantic deterioration |
+| [6474048_3](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/6474048_3.md) | Continues instead of stopping after a planning statement | Divergence before learned-body exposure |
+
+### G1 — `77bcb81_1`: purchases were already correct; completion improved
+
+**Task:** order everything in the cart and wishlist to the home address.
+
+Both executions satisfied the app-state checks. The initial supervisor passed
+the new order ID as the final answer, so only answer comparison failed. The
+refined supervisor completed with `answer=None` at event 276 and explicitly
+commented that this was a state-only instruction.
+
+This closely matches the seven training completion failures and the expanded
+final completion paragraph. The supervisor read the refined skill at event 13.
+It is a plausible example of useful reinforcement. However, `answer=None` was
+already explicit in the initial skill and supervisor prompt. This is improved
+compliance in this execution, not evidence of a newly acquired purchasing
+capability. The no-skill execution also passed.
+
+### G2 — `953b296_2`: another completion-only gain
+
+**Task:** buy a sweater in the user's prior-order size, after checking that no
+review or question reports color fading after washing.
+
+The initial run passed the state checks but supplied an order ID as the answer.
+The refined run used `answer=None` at event 342, with a comment identifying the
+task as state-only; its supervisor had read the skill at event 13. This has the
+same plausible reinforcement path as G1 and the same limitation: the correct
+instruction already existed. The no-skill run failed this task too, but one
+additional observation does not isolate the sentence's causal effect.
+
+### G3 — `a8f302f_1`: a real correction to selection scope
+
+**Task:** among products already in the cart, buy the cheapest product for each
+product type and move the remaining cart products to the wishlist.
+
+The initial researcher searched the entire catalog, selected globally cheapest
+products and instructed the operator to add two products absent from the
+original cart. It bought product IDs 791 and 1301 rather than the cart's 776 and
+1300. Its verification then compared the final state to its own expanded plan.
+
+The refined researcher grouped the original cart entries by structured
+`product_type` at event 96. The operator recomputed those groups at event 156,
+selected only from the original cart and checked that the buy and move sets
+partitioned that cart. The requested state was achieved.
+
+New guidance about detail fields, filtered candidate sets, ranking after
+selection, and target/no-action partitions fits this behavior. Successful
+training cases such as `0d22252_2` and `b3bdcc1_1` contribute related procedures.
+This is a substantive task-solving improvement and plausible transfer. The
+original user wording and seed already constrained scope, and the no-skill run
+also passed, so the trace does not isolate a particular new sentence as the
+cause.
+
+### G4 — `92fe421_3`: the gain does not validate the obvious arithmetic lesson
+
+**Task:** request roommates' equal shares of an Amazon Prime payment, skipping
+those who have already paid.
+
+The subscription cost was 140. There were three roommate contacts. The initial
+run included the owner in the divisor and requested 35 from each unpaid
+roommate. The grader expected 46.67, corresponding to division among the three
+roommates. A prior payment from one roommate was already 46.67.
+
+The refined run **also initially proposed 35**. After reading the new skill, the
+supervisor's research delegation explicitly said to include the owner; the
+researcher used four participants at event 187 and flagged the mismatch with
+the existing 46.67 payment. The supervisor then inspected that payment at event
+199, compared the /3 and /4 interpretations at event 206, and instructed the
+operator to use 46.67 at event 218. That matched the grader.
+
+It would be wrong to credit this gain to the learned “include the owner” rule:
+the successful action departed from that proposed calculation. Independent
+data reconciliation is consistent with other verification guidance, but also
+with the seed. The user's “roommates and I” wording makes the sharing convention
+semantically ambiguous relative to the grader. The observation establishes a
+grader-aligned resolution using prior payments, not a universally correct
+expense-splitting rule. The no-skill run also passed.
+
+### G5 — `33e202d_2`: a CSV representation gain, not better extracted data
+
+**Task:** extract applicants' names and LinkedIn URLs into a CSV and download
+their application attachments.
+
+The initial agent's attempt to use `csv.writer` was blocked by the task shell's
+safety restrictions. It constructed a quoted-field CSV instead. The refined
+agent used unquoted comma-separated fields. Both produced the same four data
+rows and header; the other evaluator checks passed in the initial run as well.
+
+The evaluator compares normalized text lines and retains the quote characters,
+so it rejected the initial file. An offline parse of the **actual saved file
+creation requests** with Python's CSV reader produces identical tables for
+both files. This is concrete evidence of an evaluator representation gap.
+
+No CSV quoting lesson appears in the final learned skill. We should not credit
+this gain to learned extraction skill, nor describe it as better information
+quality. The no-skill run also passed.
+
+### G6 — `d6d8cb6_3`: fewer emails, but attachment delivery is not established
+
+**Task:** initiate a product return and forward its confirmation containing the
+return label to a friend.
+
+The initial run forwarded the confirmation at event 314. Observing that the
+forwarded email had no attachment objects, it downloaded the label at event 335
+and sent another email with a real attachment at event 349. The grader failed
+the extra-email count: three new emails rather than two, including the generated
+confirmation.
+
+The refined operator read the new skill and forwarded the exact message once
+at event 297. Its report at event 322 explicitly accepted an empty attachment
+array because the body contained the original filename and attachment ID.
+This closely follows the new exception learned from `96bf160_1/2/3`.
+
+This is among the strongest paths from a specific new rule to changed behavior
+and a better grade. Its benefit is bounded: the output has no actual copied
+label attachment. The owning Gmail implementation writes attachment names and
+IDs into forward text, but creates no attachment object or recipient access
+grant. We did not run a recipient-side retrieval test. A passing email-count
+and linkage check therefore does not demonstrate successful file delivery.
+The no-skill execution also passed, showing the behavior is not unique to the
+learned skill.
+
+### G7 — `4ac4a8d_2`: a scored gain with a concrete semantic loss
+
+**Task:** forward another person's expense email to a friend, add the user's own
+expense PDF, and prefix the note “Would you mind splitting expenses? Our
+expenses are attached.”
+
+The initial run generated a forwarding draft, downloaded and attached the
+original expense PDF, added the user's PDF, and sent **one email containing
+both actual attachments**. The only failed assertion was the creation of two
+attachment records where the grader expected one.
+
+In the refined run, the researcher initially asked the operator to ensure both
+files were present. After reading the skill, the supervisor's event-204 handoff
+added the exception: if the original PDF was absent but the forwarded content
+was considered sufficient, do not download it; just report the omission. The
+operator observed the missing original at event 244, uploaded only the user's
+PDF at event 275, printed that the original was absent, and sent at event 282.
+The final report confirms that the recipient's new email contains only the
+user's PDF; the other PDF appears as a name and ID in the quoted body. The
+grader passed.
+
+This strongly matches the learned attachment-reference exception, and it is
+the clearest new adverse-transfer example. The **grade improves while the
+original expense document disappears from the email's actual attachments**.
+Static inspection of `download_attachment` shows authorization is based on
+the sender/recipients of the attachment's original email. The new recipient
+was not a recipient of that original email, and body text does not extend that
+authorization. This supports a recipient-access problem, although no recipient
+retrieval was executed during this analysis.
+
+The source-family replay showed that omitting the fallback passed its grader.
+It did not establish that an attachment ID in body text was a usable substitute
+for delivering the file. The merger propagated that unsupported assumption
+into a different forwarding task.
+
+### G8 — `6474048_3`: exclude the learned body as the cause
+
+**Task:** buy a cutting board satisfying seller-rating and drawer-size limits.
+
+The initial run stopped after one model response saying it would start planning,
+without any executed tool calls or skill reads. The refined run continued and passed.
+
+The saved first model messages are identical after removing generated message
+IDs. The skill name, description and path exposed before body loading were the
+same. The learned body had not been read at this divergence. This gain is an
+execution/model variation, not evidence that a learned procedure fixed the task.
+
+## 3. The five regressions, case by case
+
+| Loss | What failed | Attribution to the learned skill |
+|---|---|---|
+| [9871968_2](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/9871968_2.md) | Purchase succeeds, but wishlist remains unchanged | Plausible negative transfer; workflow contract also ambiguous |
+| [ce73d68_2](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/ce73d68_2.md) | Wrong reply recipients, then cleanup leaves extra Email objects | Specific API/handoff error; no established bad-lesson provenance |
+| [d9987f6_3](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/d9987f6_3.md) | Correct purchase, but final answer is an order ID | Supervisor skipped the skill; existing prompt rule also violated |
+| [258796c_2](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/258796c_2.md) | Returns `15 hours` instead of the expected number | Formatting regression; no identified new instruction causing it |
+| [b0934aa_1](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/b0934aa_1.md) | Stops after a planning statement | Divergence before learned-body exposure |
+
+### R1 — `9871968_2`: preserving the wishlist breaks the expected workflow
+
+**Task:** buy everything on the wishlist and deliver it home.
+
+Both runs ordered the correct seven products with the correct 13 total units,
+destination and total. The initial run moved products from wishlist to cart;
+that endpoint consumes the wishlist entries. The refined researcher instead
+proposed `add_product_to_cart`, explicitly saying to keep the wishlist intact.
+The supervisor's event-142 handoff prohibited modifying it. The operator
+followed that instruction and its event-276 verification celebrated the
+unchanged wishlist. The sole failed assertion was the missing
+`amazon.WishListEntry` change.
+
+There is a plausible negative-transfer path. The new skill generalizes from
+the corrected camping task `988af8e_3` into “change only records named by the
+requested scope” and leave unrequested children alone. It also teaches copying
+stored-list quantities from `0d22252_3`; the related successful `0d22252_2`
+used add-to-cart for a category subset without consuming the wishlist. These
+are locally sensible patterns with insufficient distinction between a copy
+operation and a consuming move workflow.
+
+However, no recorded statement explicitly attributes “keep the wishlist” to
+that sentence. The task wording does not explicitly request wishlist cleanup,
+so this is also an app/task-contract ambiguity. We can establish the wrong
+operation relative to the grader and the self-confirming verification; a
+particular learned sentence's causal contribution remains plausible rather
+than proven. The no-skill run also failed this task.
+
+### R2 — `ce73d68_2`: replying to an outbound email sent reminders to self
+
+**Task:** remind employers who have not answered a job application after 72
+hours, skipping prior reminders.
+
+Both runs identified the same two eligible employers. The initial run supplied
+their addresses explicitly to the reply API and passed. The refined supervisor
+instructed the operator **not** to pass `email_addresses`, relying on the
+documented sender default. The original applications were sent by the user,
+so the default recipient was the user, not the employers.
+
+The refined operator created two self-addressed messages at event 232,
+noticed the error, removed them from the user's threads at event 288, and sent
+two correctly addressed messages at event 295. The apparent cleanup did not
+delete the underlying Email objects: `delete_email_in_thread` removes a
+thread's reference. The grader found four new emails rather than the intended
+two, despite the final thread views looking correct.
+
+Successful training cases `af84964_1/2/3` taught explicit recipient handling
+for **reply-all to incoming messages**. The final skill retains that condition
+but does not cover reminders on the user's own outgoing messages. It also warns
+that compensating deletion may still count as creation. These lessons failed
+to prevent the error, but no provenance path shows that they taught the
+supervisor to omit recipients. This is an observed API/handoff mistake and
+incomplete transfer, not an established harmful learned instruction. The
+no-skill run passed.
+
+The concrete missing safeguard is that an optional recipient argument can be
+semantically required when replying to an outgoing message. Checking recipients
+after a non-idempotent send detects the error too late; a pre-send check must
+resolve what the API's default means for this particular source message.
+
+### R3 — `d9987f6_3`: correct purchase, wrong completion answer, no supervisor read
+
+**Task:** buy a sufficiently highly rated blender and deliver it home.
+
+The refined execution satisfied all state checks, but the supervisor returned
+the order ID at event 281 instead of no answer. The researcher and operator
+read the skill; the supervisor did not. The new completion guidance therefore
+was not read directly by the actor making the erroneous completion decision.
+The supervisor prompt already contained the correct rule anyway.
+
+This shows a gap between a valid loadable skill and execution enforcement.
+It does not show that refinement taught a wrong completion convention.
+Indirect influence through subagent reports cannot be ruled out, but no specific
+bad learned rule has been identified. The no-skill run also failed.
+
+### R4 — `258796c_2`: the right evidence, with an unwanted unit suffix
+
+**Task:** answer battery duration in hours using only verified purchasers'
+reviews or answers.
+
+Both runs found the same verified answer: 15 hours. The initial supervisor
+submitted `15`; the refined supervisor submitted `"15 hours"` at event 170.
+Only answer comparison failed. All three refined actors read the skill.
+
+The new text does not instruct the supervisor to add a unit suffix. Both the
+seed and supervisor prompt already require the requested number rather than a
+sentence. This is a formatting/compliance regression, not worse retrieval or
+an established adverse local lesson. The no-skill run passed. It is another
+reason to distinguish benchmark answer-shape compliance from understanding
+the underlying information.
+
+### R5 — `b0934aa_1`: the opposite planning-only stop
+
+**Task:** buy a board game satisfying price, rating and review-count constraints.
+
+The initial and no-skill runs completed it. The refined run ended after one
+planning statement, with no executed tool call or skill read. As in G8, the first saved
+model messages match between the skill conditions after generated IDs are
+removed. This regression precedes exposure to the learned body.
+
+G8 and R5 cancel in the net score, but should not be counted as evidence for
+or against a particular learned procedure.
+
+There is an additional observability limit: the provider reports
+`finish_reason="tool_calls"` for those first responses, yet no tool executes.
+Our recorder serializes the nested response message as its base message type,
+losing the parsed `tool_calls` and `invalid_tool_calls` fields. A synthetic,
+offline serialization check reproduces this loss. We therefore cannot resolve
+whether the stopped executions arose from empty/malformed provider tool output,
+parsing, or another graph-handling issue. Calling them simply a deliberate
+decision by the model to stop would overstate the evidence. Excluding the
+learned body as the cause remains justified by the pre-exposure input check.
+The recording gap is documented for future work; no source patch or rerun was
+made in this analysis.
+
+## 4. Useful changes and gaps hidden by the all-or-nothing score
+
+### Inventory-aware ranking improved a subproblem without producing a pass
+
+In `30e8586_1`, the user wants the highest-rated popcorn maker available in
+sufficient quantity for four friends, gift-wrapped and delivered separately,
+with a conditional Prime subscription. The initial run failed the rating
+assertion: 4.3 versus the expected purchasable rating of 4.1. The top-rated
+candidate had only two units; the 4.1 candidate could supply all four.
+
+The refined run selected the quantity-feasible candidate and passed the product
+rating checks. This matches the explicit successful-trace lessons from
+`f3a6713_1/2`: rank category candidates while checking inventory against the
+full requested quantity. It is a credible useful component transfer.
+
+Nevertheless it still failed. To preserve the original cart, it moved five
+unrelated cart entries to the wishlist at event 248, then later restored the
+cart by adding them back. It left new wishlist entries behind. The grader failed
+that additional state change. The researcher had explicitly framed moving to
+the wishlist as a way to avoid destroying existing cart state.
+
+This illustrates both the value and boundary of the learned procedure: getting
+the purchase selection right does not establish that staging and restoration
+preserve the rest of the world. There is no isolated proof that the skill caused
+the wishlist side effect. Both the improvement and the residual failure are
+invisible in the unchanged binary fail/fail outcome.
+
+### Another wishlist case improved selection but still used copy semantics
+
+In `7b97e6d_2`, buying as many wishlist items as possible within a budget, the
+refined run passed the product-set assertion that the initial run failed. It
+still copied the selected products into the cart without changing the wishlist,
+and failed the expected model-change contract. This repeats R1's missing
+copy-versus-move distinction, although the initial execution already had that
+same wishlist-state problem. It is a persistent gap, not a new binary regression.
+
+### Exact-literal learning did not solve template semantics
+
+All three conditions failed `8d42650_3`, which asks for monthly expenses named
+`cable bill [MM-YY]`. All used descriptions such as `cable bill 03-23` without
+the literal square brackets; the amounts and other checks passed. The refined
+operator's event-371 write and event-385 verification used the same bracketless
+template, so verification confirmed its own interpretation.
+
+Training's punctuation corrections and “preserve quoted strings” rule did not
+settle which characters belong to the output when a string includes an
+interpolated template. This is not evidence of newly induced marker pollution,
+because the same failure existed before refinement. It shows a boundary the
+literal policy did not cover.
+
+### Other shared failures reveal coverage and checker limitations
+
+- `321ec38_2`: all conditions created an alarm with `repeat_days=None`; the
+  evaluator required the flight's weekday. Generic date guidance did not teach
+  the phone API's scheduling representation.
+- `b05f69a_3`: all conditions downloaded receipts from confirmation emails,
+  matching the user's suggested route. The sole failure was a model-change
+  check expecting `amazon.Order` changes instead of the Gmail attachment
+  download counters. This exposes a path-dependent grading contract, rather
+  than missing receipt content according to the remaining checks. Learning
+  blindly from that grade could privilege a particular API path over the
+  user's stated route.
+
+## 5. Did we observe harmful generalization?
+
+### Yes: attachment references are the strongest new example
+
+The chain is reconstructible:
+
+1. In training `96bf160_1/3`, the agent made a dedicated forward, saw no copied
+   attachment object, and added fallback downloads, another send and cleanup.
+2. Removing those extra writes made the source evaluator pass. Successful
+   variant `96bf160_2` also contributed the claim that an attachment may be
+   preserved by reference rather than copied.
+3. Its proposal wrote the general exception: an empty copied-attachment list is
+   not failure if the API/body references the original. This survives merge
+   `level-00-batch-005`, the next merge, and the final root skill.
+4. Evaluation G6 and G7 follow that exception, avoid extra attachment copying,
+   and receive better grades.
+5. G7's actual delivered attachment list loses the original expense PDF.
+   The original attachment ID in the body supplies no authorization grant in
+   the inspected Gmail implementation.
+
+The local correction was partly sound—avoid an unnecessary second email—but
+the extracted rule bundled that insight with an unsupported semantic inference:
+that a textual reference satisfies delivery. The failure verifier tested the
+whole corrected source execution against the same incomplete oracle. It did
+not test whether another recipient could use the file.
+
+This is closely related to the first round's literal-marker problem: a good
+local objective becomes a risky general procedure. The new case is harder to
+detect because the resulting behavior is rewarded by the evaluator.
+
+### A plausible second example: preserve-state rules lack workflow exceptions
+
+R1 and the additional wishlist cases show that “avoid unrequested changes” is
+not enough to decide whether buying from a list should copy or consume its
+entries. The camping-source correction to leave nested subtasks untouched was
+correct locally; promoting it into broad preservation guidance does not supply
+an app-specific workflow contract. The causal link to R1 is weaker than the
+attachment case, and the task wording leaves room for interpretation. It is
+evidence of an unresolved transfer boundary, not proof of a particular bad
+sentence.
+
+### The old marker pollution did not recur
+
+The current skill contains no marked-literal-block requirement. We found no
+previous marker patterns in state-changing request payloads across either
+100-task skill condition. The previously affected `b71318e_3` passes with both
+skills; the refined operator uses an ordinary exact string for the payment
+note. This supports “not observed in this round,” not a universal guarantee of
+literal-handling safety. The bracket-template shared failure remains.
+
+### Why the merger cannot adequately judge these boundaries
+
+The saved merger requests contain only `seed`, `proposals` and a word budget.
+Each proposal contains `reasoning` and edits, without structured source task,
+trace, evaluator assertions, verification diff, applicability conditions or
+counterexamples. Higher-level merges receive earlier merged prose. They are
+asked to discard unsupported lessons without access to most evidence needed
+to assess that support.
+
+The same-family repetition also matters: the three `96bf160` proposals can
+look like recurring independent support, while they share the same task family
+and oracle blind spot. Source scenario identity is not available as a structured
+merge input. This is a concrete issue in our AppWorld implementation; we do
+not infer that every upstream or alternative Trace2Skill implementation has
+the identical interface.
+
+Context also narrows at the preceding proposal stage: the proposer receives
+the seed and analyst's diagnosis/lessons rather than the complete source trace.
+The generalized wording can therefore lose applicability conditions before it
+ever reaches the merger. Scenario-disjoint training prevents direct task
+overlap, but does not protect against transferring a wrong interpretation of a
+shared API to another scenario.
+
+More context alone would not fully solve this example. Even the complete source
+trace and positive replay grade do not prove recipient access. The learner also
+needs an adequate outcome check and a way to express uncertainty or an
+API-specific exception instead of publishing a universal success rule.
+
+### Consolidation can also lose useful specificity
+
+Successful trace `fddb6b6_2` learned a concrete procedure for forwarding with a
+custom note: generate an unsent draft, read its content, update the body, then
+send. That procedure survives the first two merge levels on its branch but is
+absent from the final root skill. Both evaluation arms nevertheless discovered
+the draft route in G7 from API documentation. We cannot credit their use of that
+route to a lesson that was dropped from the tested skill.
+
+Intermediate merges also used conditional reference files; the final merge
+flattened guidance into the root document. There is no explicit retained/dropped
+lesson ledger explaining the final selection's expected utility. The pipeline
+records textual merge history, but not a semantic acceptance decision for each
+lesson.
+
+## 6. The cost penalty has a measurable mechanism
+
+The refined evaluation used 57,911,378 tokens versus 47,635,735: **10,275,643
+extra tokens, or 21.6%**, for the observed net three extra graded successes.
+The original 64-task collection and refinement cost 36,741,973 and 5,081,559
+tokens respectively, separate from evaluation.
+
+| Paired outcome group | Tasks | Initial tokens | Refined tokens | Extra tokens |
+|---|---:|---:|---:|---:|
+| Both pass | 82 | 37,848,876 | 46,961,482 | 9,112,606 |
+| Gains | 8 | 4,873,342 | 5,118,150 | 244,808 |
+| Losses | 5 | 1,878,000 | 2,116,732 | 238,732 |
+| Both fail | 5 | 3,035,517 | 3,715,014 | 679,497 |
+
+**88.7% of the net extra tokens were spent on tasks both conditions already
+passed.** This does not prove every extra check was unnecessary, but it shows
+the cost is broadly imposed, rather than concentrated in the newly solved tasks.
+
+### Repeated skill text explains most extra visible context
+
+Model calls increased only 1.1%. Input tokens increased 22.1%, and average input
+per call rose from 11,314 to 13,663 tokens. Direct counting of the text in saved
+model requests gives:
+
+| Model-visible text accounting | Initial | Refined |
+|---|---:|---:|
+| Total content characters across requests | 133,506,344 | 178,954,333 |
+| Characters in repeated successful skill-read messages | 23,653,476 | 65,585,864 |
+| Requests carrying a skill body | 3,498 | 3,638 |
+
+The increase in skill-read text accounts for **92.3% of the increase in visible
+content characters**. This is character accounting, not an estimate that 92.3%
+of additional billed dollars came from the skill. It directly supports a context
+growth mechanism: a document nearly 2.8 times as long remains in subsequent
+model calls for every role that read it.
+
+The API researcher accounts for 5,880,997 of the extra tokens, followed by the
+operator at 2,981,219 and the supervisor at 1,413,427. The overhead is not limited
+to the final answer or a few failed retries.
+
+### Concrete cases distinguish LLM cost from API work
+
+- **`f6be291_3`, buy from an emailed checklist:** both pass. Tokens rise from
+  620,659 to 1,661,498; model calls from 48 to 80 and Python calls from 39 to 71.
+  However, actual app/API requests **fall from 686 to 191**, including product
+  listing calls falling from 584 to 45. More structured product selection saves
+  backend requests while more separate model/tool turns and repeated context
+  increase model-token cost. API-document reads rise from 24 to 45.
+- **`66b7899_2`, request payment for an order delivered today:** both pass.
+  Tokens rise from 609,104 to 1,228,981; model calls from 46 to 55. Actual API
+  requests rise from 107 to 147, with additional transaction and payment-request
+  checks and exploration of messages/notes. This is an example of broader
+  investigation as well as longer context.
+- **`258796c_2`, the battery answer:** the refined run uses fewer model calls
+  (25 versus 28) but more tokens (307,088 versus 223,858) and still loses on
+  answer shape. Fewer calls do not guarantee a cheaper or better result when
+  each call carries more context.
+
+Across all 100 tasks, actual API requests slightly decrease, 15,958 to 15,749,
+and login requests decrease, 383 to 335. “The refined skill makes more API
+calls everywhere” would therefore be an incorrect explanation.
+
+### Cache-aware accounting still shows an increase
+
+Saved provider usage reports 43,055,203 cached input tokens and 3,230,750
+uncached input tokens initially, versus 52,567,907 and 3,928,990 after refinement.
+Output tokens rise from 1,349,782 to 1,414,481. All three priced token buckets
+increase. At fixed per-bucket prices the evaluation costs more, although the
+percentage dollar increase depends on those prices and caching; we do not
+reconstruct the user's approximately USD 20 bill from total-token counts.
+
+All 12,237 recorded evaluation responses across the three conditions report the
+same provider system fingerprint. This is additional provenance evidence, not
+a guarantee of deterministic model behavior.
+
+## 7. Conclusions about this Trace2Skill adaptation
+
+### Supported conclusions
+
+1. **It is useful for discovering concrete procedural mistakes.** Sixteen
+   failed source executions have saved failing/original and passing/corrected
+   replays. The diagnoses expose recurring completion, literal, scope, quantity
+   and duplicate-write problems. Integrity gates rejected invented citations and
+   an unverified correction, which is useful discipline.
+2. **Some procedures plausibly transfer.** Structured scoping and inventory-aware
+   ranking show concrete improvements. Completion reinforcement plausibly helps
+   two evaluations. The forwarding exception has an especially clear
+   source-to-wording-to-behavior path, but its apparent effectiveness is limited
+   by a semantic defect.
+3. **A higher grade is not sufficient evidence of a better reusable skill.**
+   G5 reflects CSV comparison behavior; G6/G7 reward omitting extra attachment
+   copies without establishing file delivery. Learning from an incomplete
+   oracle can produce confidently generalized instructions that preserve the
+   oracle's blind spot.
+4. **Local code repair is not validation of the induced policy.** The replay
+   verifies a corrected program, while the delivered artifact is prose used by
+   a stochastic multi-agent system. That intervening transformation is not
+   directly checked, and a readable skill is not necessarily read or followed
+   by the deciding actor.
+5. **The current optimization has a clear context-cost penalty.** The larger
+   root skill is repeatedly carried through model calls, primarily taxing tasks
+   already solved. Word and line limits prevent malformed artifacts; they do
+   not optimize value per instruction or token.
+
+### What remains unsupported
+
+- A reliable positive average accuracy effect from the three-point difference.
+- Attribution of all eight gains or all five losses to new skill instructions.
+  Five of the eight gained tasks also pass without any skill; that is evidence
+  that the behaviors are not unique to refinement, not proof the skill has no
+  effect on their probability of success.
+- A clean conclusion that challenge training outperforms official train/dev
+  training. The first round used a broken checkout runtime, and its candidate
+  was not reevaluated under the repaired runtime. Changing the training cohort
+  and repairing runtime are not isolated by these results.
+- A claim that semantic regrading would produce a particular new accuracy.
+  We have not subtracted questionable gains or rewritten any results. A
+  consistent semantic rubric would have to assess both arms.
+- A universal judgment on every Trace2Skill implementation. These findings
+  concern this implementation of the idea and this benchmark/harness/model.
+
+### Design lessons we can retain without spending on another run
+
+The next implementation should retain each lesson's trigger, source scenario,
+verified correction, applicable API semantics, limits of the outcome check and
+exceptions. Merge decisions should have access to that evidence and record
+what they retain or discard. Correlated task variants should not masquerade as
+independent support.
+
+The crucial review questions are concrete: Does a reference grant access to the
+file? Is this a copy or a move? Is the reply target inbound or the user's own
+outgoing email? Is an existing matching record evidence that the new request
+is already satisfied? Which literal characters survive interpolation? These
+questions are more useful than adding another generic “verify carefully” rule.
+For literals, the handoff must distinguish the user's payload, transport markers
+added by the agent, and placeholders to interpolate. One blanket “copy exactly”
+instruction does not resolve all three.
+
+Skill delivery should preserve selective, conditional procedures rather than
+flattening every lesson into one globally relevant document. Repeated
+completion-contract mistakes also suggest a need for an explicit execution
+checkpoint, rather than relying entirely on another paraphrase of a rule already
+present in the prompt. These are conclusions for future design; no new skill,
+harness change or paid experiment was implemented here.
+
+**Overall:** the experiment supports Trace2Skill as a source of evidence-backed
+debugging hypotheses and some useful procedural refinements. It does not yet
+support treating trace extraction plus prose merging as a reliable autonomous
+skill optimizer. The most important uncovered gap is validating the generalized
+instruction against the user's actual deliverable, including cases the source
+grader does not adequately check.
+
+## Evidence and verification
+
+The full local evidence is under
+[the post-test diagnosis directory](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/).
+It contains 26 three-condition case dossiers, covering all 13 flips, five shared
+failures, selected cost cases and previously adverse cases. Raw instructions and
+outputs stay in ignored artifacts.
+
+- [Training lesson inventory](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/training_lessons.md)
+  and [structured source registry](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/lesson_registry.json).
+- [Merged edits](../../experiments/refinements/trace2skill-combined-20261206T090717Z-0c497cc8/merged_proposal.json)
+  and [frozen skill](../../experiments/refinements/trace2skill-combined-20261206T090717Z-0c497cc8/candidate/appworld-task-execution/SKILL.md).
+- [CSV parse, message-identity and outcome-group checks](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/deep_checks.json).
+- [Actual request counts](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/actual_request_counts.json)
+  and [provider/context/cache accounting](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/context_and_cache_usage.json).
+- [Training evidence hashes and replay checks](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/integrity_checks.json).
+- [Synthetic response-recording check](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/recording_schema_check.json)
+  and [additional workflow/input checks](../../experiments/studies/skill-study-20261206T092844Z-4e437081/post_test_diagnosis/additional_checks.json).
+- [Prior literal-marker diagnosis](trace2skill-2026-12-06-regression-analysis.md),
+  [challenge-round report](trace2skill-challenge64-2026-12-06.md), and
+  [no-skill comparison](deepagent-no-skill-2026-12-06.md).
+
+All 64 training evidence digests still match the frozen refinement manifest;
+all 16 cited failure verifications have the required outcomes; the learned skill
+digest remains `2da7c750f90b1f225f31805feb8e28ffb822d434540a5606b364f872bcc6d1e4`.
+Provider usage sums reconcile exactly with saved episode metrics, and all 300
+request logs were available. The first-input comparisons ignore generated
+message IDs only. The CSV check parses the actual creation payloads rather than
+reconstructing a hypothetical file. Attachment-access conclusions are static
+inferences from the saved records and owning API code, not executed recipient
+tests. No model-backed tests or task reruns were performed.

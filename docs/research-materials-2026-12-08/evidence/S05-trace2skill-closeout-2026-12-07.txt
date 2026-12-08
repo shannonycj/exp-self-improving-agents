@@ -1,0 +1,171 @@
+# Trace2Skill experiment closeout
+
+**Status: closed on 7 December 2026.** Collection, refinement, evaluation and
+post-test analysis are complete. No further Trace2Skill runs, ablations or
+repeated evaluations are planned as part of this experiment. The remaining
+research questions below are limitations and future design inputs, not active
+work or a request for more API spending.
+
+## Final decision
+
+Our AppWorld adaptation of Trace2Skill found reproducible local mistakes and
+some plausible transfers of useful procedures. It did **not establish reliable,
+cost-effective improvement from automatic skill refinement**. The repaired
+DeepSeek comparison gained three points; the Qwen comparison lost three. Both
+learned skills increased evaluation token use, and some apparent gains reflect
+checker conventions or incomplete deliverable checks.
+
+Keep the handwritten skill in `assets/skills/appworld-task-execution/` as the
+reference seed. All three learned candidates remain frozen research artifacts;
+none replaces that asset or becomes a general default. The package and Qwen
+endpoint support remain available for future methods without scheduling more
+experiments.
+
+## Completed comparisons
+
+All scores below use the fixed 100 challenge tasks. Each arm has one recorded
+execution per task; gains and losses are paired by task. Intervals bootstrap task
+scenarios and do not estimate variation across repeated model executions.
+
+| Round | Model | Training collection | Initial→refined | Gains / losses | Difference, 95% interval | Evaluation token change |
+|---|---|---:|---:|---:|---:|---:|
+| Official train/dev | `deepseek:deepseek-flash` | 84/90 | 67→64 | 2 / 5 | −3 pp [−8, +2] | +12.8% |
+| Registered challenge-64 | `deepseek:deepseek-flash` | 47/64 | 87→90 | 8 / 5 | +3 pp [−4, +10] | +21.6% |
+| Registered challenge-64 | `openai:qwen/qwen4-35b-a3b` | 57/64 | 88→85 | 2 / 5 | −3 pp [−8, +2] | +13.9% |
+
+The first round also evaluated all 57 dev tasks: 54→55 passes. Its test scores
+are **runtime-confounded historical results**, including checkout datetime
+failures and two initial-skill passes using prohibited internal repairs. They
+are not interchangeable with the repaired-runtime results and cannot isolate
+the effect of training on official train/dev rather than challenge tasks.
+
+The later challenge rounds share the registered 64 training tasks from 36
+scenarios and the fixed 100 evaluation tasks from 100 different scenarios.
+There is zero task or scenario overlap between training and evaluation. Official
+train/dev are unused in those rounds. The fixed evaluation set had already been
+inspected, so these are comparisons on a known set, not fresh untouched-holdout
+claims. Optimizer and executor both change model in the Qwen round; differences
+between rounds cannot be assigned solely to either role.
+
+The repaired-runtime **DeepSeek no-skill control scored 80/100**, versus 87/100
+with the handwritten skill and 90/100 with its learned candidate. The full
+80→90 difference includes the initial skill's contribution; the refinement-only
+comparison is 87→90. **There is no Qwen no-skill control.**
+
+## Conclusions retained from case analysis
+
+1. **Failure diagnosis is useful; policy transfer is not verified by a local
+   patch.** Sixteen DeepSeek challenge failures and all seven Qwen failures have
+   saved failing-original/passing-corrected replay evidence. That establishes
+   source-task repairs, not the safety or benefit of the resulting prose on
+   other tasks.
+2. **Some gains are plausible, while others overstate capability.** Completion
+   corrections, better record selection and duplicate avoidance can help. The
+   DeepSeek CSV representation gain and Qwen ZIP-cleanup gain depend on checker
+   behavior. Forwarding grades do not establish that recipients receive files.
+   We retain raw scores and do not invent a post-hoc semantic accuracy.
+3. **Local instructions need applicability boundaries.** The first round's
+   literal markers polluted an email payload. The DeepSeek challenge candidate
+   learned to accept attachment references and then omitted an original PDF in
+   evaluation. Qwen's cover-letter placeholder regression is a plausible, less
+   firmly attributed extension of literal-preservation guidance. Copy/move,
+   literal/template and source/destination distinctions remain unresolved by
+   generic instructions.
+4. **The merger lacks structured evidence for those boundaries.** It receives
+   seed text, proposal reasoning/edits and a budget rather than explicit source
+   preconditions, counterexamples, verified postconditions or checker caveats.
+   Repeated task variants can reinforce a local convention. Discarding narrow
+   proposals helps, but is not a semantic transfer check.
+5. **Verification can repeat the original mistake.** Qwen checked a 52-song
+   library against its own mistaken union, applicant output against an already
+   incomplete subset, and cover letters against unexpanded templates. More
+   checking did not recover the user's actual requested contract.
+6. **Instruction growth has a measured cost.** Root skills grew from 947 words
+   to 2,629 for the DeepSeek challenge candidate and 2,886 for Qwen. Repeated
+   skill text accounts for most extra visible context in DeepSeek and more than
+   the net visible-content increase in Qwen. Already-passing tasks absorb much
+   of the overhead. Model/Python call counts alone miss larger histories and
+   API loops.
+
+Qwen's recorded provider charges total approximately **$2.036** for training,
+refinement and both evaluation arms, excluding its pilot and separate probes.
+Evaluation charges increase from $0.584 to $0.663. These are saved response
+charges, not an estimate of total historical project spending. See the Qwen
+report for cache-aware accounting, exclusions and documentation of the cost
+field. DeepSeek reports retain token counts rather than retrospectively applying
+current prices.
+
+## Known limitations and future design inputs
+
+- No repeated paired trials or sentence-level ablations were performed. The
+  observations neither prove a reliable positive average effect nor establish
+  that Trace2Skill is generally harmful. They concern our implementation and
+  these harness/model/benchmark combinations, not a replication of the upstream
+  spreadsheet results.
+- The recorder preserves actual executed tool spans and model request messages,
+  but serializing a nested LangChain `LLMResult` can omit `AIMessage.tool_calls`
+  and `invalid_tool_calls`. In planning-only stops without an executed tool span,
+  the saved response is insufficient to fully reconstruct the model/harness
+  failure. This remains documented, not repaired in these frozen studies.
+- The offline loading check shows that every role can read the skill. It does
+  not force a deciding actor to read or obey it in each live episode.
+- Grader success and API success need independent checks of the requested
+  deliverable, especially recipient access, exact strings, workflow side effects
+  and task-derived target sets.
+
+If a future SkillX, SkillFoundry or other experiment is initiated, reuse the
+shared execution, snapshots and provenance boundaries. Consider structured
+lesson provenance with applicability/exception conditions, independent task
+postconditions, preserved full model-response fields, conditional skill loading
+and explicit instruction/cost budgets. These are design inputs, not implemented
+features or commitments to new runs.
+
+## Reports and local evidence
+
+| Record | Purpose |
+|---|---|
+| [First round](trace2skill-2026-12-06.md) and [diagnosis](trace2skill-2026-12-06-regression-analysis.md) | Raw train/dev/test results, runtime qualifications and literal-marker case |
+| [DeepSeek challenge round](trace2skill-challenge64-2026-12-06.md) | Registered partition, runtime corrections, protocol and resource use |
+| [DeepSeek no-skill control](deepagent-no-skill-2026-12-06.md) | Three-condition comparison and explicit source-compatibility checks |
+| [DeepSeek case analysis](trace2skill-challenge64-case-analysis-2026-12-06.md) | All eight gains/five losses, lesson origins, attachment hazard and costs |
+| [Qwen case analysis](trace2skill-qwen4-case-analysis-2026-12-07.md) | All two gains/five losses, partial repairs, provenance and billed-usage accounting |
+
+Local frozen study directories under `experiments/studies/`:
+
+- First round: `skill-study-20261206T025952Z-ef9c57bc`
+- DeepSeek challenge: `skill-study-20261206T092844Z-4e437081`
+- Qwen challenge: `skill-study-20261206T143934Z-b6798d2c`
+
+| Skill snapshot | SHA-256 tree digest |
+|---|---|
+| Handwritten seed | `138eb70c94ea8626e2ad8c377e43f45a098a3f11face35f976c5ad09d99ebf67` |
+| First-round candidate | `0b5cf9b03f58f9af3cb5ced5506ecffac344abca0b512522aa442ee1f7424201` |
+| DeepSeek challenge candidate | `2da7c750f90b1f225f31805feb8e28ffb822d434540a5606b364f872bcc6d1e4` |
+| Qwen challenge candidate | `62f86969ef2546f45ecb508be8b3d0ab517e1da25ddc4c86475234bf9573a9e6` |
+
+Reports, configurations and implementation are tracked in Git. Generated runs,
+refinements, study snapshots, post-test diagnostics and AppWorld engine logs stay
+under the ignored `experiments/` directory. They remain on this checkout, but a
+Git clone alone does **not** contain those raw artifacts. Retain that directory
+and the installed benchmark release for future audits; do not edit the original
+manifests or scores to fit a later implementation.
+
+## Closeout verification
+
+The closeout checks compare the result table and skill digests against saved
+study reports/protocols, validate documentation links, and validate the three
+Qwen configurations against the registered partition. **All 71 offline unit
+tests passed**, including endpoint/credential routing, with:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -B -m pytest -q --basetemp .tmp/pytest-closeout-20261207
+```
+
+The initial default-Temp test run had 70 passes and one Windows `WinError 5`
+while creating a nested fixture directory. The complete suite passed using the
+shorter workspace temp directory above; no source change was needed for that
+failure. Eighteen dependency deprecation warnings remained.
+
+No new model calls, task executions or study replays were part of closeout.
+Historical reports keep the test counts and verification results applicable
+when each report was written.

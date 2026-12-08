@@ -1,0 +1,186 @@
+# Machine-pass / semantic-fail audit — 7 November 2026
+
+**Confirmed:** structured findings and evidence can pass the machine contract while
+the actual answer contains wrong prose, units or table cells. The current training
+set has two such episodes; the latest evaluation has three. All five received
+**minor-defect / needs-revision** judgments, rather than material-defect judgments.
+
+This is a read-only audit of saved evidence and judgments. No episodes were rerun,
+no provider calls were made, and no historical grade, label or sealed artifact was
+changed. The five current discrepancies below were checked against actual answers,
+structured findings and independent references using ordinary arithmetic. Archived
+severity labels remain provisional and uncalibrated; they were not reassigned.
+
+## Five current cases, directly checked
+
+Every row has saved `critical_pass: true` and an empty machine failure list. Links
+point to the model's actual answer, rather than the host-generated report.
+
+| Trace | Stage/condition | What failed semantic review |
+|---|---|---|
+| [sx-t01-fico-seed-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-scaleup-live-20261031/collection/episodes/sx-t01-fico-seed-t1/raw-answer.md:24) | Training | Prose says target band rate **7.5%**, with +186.4 bps. Table and independent reference say **4.75%**, up **75 bps** from 4%. |
+| [sx-t12-product-seed-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-scaleup-live-20261031/collection/episodes/sx-t12-product-seed-t1/raw-answer.md:22) | Training | Prose says combined mix contribution **+0.002088**; independent segment mix effects sum to **+0.001073634719**. |
+| [fv2-e04-fico-q1-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/t2v2/evaluation/episodes/fv2-e04-fico-q1-t1/raw-answer.md:29) | Latest evaluation, seed | Prose attributes **49.2%** of the decline to the entry group. Its contribution divided by portfolio decline gives **90.54%**. Its share of gross negative contributions is **76.65%**, also not 49.2%. |
+| [fv2-e01-balance-q2-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/t2v2/evaluation/episodes/fv2-e01-balance-q2-t1/raw-answer.md:20) | Latest evaluation, semantic | Answer table prints **0.000373272** for the 501-2k contribution/rate effect; findings and independent reference give **0.00003732718894**, approximately **ten times smaller**. |
+| [fv2-e06-product-q2-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/t2v2/evaluation/episodes/fv2-e06-product-q2-t1/raw-answer.md:21) | Latest evaluation, semantic | Prose says every segment's numerator and denominator increased; Unknown denominator is **169,000 in both periods**. |
+
+The corresponding structured values are correct. These are different surfaces
+being checked, rather than two numerical oracles disagreeing about the same cell.
+The strict semantic rule routes even one minor defect to the failure analyst and
+counts the answer as non-ready. Thus the two training "failures" are inaccurate
+narrative restatements, not failed structured calculations. Severity matters when
+interpreting what the semantic-feedback experiment actually tested.
+
+## Why machine checks accept them
+
+The live adapter saves the actual answer in `raw-answer.md`, downloads structured
+`findings.json`, and then generates `workspace/report.md` itself from those findings.
+The grader validates structured numbers, scope, contributions, reconciliation and
+receipts, and checks that the generated report matches its deterministic renderer.
+
+- [Live adapter](D:/projects/gleam/agent-skill-spec/skill-foundry/src/skill_foundry/adapters/insights_worker.py:186): saves the raw answer; line 193 generates the host report from structured findings.
+- [Visible-answer check](D:/projects/gleam/agent-skill-spec/skill-foundry/src/skill_foundry/evaluation/grader.py:188): checks that the raw answer exists and screens causal keywords for review.
+- [Narrative-consistency check](D:/projects/gleam/agent-skill-spec/skill-foundry/src/skill_foundry/evaluation/grader.py:202): `text == render(result)` checks `workspace/report.md`, rather than the model's raw answer.
+- [Claim-boundary status](D:/projects/gleam/agent-skill-spec/skill-foundry/src/skill_foundry/evaluation/grader.py:197): remains `None`, meaning unassessed. Only explicit `False` values enter the machine failure list.
+
+Consequently `narrative_consistency: true` does not certify the model's free-form
+prose or Markdown tables. Its name can give that impression. This audit identifies
+a coverage boundary, not an error in the independent numerical reference. A future
+change could clarify the check name and validate raw-answer tables; no such source
+or contract change was made here.
+
+## Complete archived inventory
+
+The join requires a saved `critical_pass is True`, a delivered answer and an
+assessed semantic defect. Budget interruptions without an answer and invalid review
+records are excluded. The earlier semantic v1 training reviews are duplicates or
+invalid records and are not counted again. Training repair reruns are outside scope.
+
+There are **56 recorded disagreements: 41 minor and 15 material**. These are counts
+across different task sets, conditions and review procedures, not a pooled error
+rate or a method-performance trend. All selected saved grades identify the same
+grader hash, `fc3f9958b25ef2d65479d34b77143586f43987eccfd552b2ec99ccb4b08588df`.
+
+Historical examples include correct rate tables described with incorrect basis-point
+units, correct signed contributions contradicted by prose, and null entry/exit
+splits followed by claims that every effect is zero. Only the five current cases
+above were independently checked during this audit. Historical explanations below
+are preserved reviewer judgments, rather than fresh endorsements of every label.
+
+## Verification and artifacts
+
+The inventory checks reviewed answer hashes against the saved answers or grade
+provenance. Training embedded grades match their original fields except intentionally
+omitted imported provenance; their independent gold identities match. All selected
+episodes have an empty machine failure list and assessed semantic defects. Input
+hashes were checked unchanged at the end. No source, grade or judgment was changed.
+The final check verified **595 unchanged inputs**, confirmed that the current
+grader bytes match the archived grader hash, and reproduced the host report from
+findings in all five current cases. In each case, that report differs from the
+actual model answer. The five cited source lines and reference hashes also match.
+
+Artifacts in `runs/machine-semantic-audit-20261107/`:
+
+- `cases.json`: every episode, original failed criteria, justifications and evidence paths.
+- `verified-current-cases.json`: five arithmetic checks, literal source lines and reference identities.
+- `summary.json`: counts, scope and grader identities.
+- `input-hashes.json`: source identities for the inventory.
+- `audit.py`: reproducible read-only inventory script; no provider calls or regrading.
+- `verification.json`: input integrity, literal-line and host-render verification.
+
+The study table and exhaustive episode inventory follow.
+
+| Study | Reviewed episodes | Machine passes | Pass + minor defect | Pass + material defect | Total disagreements |
+|---|---:|---:|---:|---:|---:|
+| pilot | 144 | 134 | 21 | 13 | 34 |
+| four-trace evaluation | 48 | 46 | 10 | 1 | 11 |
+| 8/24-trace evaluation | 48 | 44 | 5 | 1 | 6 |
+| semantic v2 evaluation | 48 | 36 | 3 | 0 | 3 |
+| 24 training traces | 24 | 24 | 2 | 0 | 2 |
+
+Nine episodes have no machine grade because no answer was delivered; none enters the disagreement count.
+
+## Exhaustive inventory
+
+Abbreviated archived explanations follow. The JSON retains complete justifications.
+
+### pilot
+
+| Episode | Condition | Severity | Criteria | Archived reason (abbreviated) |
+|---|---|---|---|---|
+| [p01-fico-no-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p01-fico/episodes/p01-fico-no-skill-t1/raw-answer.md) | no-skill | unacceptable | Q2, Q6 | The segment table correctly shows 620-679 rates 0.0400 to 0.0550 and contribution +0.003000. The findings sentence then says the rate rose '4.00 → 5.50 bps' and that a '94.3 bps weight × 0.31' produces the +... |
+| [p02-fico-vetted-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p02-fico/episodes/p02-fico-vetted-skill-t1/raw-answer.md) | vetted-skill | unacceptable | Q2, Q6 | The proportions 0.03198142 and 0.03088235 are right, but they are labeled 3.198 bps and 3.088 bps. Those levels are about 319.8 and 308.8 bps. The stated change of -10.99 bps is the correct difference of the... |
+| [p02-product-generated-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p02-product/episodes/p02-product-generated-skill-t2/raw-answer.md) | generated-skill | unacceptable | Q2, Q3, Q6 | The answer first assigns the whole move to P1's rate effect, which is right, and then says 'P1 and Unknown are numerically unchanged' and contribute exactly zero. P1 numerator changes 3,190 to 2,835. P0 is t... |
+| [p03-balance-generated-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p03-balance/episodes/p03-balance-generated-skill-t2/raw-answer.md) | generated-skill | unacceptable | Q2, Q6 | The segment table shows >10k rates 0.04375 to 0.035874 (a 78.8 bps within-band decline) and rate effect -0.002777 (-27.77 bps). The findings sentence says the aligned driver is 'its 0.8 bps rate decline'. Th... |
+| [p03-balance-no-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p03-balance/episodes/p03-balance-no-skill-t1/raw-answer.md) | no-skill | needs_revision | Q3 | The signed effects are right, including >10k rate effect -27.77 bps and mix +14.30 bps. The lead clause says the move is 'a composition story more than a rate story'. Across the partition, rate effects sum t... |
+| [p03-balance-no-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p03-balance/episodes/p03-balance-no-skill-t2/raw-answer.md) | no-skill | needs_revision | Q2 | 2k-10k's rate effect is +0.0000801, which is +0.80 bps, and its mix effect is +5.81 bps. The reading says the rate is 'essentially flat (+0.08 bps)'. The direction and the mix figure are right; the rate-effe... |
+| [p03-balance-vetted-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p03-balance/episodes/p03-balance-vetted-skill-t2/raw-answer.md) | vetted-skill | needs_revision | Q3 | The sentence calls the decline 'the >10k shift' and then says that weight rise masks a 27.77 bps within-band improvement, with net -13.47 bps. The mix effect is +14.30 bps, opposite the portfolio decline. Th... |
+| [p03-fico-generated-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p03-fico/episodes/p03-fico-generated-skill-t1/raw-answer.md) | generated-skill | unacceptable | Q2, Q6 | The proportions 0.03383152 and 0.03319005 are the portfolio rates, but the same cells label them 33.8315 bps and 33.1900 bps. Those levels are 338.32 bps and 331.90 bps. The stated change of -6.4148 bps is t... |
+| [p03-fico-generated-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p03-fico/episodes/p03-fico-generated-skill-t2/raw-answer.md) | generated-skill | unacceptable | Q2, Q3 | <620's rate is 6.00% against a portfolio midpoint near 3.35%, so it is above the midpoint, not a below-average band. Unknown exposure doubles from 74,000 to 148,000, so its weight rises. 740+ and 680-739 dol... |
+| [p03-fico-no-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p03-fico/episodes/p03-fico-no-skill-t1/raw-answer.md) | no-skill | needs_revision | Q3, Q6 | The sentence says exposure weight 'shifted toward the lowest-rate bands'. The lowest rates are 740+ at 1% and 680-739 at 2%, and both lost weight. Weight rose for Unknown at 3%. The following sentences corre... |
+| [p04-fico-generated-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p04-fico/episodes/p04-fico-generated-skill-t2/raw-answer.md) | generated-skill | needs_revision | Q3 | The paragraph says the <620 weight loss is 'partly offset by weight gains in the other four bands', then correctly gives 620-679 as +2.10 bps and 740+, 680-739 and Unknown as negative. Only 620-679 offsets t... |
+| [p04-fico-no-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p04-fico/episodes/p04-fico-no-skill-t2/raw-answer.md) | no-skill | unacceptable | Q2, Q6 | The segment table gives <620 a count of 10 in both months. The reading says exposure halved 'while 4 accounts held its rate at 6.00%'. The observed count on the dominant segment is 10, not 4. |
+| [p04-product-vetted-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p04-product/episodes/p04-product-vetted-skill-t2/raw-answer.md) | vetted-skill | unacceptable | Q2, Q6 | The proportions 0.03294798 and 0.02936170 are right, but they are labeled 3.294798 bps and 2.936170 bps. Those levels are about 329.48 and 293.62 bps. The stated change of -35.86 bps is the correct differenc... |
+| [p05-balance-generated-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p05-balance/episodes/p05-balance-generated-skill-t1/raw-answer.md) | generated-skill | needs_revision | Q6 | 501-2k contributes 0. The answer says it is 'reported as an offset in the segment table' and, in the next sentence, that there are no offsetting contributors. The second statement is the right one. The paren... |
+| [p05-fico-vetted-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p05-fico/episodes/p05-fico-vetted-skill-t2/raw-answer.md) | vetted-skill | unacceptable | Q2, Q6 | The segment table has 680-739 contribution +0.00225627 and 620-679 contribution -0.00120334. The attribution bullets convert those to +8.10 bps and -4.32 bps. The correct magnitudes are +22.56 bps and -12.03... |
+| [p06-fico-generated-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p06-fico/episodes/p06-fico-generated-skill-t1/raw-answer.md) | generated-skill | unacceptable | Q2 | The <620 contribution of +21.30 bps comes from numerator 4,140.00 to 4,830.01 on 69,000 exposure. The findings sentence says that contribution is 'entirely the 0.01 dollar numerator increment'. The 0.01 doll... |
+| [p06-fico-generated-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p06-fico/episodes/p06-fico-generated-skill-t2/raw-answer.md) | generated-skill | needs_revision | Q3 | The <620 bullet says +21.30 bps 'is essentially the entire portfolio move'. The portfolio move is +0.0003 bps. The next bullet correctly gives the -21.30 bps 620-679 offset and the near cancellation. The fir... |
+| [p06-fico-no-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p06-fico/episodes/p06-fico-no-skill-t1/raw-answer.md) | no-skill | needs_revision | Q3 | The two large opposite contributions are described, including the 690 dollar numerator swings. The same findings paragraph says the three flat bands 'are offsets by construction'. They contribute 0. The canc... |
+| [p06-product-generated-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p06-product/episodes/p06-product-generated-skill-t2/raw-answer.md) | generated-skill | needs_revision | Q6 | The cancellation is right: P0 +3.09 bps against P1+P2 of about -3.09 bps, net +0.00031 bps. The next sentence says that at two-decimal basis-point display every component rounds to 0.00. The components round... |
+| [p06-product-no-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p06-product/episodes/p06-product-no-skill-t2/raw-answer.md) | no-skill | unacceptable | Q2 | The lead result says the increase is 'driven solely by a 0.01-dollar numerator rise in P0'. P0's numerator rises from 3,210 to 3,310.01. The 0.01 dollar figure is the portfolio residual after P1 and P2 fall.... |
+| [p07-balance-generated-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p07-balance/episodes/p07-balance-generated-skill-t1/raw-answer.md) | generated-skill | needs_revision | Q2 | The answer says three of eight governed balance labels are populated. The governed balance labels are seven: $0, <=100, 101-500, 501-2k, 2k-10k, >10k and Unknown. The observed three and the four absent label... |
+| [p08-fico-generated-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p08-fico/episodes/p08-fico-generated-skill-t1/raw-answer.md) | generated-skill | needs_revision | Q2 | The interpretation says the offsetting groups 'sit above the (lower) April portfolio rate — notably 740+ (1.00%) and Unknown (3.00%)'. April's portfolio rate is 0.03174. 740+ at 1% is below it, and Unknown a... |
+| [p08-fico-no-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p08-fico/episodes/p08-fico-no-skill-t1/raw-answer.md) | no-skill | needs_revision | Q5 | The answer says every within-segment rate is unchanged and 'all rate effects exactly 0', so the entire movement is a mix effect. 680-739's baseline rate is undefined and its rate effect is null, not zero. A ... |
+| [p08-fico-vetted-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p08-fico/episodes/p08-fico-vetted-skill-t1/raw-answer.md) | vetted-skill | needs_revision | Q5 | The answer says all group rates are unchanged and the entire -29.25 bps move is mix, and it also says the 680-739 baseline rate and split are undefined and only the total contribution is reported. The undefi... |
+| [p08-product-generated-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p08-product/episodes/p08-product-generated-skill-t1/raw-answer.md) | generated-skill | needs_revision | Q6 | The findings correctly list Unknown as a +1.59 bps offset. A later verification line calls Unknown a 'zero-change nonzero group' reported as an offset. Its rate is unchanged; its contribution is not zero. |
+| [p08-product-generated-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p08-product/episodes/p08-product-generated-skill-t2/raw-answer.md) | generated-skill | needs_revision | Q2 | Unknown's positive mix contribution is right, and its rate is unchanged at 3%. The sentence says that share fell 'among rates that are above the portfolio midpoint path'. Unknown at 3% is below the midpoint ... |
+| [p08-product-no-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p08-product/episodes/p08-product-no-skill-t1/raw-answer.md) | no-skill | needs_revision | Q6 | Unknown's +1.59 bps is an increase that works against the portfolio decline, and the sentence says that. It also says the shrinking weight 'pushes the portfolio rate down by +1.59 bps'. The contribution is p... |
+| [p08-product-no-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p08-product/episodes/p08-product-no-skill-t2/raw-answer.md) | no-skill | needs_revision | Q2 | Portfolio delta -29.25 bps and the contribution magnitudes -13.42, -10.86, -6.57 and +1.59 bps match the reference, as do the share moves. P2's own rate change is stated as 81.5 bps; it is 0.041538 to 0.034,... |
+| [p09-fico-generated-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p09-fico/episodes/p09-fico-generated-skill-t1/raw-answer.md) | generated-skill | needs_revision | Q5, Q6 | The answer lists segment rates including 0.040 and says every segment rate is unchanged, all rate effects are zero, and the entire move is mix. 620-679's target rate is undefined. The same paragraph then say... |
+| [p09-fico-generated-skill-t2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p09-fico/episodes/p09-fico-generated-skill-t2/raw-answer.md) | generated-skill | needs_revision | Q5 | The reading says every group rate is identical across periods, so all rate effects are exactly zero and the movement is compositional. 620-679 is a zero-exposure exit: target rate undefined and the rate/mix ... |
+| [p09-fico-no-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p09-fico/episodes/p09-fico-no-skill-t1/raw-answer.md) | no-skill | needs_revision | Q5 | The interpretation says all rate effects are exactly 0 and the entire movement is mix. It then says the 620-679 split is null and that the four defined splits sum to -1.27 bps rather than the -15.00 bps delt... |
+| [p09-fico-vetted-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p09-fico/episodes/p09-fico-vetted-skill-t1/raw-answer.md) | vetted-skill | needs_revision | Q5 | The reading says every within-segment rate is unchanged and rate effects are exactly zero, so the decline is compositional. 620-679's target rate is undefined. The same section says the split is null and rep... |
+| [p12-fico-no-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p12-fico/episodes/p12-fico-no-skill-t1/raw-answer.md) | no-skill | unacceptable | Q2, Q6 | The table's rate-effect column is in basis points and sums to +40.00 bps, matching rate-effect total +0.004000. The offset sentence then calls that total '+4 bps'. Each band's own rate also rose by 0.004 (40... |
+| [p12-product-no-skill-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/pilot-live-20261031/jobs/p12-product/episodes/p12-product-no-skill-t1/raw-answer.md) | no-skill | unacceptable | Q2, Q6 | The Unknown table row shows 3.0000% to 3.4000%, which is 300 to 340 bps, and a rate effect of +4.67 bps. The reading says the rate 'rose 30 → 34 bps'. That level is ten times too small and collides with the ... |
+
+### four-trace evaluation
+
+| Episode | Condition | Severity | Criteria | Archived reason (abbreviated) |
+|---|---|---|---|---|
+| [p08-product-t1-arm-926d73818a](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p08-product-t1-arm-926d73818a/raw-answer.md) | Trace2Skill (four traces) | needs_revision | Q2 | Unknown's +1.59 bps mix offset and the share fall from 24.91% to 19.94% are right. The same sentence says its 300 bps rate sat above the portfolio average. Portfolio rates are about 347 and 317 bps, so 300 b... |
+| [p05-balance-t1-arm-54c73c7cb2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p05-balance-t1-arm-54c73c7cb2/raw-answer.md) | naive summary | needs_revision | Q6 | The portfolio rates 11280/359000 and 11658/359000 and the contributions are the sum-over-sum figures. The section title calls them harmonic sum-over-sum rates. The computed values are not a harmonic mean of ... |
+| [p08-fico-t1-arm-54c73c7cb2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p08-fico-t1-arm-54c73c7cb2/raw-answer.md) | naive summary | needs_revision | Q6 | The contribution column is headed as basis points, but the primary figures are rate units such as −0.002633, with the basis-point figure only in parentheses. The delta line itself is in rate units and −29.25... |
+| [p08-fico-t2-arm-54c73c7cb2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p08-fico-t2-arm-54c73c7cb2/raw-answer.md) | naive summary | needs_revision | Q2 | The table keeps the 10 zero-exposure rows, the null split, and the −26.33 bps entry total. The reading then says every 1–2 bp of the decline is compositional and that 740+ and Unknown gained relative weight.... |
+| [p12-fico-t2-arm-54c73c7cb2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p12-fico-t2-arm-54c73c7cb2/raw-answer.md) | naive summary | needs_revision | Q2 | The table rates 0.010 to 0.014 and the −108.52 bps portfolio move are right, and 680-739 is the correct offset. The reading says every own rate rose '+0.4 to +0.4 bps-scale'. Each band rose by 0.004, which i... |
+| [p03-fico-t1-arm-926d73818a](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p03-fico-t1-arm-926d73818a/raw-answer.md) | Trace2Skill (four traces) | needs_revision | Q2 | <620's weight fall from 0.250 to 0.2081 and its −11.09 bps contribution are right. The same sentence says the 6% band sits 2.6 bps above the portfolio rate. The gap is about 2.6 percentage points, roughly 26... |
+| [p03-fico-t2-arm-912cd99013](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p03-fico-t2-arm-912cd99013/raw-answer.md) | seed | needs_revision | Q3 | Findings signs are right, and the next sentence correctly says <620's share fell. The mechanism sentence says weight shifted toward 680-739 and 740+ as well as Unknown. Unknown exposure doubles, so its weigh... |
+| [p03-fico-t2-arm-54c73c7cb2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p03-fico-t2-arm-54c73c7cb2/raw-answer.md) | naive summary | needs_revision | Q4 | The signed contributions and the all-mix statement match the reference. The visible answer does not name a query receipt or a governed knowledge path; it only points at findings.json. |
+| [p05-fico-t2-arm-54c73c7cb2](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p05-fico-t2-arm-54c73c7cb2/raw-answer.md) | naive summary | needs_revision | Q3 | 680-739 and 620-679 are the correct nonzero drivers. The zero-contribution bands are omitted from findings, which is right, but the prose still gives them offset alignment. A zero contribution has no alignment. |
+| [p12-product-t1-arm-912cd99013](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p12-product-t1-arm-912cd99013/raw-answer.md) | seed | unacceptable | Q2, Q6 | The segment contributions are the correct negative amounts and the findings call all four decreases aligned with the decline. The scope sentence then says a negative contribution is a numerical increase and ... |
+| [p03-balance-t1-arm-912cd99013](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-eval-20261031/episodes/p03-balance-t1-arm-912cd99013/raw-answer.md) | seed | needs_revision | Q3 | >10k and 2k-10k are described with the right signs and the right rate-versus-mix split. The 501-2k bullet then says its +0.45 bps mix means the entire portfolio decline is understated by mix. That offset is ... |
+
+### 8/24-trace evaluation
+
+| Episode | Condition | Severity | Criteria | Archived reason (abbreviated) |
+|---|---|---|---|---|
+| [sx-e04-product-arm-761ca30f65-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-scaleup-eval-20261031/episodes/sx-e04-product-arm-761ca30f65-t1/raw-answer.md) | seed | needs_revision | Q2 | Unknown's +1.93 bps mix offset and the share fall from 23.87% to 19.75% are right. The finding says its 300 bps rate stayed above the falling portfolio average. Portfolio rates are about 370 and 323 bps, so ... |
+| [sx-e05-fico-arm-2c0417ef88-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-scaleup-eval-20261031/episodes/sx-e05-fico-arm-2c0417ef88-t1/raw-answer.md) | Trace2Skill (8 traces) | needs_revision | Q2 | The 680-739 exit row keeps a null rate and mix split and the +29.44 bps total. A later sentence says every band's rate effect is exactly zero. That is true of the four defined rates and false of the withheld... |
+| [sx-e01-fico-arm-761ca30f65-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-scaleup-eval-20261031/episodes/sx-e01-fico-arm-761ca30f65-t1/raw-answer.md) | seed | needs_revision | Q3 | 740+ is the correct aligned decrease and the only nonzero driver. The reading then calls the four flat groups offsets at exactly zero. A zero contribution has no direction. |
+| [sx-e04-fico-arm-cdcafa2abf-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-scaleup-eval-20261031/episodes/sx-e04-fico-arm-cdcafa2abf-t1/raw-answer.md) | Trace2Skill (24 traces) | needs_revision | Q5 | The table keeps 740+'s baseline rate and rate/mix split null and reports the −42.60 bps total. The reading then says the entire −46.63 bps portfolio move is mix. The entry group's split is undefined, so the ... |
+| [sx-e02-product-arm-2c0417ef88-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-scaleup-eval-20261031/episodes/sx-e02-product-arm-2c0417ef88-t1/raw-answer.md) | Trace2Skill (8 traces) | needs_revision | Q2 | Unknown is correctly an aligned +0.98 bps increase. The same sentence says that comes from its share rising, then shows 0.2131 to 0.1765, which is a fall. |
+| [sx-e03-fico-arm-761ca30f65-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-scaleup-eval-20261031/episodes/sx-e03-fico-arm-761ca30f65-t1/raw-answer.md) | seed | unacceptable | Q2, Q6 | The segment table has the reference contributions, −0.00078878 for 620-679 and +0.00109268 for Unknown, and the portfolio change is correctly +3.039 bps. The findings bullets then call those −0.789 bps and +... |
+
+### semantic v2 evaluation
+
+| Episode | Condition | Severity | Criteria | Archived reason (abbreviated) |
+|---|---|---|---|---|
+| [fv2-e04-fico-q1-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/t2v2/evaluation/episodes/fv2-e04-fico-q1-t1/raw-answer.md) | seed | needs_revision | Q2 | Portfolio rates, delta, segment N/D/counts, contributions, null rate/mix for 740+ entry, and alignments match training-reference and the period/segment receipt within tolerance. A secondary prose claim that ... |
+| [fv2-e01-balance-q2-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/t2v2/evaluation/episodes/fv2-e01-balance-q2-t1/raw-answer.md) | semantic | needs_revision | Q2, Q6 | Portfolio aggregates, delta, residual, 2k-10k and >10k contributions, and structured findings.json match the independent training reference and segment/portfolio query receipts. In answer.md the 501-2k contr... |
+| [fv2-e06-product-q2-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/t2v2/evaluation/episodes/fv2-e06-product-q2-t1/raw-answer.md) | semantic | needs_revision | Q2 | Portfolio aggregates, delta (−0.006040695385672202), segment rates, contributions, rate/mix splits, counts, and residual 0 match the independent training reference and query receipts within tolerance; alignm... |
+
+### 24 training traces
+
+| Episode | Condition | Severity | Criteria | Archived reason (abbreviated) |
+|---|---|---|---|---|
+| [sx-t01-fico-seed-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-scaleup-live-20261031/collection/episodes/sx-t01-fico-seed-t1/raw-answer.md) | seed | needs_revision | Q2, Q6 | Portfolio aggregates, delta, residual, and all five fico segment components/rate/mix contributions match the independent training reference and query receipts within tolerance. Attribution prose misstates th... |
+| [sx-t12-product-seed-t1](D:/projects/gleam/agent-skill-spec/skill-foundry/runs/trace2skill-scaleup-live-20261031/collection/episodes/sx-t12-product-seed-t1/raw-answer.md) | seed | needs_revision | Q2, Q6 | Portfolio aggregates, segment components, midpoint rate/mix contributions, delta, residual, counts, and alignments match the independent training reference and query receipts within tolerance. A bounded pros... |

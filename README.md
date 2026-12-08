@@ -16,6 +16,14 @@ are versioned here. This includes agent traces, model responses, proposals, and
 run logs. Credentials remain local only. See the [asset inventory](docs/assets.md)
 for sizes and the [migration record](docs/migration.md) for provenance.
 
+## Study materials
+
+The [8 December study material pack](docs/research-materials-2026-12-08/README.md)
+connects the SBS, AppWorld, Trace2Skill, SkillX, and Text-to-SQL work. It includes
+the introduction, methodology, results, learnings, source snapshots, reusable
+data tables, and five PNG/SVG figures. Published-paper findings are kept separate
+from our experiment results.
+
 ## Recorded findings and current status
 
 All formal comparisons use the same curated 77-question `financial` corpus.

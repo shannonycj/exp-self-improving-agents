@@ -1,0 +1,294 @@
+# Trace2Skill semantic feedback: repaired end-to-end study
+
+1 November 2026. Status: **complete, including fresh execution and Cursor review**.
+
+The replacement training review completed **24 usable records out of 24**:
+22 successes and two failures, rather than the previous 11 successes, one failure
+and 12 unusable records. Both newly identified failure cases have a fresh training
+rerun passing deterministic checks and Cursor review. All 48 final review records
+also validated, with zero technical exclusions. **The workflow is fixed, but the
+semantic candidate did not beat the seed:** readiness was 11/16 versus 13/16;
+the matched machine-label candidate was ready on 9/16. Judgments are provisional
+and uncalibrated, with eight independent worlds and one executor trial.
+
+## What changed
+
+The earlier 12 unusable reviews were record-validation failures, not 12 judgments
+that the traces were bad. Eleven failed quotation checks and one contained malformed
+JSON. A subsequent capture audit found four of the eleven differed only in harmless
+Markdown whitespace. The remaining records were not silently accepted or relabeled.
+The prior report's inference that semantic labeling itself was unreliable was too
+strong: those failures primarily measured the review interface.
+The unchanged capture audit is
+`runs/semantic-review-rejection-audit-20261101/audit.json`; its hash and category
+counts are referenced in the new campaign without relabeling the old study.
+
+The new interface presents numbered evidence files. Cursor cites file names and
+line ranges; the host extracts exact quotations. The host checks provenance,
+file/range bounds and record consistency, and allows two bounded corrections for
+an invalid record. Correction instructions identify the validation problem without
+supplying a desired verdict. Original responses, failed corrections and spending
+are retained. Markdown prose wrapping can be normalized; words, numbers, signs,
+JSON and code cannot be fuzzily matched.
+
+The first new training runtime imposed an unnecessary 40-line citation cap;
+complete short tables triggered record corrections. All 24 training reviews
+finished under that same frozen runtime. Subsequent repair/performance runtimes
+remove the redundant line-count cap while retaining exact range validation and
+the 12,000-character citation limit. Those extra requests remain in the 47-launch
+training total. The reusable [version 2 configuration](configs/trace2skill-semantic-feedback-v2.toml)
+selects numbered files and bounded corrections; live accounting acknowledgment
+and capsule trust still require explicit local configuration.
+
+Two further compatibility issues appeared during live use. Cursor sometimes reads
+its tool catalog, and sometimes places a short introduction before a final JSON
+fence. The adapter now recognizes tightly validated catalog metadata and an
+unambiguous final assistant message. This does not permit actual connector calls,
+shell execution, arbitrary outside-file reads or arbitrary JSON substring recovery.
+Existing captures were mechanically revalidated where possible, without repeating
+paid inference or changing judgments. Sandbox and workspace boundaries remained.
+
+Known executor failures with verified usage now produce actual failure feedback,
+including missing or malformed artifacts. Infrastructure failures and unknown
+usage remain explicit stop conditions. The analyst cannot approve its own patch:
+acceptance requires host proof bound to the case and exact skill bytes, based on
+a fresh isolated rerun and independent Cursor feedback.
+
+## Study design and controls
+
+Artifacts: `runs/t2v2/`. The campaign protocol, original corpus identity, bounds and
+new evaluation fixtures were frozen before acquisition. The user explicitly
+authorized the complete experiment and Cursor CLI delegation. No old evaluation
+judgments or answers were used for mining.
+
+The training corpus reuses all 24 original traces across 12 worlds and the same
+vetted seed. Machine labels and historical files remain unchanged. Semantic routing
+is stored in a separate derived corpus. All six quality criteria must meet the
+existing strict rule for positive routing; even a minor assessed defect routes to
+failure. Unknown/disputed records remain explicit and cannot yield positive lessons.
+The new batch required **47 physical Cursor launches**, including corrections and
+the retained catalog-policy interruption, to obtain 24 valid records. There were
+zero technical exclusions. Valid records do not establish calibrated judgment truth.
+
+Three packages are compared on matched fresh tasks:
+
+| Package | Acquisition input and behavior |
+|---|---|
+| Seed | Unchanged vetted skill |
+| Machine-label Trace2Skill | Same 24 traces, seed and independent training facts; original machine routing |
+| Semantic-feedback Trace2Skill | Same evidence plus Cursor labels; success/failure routing and fresh tested failure repair |
+
+The new machine-label control receives the same independent training facts as the
+semantic arm. This avoids attributing extra reference access to the routing method.
+It is a combined-method comparison: it does not isolate labeling from repair or
+the additional review/repair cost. Independent analysts and the existing
+hierarchical consolidation (fan-in four, maximum depth three) are retained.
+The method remains an inspired SBS adaptation of the
+pinned Trace2Skill port, not a reproduction of the paper's benchmark. The inherited
+source identity is arXiv:2603.25158v5 and authors' commit
+`3d0b52a140f002a512930252b613c49048f7d5ac`; inspected-file hashes remain in
+`src/skill_foundry/methods/trace2skill/source-lock.json`. Creator and executor use
+`deepseek-flash` through LangChain; the model alias is not an immutable weight pin.
+
+Both candidates are frozen. The machine control accepted 24 analyses. The semantic
+candidate accepted 23 (21 success analyses and both verified failure repairs);
+one success patch was excluded for `overlapping_edit_lines`. That native rejection
+was retained without a discretionary rewrite or retry.
+
+| Package | Tree SHA-256 |
+|---|---|
+| Seed | `9fbe0ecf7fc50d5887914202ae3315829145e88304bc223befcbf5a85549ba1e` |
+| Machine control | `77248e8b85368218d75203c2d0e9c865bcf6c5eb4951a76dedcb11a221c08189` |
+| Semantic feedback | `e11c6c72651c3eef414b69c244b02aca9201054452d1068abf30d5448204c0e3` |
+
+The final comparison reserves eight new independent worlds, two questions each,
+three arms and one trial: 48 isolated episodes. Dates, realized rows, magnitudes,
+counts and directions differ from prior studies. Fixture fingerprints were checked
+against historical worlds. Each episode has the same 500,000-token, 60-call,
+120-tool and 900-second ceiling, with four concurrent executors and a frozen common
+prompt, knowledge, image and application snapshot. Skill bytes remain fixed.
+Loading is forced in each request; natural discovery and library interference are
+not evaluated. There is one candidate generation per arm and one executor trial;
+the 16 questions are clustered in eight worlds rather than 16 independent worlds.
+
+Final Cursor reviewers receive actual delivered outputs, supporting text/structured
+artifacts, independent reference/rows and governed knowledge. They do not receive
+skill bytes, execution input history, machine grades, condition identity or costs.
+Fresh contexts use opaque case identities and shuffled cohorts. All Phase A records
+must seal before automated aggregation joins conditions, grades or resource totals.
+Host orchestration is unblinded; the independent Cursor review contexts receive
+the blinded packets. Final
+feedback never returns to mining. Reviews use the compact Q1-Q6 record, with
+provisional, uncalibrated judgments; this is not the deferred calibrated campaign.
+Rendered chart images are retained but are not supplied to the text-only Cursor
+review packets. Deterministic chart-provenance checks and scripts are not visual
+inspection, so this study does not establish rendered-chart quality.
+
+## Evidence to lesson to behavior
+
+For `sx-t01-fico`, the original structured table correctly reported the affected
+band's target rate as 0.0475, while prose said 7.5% and misstated its within-band
+movement. Cursor identified the answer/table contradiction despite the original
+machine pass. The failure analyst proposed a consistency check against the computed
+segment table, tested that exact skill state, and received passing machine and
+Cursor feedback. The fresh answer reports 0.0400 to 0.0475 and the correct portfolio
+effect. This is a successful training repair; one rerun cannot identify causality
+or prove transfer.
+
+For `sx-t12-product`, prose reported combined mix contribution around +0.002088
+while the table/reference supported about +0.001074. It also routed to failure and
+obtained a passing fresh rerun with independent Cursor feedback. The frozen
+consolidated candidate retains both lessons: build narrative from stored table
+values, compute combined effects in the same scripted pass, and re-read prose
+against the table before delivery. A final combined package can still regress.
+
+## Fresh performance results
+
+All 48 episodes settled with verified usage. Cursor completed **48 valid records
+in 49 physical launches**, with one bounded correction and no technical quarantine.
+Phase A sealed before automated condition/grade/resource aggregation. There are
+no unresolved readiness pairs. Readiness requires both deterministic critical
+checks and acceptable semantic review; a valid review alone does not count as
+task success.
+
+| Condition | Runtime completed | Machine pass | Semantic success | Ready | Calls | Executor tokens |
+|---|---:|---:|---:|---:|---:|---:|
+| Unchanged seed | 16/16 | 14/16 | 14/16 | **13/16** | 180 | 3,971,252 |
+| Machine-label Trace2Skill | 11/16 | 9/16 | 11/16 | **9/16** | 221 | 5,820,332 |
+| Semantic-feedback Trace2Skill | 13/16 | 13/16 | 11/16 | **11/16** | 209 | 5,054,662 |
+
+The eight runtime failures were token-reservation stops: five machine-label and
+three semantic episodes. Actual usage remained below each 500,000-token ceiling;
+the next call's conservative reservation would not fit. These were retained as
+non-ready outcomes without retry or larger allowance. There was no infrastructure
+failure or campaign budget halt. A larger shared campaign allowance does not
+remove the fixed per-episode constraint.
+For those eight absent answers, Cursor left the six quality criteria unassessed
+and marked completion unsatisfied. They route to failure because delivery failed,
+without inventing quality evidence. These are not rejected review records.
+
+All 13 delivered semantic outputs passed machine checks. Two still had minor
+semantic defects: `fv2-e01-balance` put a roughly tenfold inflated contribution in
+one answer-table cell, despite correct structured findings and bp prose; and
+`fv2-e06-product` said every segment's exposure rose when Unknown exposure was
+unchanged. Thus the training consistency lessons survived as instructions but
+did not reliably prevent new answer/table and prose/data contradictions.
+
+Conversely, three semantic-success judgments did not override failed machine
+evidence-component checks: machine-label `fv2-e01-balance` and `fv2-e04-fico`,
+and seed `fv2-e08-fico`. The two axes are deliberately retained. Valid records
+do not turn Cursor into a substitute for deterministic evidence verification.
+
+Paired readiness changes:
+
+| Comparison | Repairs | Regressions | Ties | Unresolved |
+|---|---:|---:|---:|---:|
+| Machine-label versus seed | 1 | 5 | 10 | 0 |
+| Semantic versus seed | 2 | 4 | 10 | 0 |
+| Semantic versus machine-label | 5 | 3 | 8 | 0 |
+
+Semantic repairs versus seed were `fv2-e07-balance` and `fv2-e08-fico`.
+Its regressions were `fv2-e01-balance`, `fv2-e05-fico`, `fv2-e06-product` and
+`fv2-e07-fico`: two delivered semantic defects and two token-limited episodes.
+The third semantic token stop, `fv2-e04-fico`, tied a non-ready seed result.
+
+Readiness by scenario family (two questions in each world):
+
+| Family | Seed | Machine-label | Semantic |
+|---|---:|---:|---:|
+| Within-segment rate change | 2/2 | 1/2 | 1/2 |
+| Mix change | 2/2 | 1/2 | 2/2 |
+| Offsetting drivers | 2/2 | 1/2 | 2/2 |
+| Entry | 1/2 | 1/2 | 1/2 |
+| Exit | 2/2 | 1/2 | 1/2 |
+| Reversal | 2/2 | 1/2 | 1/2 |
+| Zero-denominator case | 1/2 | 2/2 | 1/2 |
+| Missing period | 1/2 | 1/2 | 2/2 |
+
+The semantic variant improves the matched machine-label candidate by two net
+ready tasks and uses fewer executor tokens, but remains two tasks below the seed
+and uses about 27.3% more executor tokens than the seed. Its additional author,
+repair and Cursor cost is separate. This is a combined routing/repair contrast,
+not proof that semantic labels alone caused a gain. Training repairs and
+parameter transfer do not establish causal diagnosis or broad generalization.
+One foundry realization per arm, one trial and uncalibrated judges do not support
+a general superiority claim. Historical 12/16 or 14/16 results used different
+evaluation worlds; compare these three matched arms rather than pooling studies.
+
+The seed remains the recommended research comparator. No candidate is promoted
+or deployed, and final feedback has not been used to revise either skill.
+
+## Resource policy and operational failures
+
+The incremental metered ceiling is 30 million DeepSeek tokens: four million for
+each creator, four million for training repairs and initially 18 million for final
+execution. A pre-frozen rule permits unused, closed author/repair allowance to move
+to evaluation, up to 24 million evaluation tokens, before any evaluation result.
+Per-episode ceilings remain equal. Paid failed attempts remain charged.
+
+Cursor is bounded separately: at most 72 training, 24 repair, 144 final-review and
+two optional audit launches; 180 seconds per request, cumulative cohort limits,
+bounded input/output bytes and no automatic transport retries. Cursor provider
+tokens, internal calls and USD are unavailable. Total all-provider cost is unknown.
+
+The initial semantic author stopped on interface handling after five calls and
+84,743 verified creator tokens, with one completed 16-call/386,974-token repair.
+Its native failed output and ledgers are preserved. A saved-conversation continuation
+uses the actual pending tool call, retains prior turns and spending, and reuses
+the mechanically validated repair capture. It does not restart the analyst or
+repeat that execution. The final repair ledger includes that earlier execution;
+account it once. Source/runtime amendments and sealed snapshots remain inspectable.
+
+Closed acquisition costs, including the retained failed phase:
+
+| Component | Metered calls | Verified tokens |
+|---|---:|---:|
+| Machine control creator | 33 | 2,865,711 |
+| Semantic creator, retained phase | 5 | 84,743 |
+| Semantic creator, continuation | 37 | 2,982,796 |
+| Fresh training repairs, two episodes | 32 | 697,550 |
+| Total before evaluation | 107 | 6,630,800 |
+
+Training/repair Cursor launches total 50: 47 training plus three repair requests,
+including the retained interface failure. No optional delegated audit was used.
+Before any evaluation call, the frozen allocation rule assigned 23,369,200 tokens
+to final execution, keeping the incremental metered ceiling at 30 million.
+
+Final execution cost was 610 calls and 14,846,246 verified tokens. The entire new
+campaign therefore used **717 metered DeepSeek calls / 21,477,046 verified tokens**,
+including retained failures and repairs, within the 30-million-token ceiling.
+There were **99 physical Cursor launches**: 47 training, three repair and 49 final
+review requests. Imported captures count once. Cursor reported model `Auto`;
+its provider tokens/internal calls/USD, and therefore all-provider total cost,
+remain unknown. Earlier historical experiments are separate from this incremental
+campaign total.
+
+## Verification and next steps
+
+The final default offline suite passed **236 tests**, with two Docker tests
+deselected, in 261.038 seconds (`runs/t2v2-verified-full-tests.xml`). Ruff check and
+format check passed. Offline checks exercise exact evidence extraction, bounded
+corrections, cache and ledger handling, tool metadata versus invocation, final-message parsing, real
+LangGraph checkpoint continuation, exact-patch proof, known-failure feedback,
+matched scheduling and blinded packet contents. The new example configuration
+loaded successfully through all three typed settings classes without model calls.
+These harness checks are separate from two real training repairs and 48 real
+evaluation episodes.
+
+Both final patches reapply exactly to the common seed. Candidate, episode, review,
+control and runtime inventories verified; the final review set sealed before result
+aggregation. All four isolation checks passed in each of the 48 evaluation records;
+current Python module bytes match frozen runtime 3, and reserved fixtures remain
+unchanged. These checks do not constitute a general sandbox security audit.
+Six historical roots, all 920 original four-trace acquisition files
+and three historical judgment hashes verified unchanged. No sibling application
+or dependency was changed. The complete campaign is retained under `runs/t2v2/`.
+Inspect `closeout.json`, `performance-comparison.json`, `candidate-reapplication.json`,
+`historical-preservation.json`, `evaluation-allocation.json` and the phase ledgers
+for the machine-readable evidence. Full source snapshots and amendments are kept.
+
+The requested implementation and experiment are complete. Keep the unchanged
+seed as the comparator; no skill is approved for deployment. Calibrated judgments,
+repeated foundry/executor trials and a label-only ablation would require a separate
+study and new evaluation worlds. Do not mine these final judgments or launch more
+paid work from this closeout.

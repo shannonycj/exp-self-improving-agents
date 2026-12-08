@@ -1,0 +1,112 @@
+# Machine-first definitions study — 8 November 2026
+
+Audience: Codex, as unblinded implementation context. This file is not a blinded reviewer packet. Machine success is the primary outcome. No package has been selected. Semantic review has not started.
+
+The 7 November formula-knowledge pilots are a closed ceiling, recorded in [MACHINE-FIRST-PILOT-CEILING-2026-11-07.md](MACHINE-FIRST-PILOT-CEILING-2026-11-07.md). Do not mine them. This study is a new run on the same predeclared worlds, with the allocation arithmetic removed from the knowledge the executor can retrieve.
+
+## Result in one paragraph
+
+Removing the formulas from knowledge made the task learnable. Trace2Skill drafts written from the definitions-only training traces then passed many more held-out machine checks than either unchanged seed. The strongest finished packages were the two interface-only drafts allowed one tested repair: 62/64 and 59/64. The two vetted drafts allowed up to six repairs passed 55/64 and 50/64. The unchanged interface-only seed passed 29/64 and the unchanged vetted seed passed 34/64. The two interface-only runs allowed six repairs saved no skill. All 384 final episodes completed with verified usage. Both replicates are reported. There is no winner.
+
+## Design that was actually run
+
+Descriptive dollar C-60 only. Model alias `deepseek-flash`, not a weight pin. Pinned Trace2Skill commit `3d0b52a140f002a512930252b613c49048f7d5ac`, paper v5. The local method is a machine-feedback SBS variant. It is not a reproduction: training labels, routing, and repair acceptance use `machine-checker/1` only.
+
+Both seeds are mounted under the discovery name `vetted-c60` and force-loaded. The interface-only seed states interface and evidence obligations and does not state the decomposition. The vetted seed states centered midpoint rate, mix, entry, exit, and reconciliation. The controlled-research prompt replaces the product system prompt and does not teach the calculation.
+
+Original formula knowledge in `resources/knowledge/` was not modified. Executor snapshots use `resources/knowledge-definitions/`, profile `definitions-v2`, SHA-256 `50a0c00d49efb662bcbdd0bf64c761161fcae27e11ac598c3c804214e91d6ebc`. That snapshot names the fields and states that a zero denominator is undefined. It does not state `rate_effect_s`, `mix_effect_s`, or the contribution formula. The same snapshot was used for training collection and for final execution.
+
+Every executor episode kept the machine-first allowance: 10,000,000 tokens, 2,000 model calls, 4,000 tools, 21,600 seconds, request timeout 900 seconds, request retries 0, graph recursion 10,000, schema `c60-episode/2`. Image `skill-foundry-sandbox:0.1`.
+
+Worlds were frozen on 7 November at `runs/machine-first-batch-2026-11-07/worlds/` before this study's provider calls: 32 standard, 32 hard, 32 easy, and 16 final. This study used the standard level for training and the final level for evaluation. Hard and easy were not run.
+
+## Training pool
+
+The standard pilot qualified: interface-only 9 failures and 7 successes among 16 tasks, nothing unresolved. Decision file: `runs/machine-first-definitions-2026-11-08/pilot/standard/pilot-decision.json`. Verified pilot usage: 9,534,944 tokens and 387 calls.
+
+Collection of the other 96 episodes finished with verified usage 27,893,566 tokens and 1,153 calls. Interface-only on that batch: 26 failures and 22 successes.
+
+The sealed training pool is 128 episodes, all labeled success or failure.
+
+| Corpus | Cases | Successes | Failures | Base SHA-256 |
+|---|---:|---:|---:|---|
+| Interface-only | 64 | 29 | 35 | `f977c9363985b6ba6b12658829da6b1b6489640ec60e95bcbd1f779baa788a1d` |
+| Vetted | 64 | 34 | 30 | `9fbe0ecf7fc50d5887914202ae3315829145e88304bc223befcbf5a85549ba1e` |
+
+Corpus version `trace2skill-machine-corpus/1`, label `machine_checker/1`. Paths:
+
+- `runs/machine-first-definitions-2026-11-08/acquisition/corpora/interface-only/`
+- `runs/machine-first-definitions-2026-11-08/acquisition/corpora/vetted/`
+- Rerunner index: `acquisition/collection-index/run.json`, design `machine-first-collection/1`
+
+The interface-only failure count met the predeclared ablation threshold of at least eight genuine failures across at least four worlds. Do not rerun these 128 episodes.
+
+## Acquisition
+
+Six arms ran one at a time from the sealed corpora. Failure repairs were fresh executor episodes graded by the machine checker. No semantic reviewer was called. No winner was chosen from acquisition output.
+
+| Arm | Repair attempts | Status | Candidate SHA-256 |
+|---|---:|---|---|
+| Interface-only replicate A | 6 | Failed, no candidate | — |
+| Interface-only replicate B | 6 | Failed, no candidate | — |
+| Vetted replicate A | 6 | Draft ready | `917be1f7acfc0da4e94ac2b0d555db0b8f8f74b04ae1081d9e0001206b5933c0` |
+| Vetted replicate B | 6 | Draft ready | `975746b995d8aac7893425659d56686d8f6790e785a6e96b888284926cc898cf` |
+| Interface-only ablation A | 1 | Draft ready | `1ea02127a9c705cc9db4fb0f20ca6982274f22dff14d4f154d8226755b777371` |
+| Interface-only ablation B | 1 | Draft ready | `37ef8e76c44e00e64006b2ff29a6a7593fd89f45d4eff6254887aadd30e80876` |
+
+Replicate A failed during merge with `overlapping_edit_lines`. Replicate B failed with `AttributeError` because a model-error callback read `reservations` on `UnitStageBudget`. These are failed foundry realizations. Do not replace them with another replicate, and do not mine a candidate out of their partial analyses.
+
+Two earlier interface-only attempts were stopped and kept under `acquisition/preserved/`. The first aborted analyses on an unreserved model-end event. The second lost overlapping repairs to a non-blocking ledger lock. Those directories are not training inputs and not evaluation packages.
+
+`acquisition/campaign.json` still has `"final_evaluation": false` because that file was written when acquisition finished. The final run below supersedes that field. Every acquisition `result.json` has `all_in_tokens` null, so creator-plus-repair token totals for the writing stage are not verified.
+
+The one-repair interface drafts wrote a centered midpoint procedure into the skill and labeled it an analyst convention, because the mounted knowledge named the fields and withheld the arithmetic.
+
+## Final execution
+
+Command, from `skill-foundry/`:
+
+```text
+python -m skill_foundry.cli machine-first-final --worlds runs/machine-first-batch-2026-11-07/worlds/final --acquisition runs/machine-first-definitions-2026-11-08/acquisition --output runs/machine-first-definitions-2026-11-08/final --live
+```
+
+Design `machine-first-final/1`. Sixteen final worlds, 32 tasks, two trials, order seed `20261108`. Six packages: the two unchanged seeds and the four drafts above. The two failed full interface arms are recorded in `final-schedule.json` as absent and were not given episodes. 32 tasks × 2 trials × 6 packages = 384 episodes.
+
+All 384 completed. Nothing was unresolved. Ledger usage is verified: 137,888,389 tokens and 5,109 model calls. Summary: `runs/machine-first-definitions-2026-11-08/final/final-summary.json`.
+
+Machine successes out of 64 episodes:
+
+| Package | Successes | Failures |
+|---|---:|---:|
+| Unchanged interface-only | 29 | 35 |
+| Interface-only ablation A | 62 | 2 |
+| Interface-only ablation B | 59 | 5 |
+| Unchanged vetted | 34 | 30 |
+| Vetted replicate A | 55 | 9 |
+| Vetted replicate B | 50 | 14 |
+
+Uncertainty clusters by the 16 final worlds. Sixty-four episodes are not 64 independent worlds, and two writing replicates are a small sample of the foundry. Do not pool the 7 November pilots, the historical Trace2Skill studies, or the training labels into this table.
+
+## What the scores support
+
+The formula-knowledge ceiling showed that a knowledge document containing the method leaves too little failure for this acquisition loop. Definitions-only knowledge produced a real failure pool, and skills rewritten from that pool raised held-out machine success for both seeds. The pre-written vetted procedure, left unchanged, was close to the interface-only seed on these new worlds: 34 versus 29.
+
+The one-repair interface drafts passed more held-out checks than the six-repair vetted drafts. That comparison mixes the starting skill with the repair budget. The matched six-repair interface arms never published a package, so this run does not measure whether six repairs beat one repair from the same interface seed.
+
+## What remains
+
+Blinded final-only semantic review, after these outputs stay frozen. Review the actual `raw-answer.md` in a fresh context. Hide condition, skill bytes, machine outcome, and resource use until the judgments are sealed. Missing reviews leave the narrative comparison incomplete. They do not change the machine labels above.
+
+Do not edit the four drafts, rerun the 384 episodes, rerun the 128 training episodes, restart a failed arm inside its existing output directory, or choose a package from these scores.
+
+## Commands already completed
+
+From `skill-foundry/`, with `.venv`:
+
+```text
+python -m skill_foundry.cli machine-first-pilot --batch runs/machine-first-batch-2026-11-07/worlds --output runs/machine-first-definitions-2026-11-08/pilot/standard --level standard --live
+python -m skill_foundry.cli machine-first-collect --batch runs/machine-first-batch-2026-11-07/worlds --decision runs/machine-first-definitions-2026-11-08/pilot/standard/pilot-decision.json --output runs/machine-first-definitions-2026-11-08/collection/standard --level standard --live
+python -m skill_foundry.cli machine-first-freeze --study runs/machine-first-definitions-2026-11-08 --output runs/machine-first-definitions-2026-11-08/acquisition
+python -m skill_foundry.cli machine-first-campaign --study runs/machine-first-definitions-2026-11-08 --output runs/machine-first-definitions-2026-11-08/acquisition --live
+python -m skill_foundry.cli machine-first-final --worlds runs/machine-first-batch-2026-11-07/worlds/final --acquisition runs/machine-first-definitions-2026-11-08/acquisition --output runs/machine-first-definitions-2026-11-08/final --live
+```

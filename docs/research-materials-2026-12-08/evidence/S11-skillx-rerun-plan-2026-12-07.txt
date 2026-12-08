@@ -1,0 +1,79 @@
+# SkillX AppWorld rerun plan
+
+**7 December 2026 · Rerun completed on 8 December.** Measure whether creating a SkillX library helps DeepAgents and whether a second pass through the released SkillX pipeline improves the result. [Results and diagnosis](skillx-rerun-2026-12-08.md)
+
+## 1. Freeze the inputs and comparisons
+
+| Input | What this rerun uses |
+| --- | --- |
+| Training | Reuse `experiments/skillx/v0-export`. It contains one scored no-skill run for each of the 64 Trace2Skill training tasks, with 40 successes. Both SkillX epochs read this same export. |
+| Test | Use the same 100 `test_challenge_100` tasks as Trace2Skill and the first SkillX pilot. Score one fresh episode per task per arm, for 300 test episodes. |
+| Solver | Use the current DeepAgents AppWorld harness and the same Qwen4-35B-A3B route, budgets, and prompts in all three test arms. |
+| Skill build | Pin SkillX to `b0047c848dbbcf019363d6d56eef8c558f69aefc`. Use the existing hybrid extraction mode and Qwen4-35B-A3B extractor at temperature 0.9. |
+| Embeddings | Use Qwen3-Embedding-8B through OpenRouter for clustering and retrieval. The retrieval index stores 4,096-dimensional normalized vectors. |
+
+The saved training export came from the earlier harness. Reusing it holds the training evidence fixed. GitHub's pipeline can pick the shortest successful trace when given multiple attempts per task. This export has one attempt per task, so this rerun measures the released two-epoch workflow on the corpus we already have. The previous 100-task control used different prompt, agent, and worker code, so collect a fresh control. [Task partition](../../configs/partitions/challenge64-seed20261206.json) · [SkillX epoch loop](https://github.com/zjunlp/SkillX/blob/b0047c848dbbcf019363d6d56eef8c558f69aefc/pipeline.py#L247-L298)
+
+| Arm | What DeepAgents receives | Comparison |
+| --- | --- | --- |
+| A | No skills | Baseline |
+| B | Skills retrieved from the epoch 1 library | B − A measures skill creation and use. This is the primary comparison. |
+| C | Skills retrieved from the epoch 2 library | C − B measures the incremental effect of the second epoch. C − A measures the total effect. |
+
+In B and C, retrieval uses relevant training plans to search the library, with direct task-to-skill search as a fallback. It registers up to eight full `SKILL.md` files with DeepAgents. The agent decides when to finish the task and which skill files to read. DeepAgents handles large tool results through its native offloading. The SkillX build uses the recorded tool feedback without a separate summarization pass. [Retrieval](../../src/skill_experiments/methods/skillx/retrieval.py) · [DeepAgents runner](../../src/skill_experiments/agents/deepagents.py) · [SkillX driver](../../src/skill_experiments/methods/skillx/driver.py)
+
+## 2. Verify the setup and build both snapshots
+
+Run from the AppWorld repository root. Check the upstream revision, the 64 exported task IDs against `training_ids`, and the saved export checksum. The offline tests cover native skill loading, large tool results, and resume after an interrupted embedding batch.
+
+On a fresh checkout, install the upstream source under `third_party/SkillX`.
+The build command creates its separate Python environment on first use.
+
+```powershell
+git clone https://github.com/zjunlp/SkillX.git third_party/SkillX
+git -C third_party/SkillX checkout --detach b0047c848dbbcf019363d6d56eef8c558f69aefc
+```
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$entry = 'scripts\run_skill_experiment.py'
+$library = 'experiments/skillx/github-epochs'
+
+git -C third_party/SkillX rev-parse HEAD
+& $python -m pytest -q tests/test_skillx.py
+```
+
+Build once with `--epochs 2`. Epoch 1 extracts plans and skills from the successful runs. Epoch 2 reuses the plans, extracts skills from the same runs, and updates the in-memory library using SkillX's own merge. AppWorld validates and indexes each saved snapshot for retrieval. This stage uses chat and embedding credits. [Build implementation](../../src/skill_experiments/methods/skillx/build.py)
+
+```powershell
+& $python $entry build-skillx experiments/skillx/v0-export --epochs 2 --output $library
+```
+
+Before evaluation, inspect `raw/pipeline_usage.json` for two epochs with 64 input traces and 40 successful traces each. Check the two `build_manifest.json` files, library and index digests, and `coverage.json`. The first snapshot is in `epoch-1/` under the output directory. The final snapshot is at the output root, and its `library.json` should reference the first snapshot's digest. Record skill counts, how many entries were added or replaced, and build model and embedding usage.
+
+If the build is interrupted, repeat the same command with the same output path and inputs. The request journals reuse saved chat and embedding responses. Completed extraction, validation, and indexing artifacts are checked on resume.
+
+## 3. Register and run the 100-task comparison
+
+Prepare the study once. It records the task order, retrieval settings, and library digest for each skill arm. Check `protocol.json` and the three run manifests for the same ordered 100 IDs, model and budgets, and the intended library binding for each arm.
+
+```powershell
+$study = & $python $entry prepare-skillx-study configs/skillx_acquire_qwen4.toml `
+    --library-v0 "$library/epoch-1" --library-v1 $library
+$study
+```
+
+Save the printed study path and pass it to the paid run command. After an interruption, use the same study path. Collection resumes tasks without finalized results and retains completed episodes.
+
+```powershell
+& $python $entry skillx-study $study
+```
+
+## 4. Report the results
+
+- Use `report.json` and the episode artifacts to report official AppWorld passes out of 100 per arm, paired gains and losses, and the 95% intervals for B − A, C − B, and C − A. Check that all 300 episodes were scored. List any technical errors separately from task failures.
+- Count failures where the completion answer was the only failing check. For those tasks, inspect what the supervisor passed to `complete_task` and compare the counts across all three arms. Keep the official scores as the primary result.
+- Report how many test tasks found skills, how many skills were registered, and which the agent opened when the trace shows a read. For each skill arm, count matched tasks whose selected set contains a pair with cosine similarity of at least 0.95. This is a diagnostic for duplicate skills across epochs.
+- Report build usage separately from evaluation usage. Include solver, plan rewrite, and embedding usage, with billed costs where available. The current report's `cost_ratio_b_over_a` is based on evaluation tokens, so label it as a token ratio.
+
+The prior pilot's 51/52/57 scores are historical context. Evaluate this rerun from its own three arms. [Prior pilot analysis](skillx-pilot-analysis-2026-12-07.md) · [Study and reporting code](../../src/skill_experiments/methods/skillx/study.py)

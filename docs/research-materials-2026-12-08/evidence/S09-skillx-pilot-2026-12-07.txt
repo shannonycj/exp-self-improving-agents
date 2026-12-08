@@ -1,0 +1,114 @@
+# SkillX pilot results
+
+**Status: collected on 7 December 2026.** Training, both library builds, and the
+registered 100-task comparison are complete. The report below uses those
+finished episodes. No further SkillX evaluation was run after the three arms
+finished.
+
+## Decision
+
+The positive-pilot bar is not met. Creating the first library, arm B versus
+the no-skill control A, gained 1 percentage point. The paired 95% scenario
+interval is [−11, +13] percentage points. Billed solver cost was 0.9% higher,
+and evaluation tokens including plan rewriting and query embeddings were 4.7%
+higher. One audited arm-C episode failed a static attachment check that A and
+B did not fail.
+
+Updating that library once, arm C, scored 57/100 against 52/100 for B and
+51/100 for A. C − B is +5 points, 21 gains and 16 losses, interval [−7, +17].
+C − A is +6 points, 20 gains and 14 losses, interval [−5, +18]. Both intervals
+include zero. These shifts are provisional. One attempt per arm cannot
+measure repeated-execution variation.
+
+## Evaluation
+
+Same harness, prompts, tools, AppWorld release, Qwen route
+`openai:qwen/qwen4-35b-a3b`, and budgets. Skills middleware stayed off. Arm A
+had no skill block. Arm B retrieved from version 0. Arm C retrieved from
+version 1. All 100 `test_challenge_100` tasks are in each denominator. There
+were no unscored episodes, execution errors, or evaluation errors.
+
+| Comparison | Scores | Gains / losses | Difference, 95% interval |
+|---|---:|---:|---:|
+| B − A (primary) | 52 − 51 | 20 / 19 | +1 pp [−11, +13] |
+| C − B | 57 − 52 | 21 / 16 | +5 pp [−7, +17] |
+| C − A | 57 − 51 | 20 / 14 | +6 pp [−5, +18] |
+
+Intervals bootstrap the 100 scenario groups, 10,000 draws, seed 41.
+
+| Arm | Passes | Model calls | Python calls | Solver tokens | Cached tokens | Solver cost | Evaluation tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 51 | 4,085 | 3,324 | 32,397,022 | 21,750,837 | $0.909 | 32,397,022 |
+| B | 52 | 4,193 | 3,353 | 33,547,469 | 23,434,936 | $0.917 | 33,926,921 |
+| C | 57 | 3,855 | 3,095 | 31,878,807 | 23,033,000 | $0.809 | 32,264,318 |
+
+Evaluation tokens add plan-rewrite and query-embedding tokens to the solver
+total. Arm A made no retrieval calls. Arms B and C each made 100. Recorded
+solver cost does not include those retrieval calls. Per task, evaluation
+tokens were 323,970 (A), 339,269 (B), and 322,643 (C). Per official success
+they were 635,236, 652,441, and 566,041.
+
+The 51 is the official grade on the same 100 task IDs as the Qwen
+Trace2Skill run. That earlier run scored 88/100 with the handwritten skill
+and 85/100 after refinement. It did not include a Qwen no-skill arm. The
+80/100 no-skill result is the DeepSeek control. Of the 39 tasks the
+handwritten-skill run passed and arm A failed, 30 failed only
+`assert answers match` after the other checks passed. On those tasks the
+skill-on agent called `complete_task(answer=None)`. The no-skill agent
+submitted a summary sentence. The shared role prompt already says to do
+that; the skill file repeats it. This comparison also includes the SkillX
+recording and context-hook edits, so it is not a pure replay of the 6
+December harness with the skill file removed.
+
+The collection ran from 07:40 to 09:57 UTC. The process then stopped while
+writing the report: a missing error string was summed as `None`. The counter
+now treats a missing error as false. `report.json` was written from the
+episodes already on disk. That rewrite did not call the model again. Re-running
+the registered study command will refuse, because this reporting fix changes
+`study.py` after the protocol hash was saved.
+
+## Audits
+
+Official AppWorld grades are unchanged. The side audit is a static reading of
+the episode code. Live mailbox state was not captured, so several attachment
+checks stay inconclusive.
+
+Changed outcomes: 55 tasks. The prespecified 10-task shared-pass sample
+contributed nothing, because none of those tasks were passed by all three
+arms. Across the audited episodes there were 2 literal-versus-template fails
+on A, the same 2 on B, and 1 recipient-attachment fail on C.
+
+That C fail is task `d6d8cb6_3`. Official grades were pass, pass, fail for A,
+B, and C. A and B referenced a file, and the check was inconclusive because
+the recipient mailbox was not inspected. C's code sent a message without
+reading or attaching a file. The decision rule counts this as one confirmed
+new deliverable regression.
+
+## Training and libraries
+
+Version 0 was built from the no-skill collection: 40 of 64 successes, no
+unresolved technical errors, 19,560,589 tokens, solver cost $0.513. The
+accepted library has 73 skills and 39 plans. Eighteen entries were rejected
+for instance values, checker language, or APIs missing from the installed
+schemas. Coverage was not sparse. SkillX commit
+`b0047c848dbbcf019363d6d56eef8c558f69aefc`. Extractor
+`qwen/qwen4-35b-a3b` at temperature 0.9. Extraction chat usage was 28,037,100
+input tokens and 6,306,879 output tokens, plus 108,120 tokens to embed the
+index.
+
+The assisted collection used version 0 on the same 64 tasks: 41 of 64
+successes, 23,840,569 tokens, solver cost $0.566. Two episodes lost the
+embedding connection before the agent started. Those errors were kept, the
+tasks were rerun, and both reruns passed.
+
+Version 1 records version 0 as its parent. It kept 72 skills unchanged,
+replaced 1, and added 83. Plans: 10 unchanged, 28 replaced, 10 added.
+Accepted totals are 156 skills and 48 plans, with 22 rejections. Extraction
+chat usage was 43,093,907 input tokens and 9,101,686 output tokens, plus
+212,003 tokens to embed the index.
+
+Retrieval stayed plan-guided, with the rewritten plan kept out of the solver
+prompt. The fixed persona header is stripped before plan matching. A training
+instruction for a Spotify account retrieved a Spotify skill from each library.
+The rendered block stayed under 600 tokens and did not include the seeded
+skill-middleware banner.

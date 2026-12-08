@@ -1,0 +1,140 @@
+# DeepAgent without skills: repaired-runtime control
+
+> This is the DeepSeek control, not a Qwen baseline. The experiment is now
+> [closed](trace2skill-closeout-2026-12-07.md); its final index includes the Qwen
+> comparison, for which no no-skill condition was collected.
+
+## Outcome
+
+The no-skill evaluation is complete: **80/100 successes** on the fixed challenge
+tasks. This establishes the missing condition for the repaired-runtime
+comparison. The completed initial-skill and challenge-refined-skill evaluations
+remain unchanged at 87/100 and 90/100.
+
+| Condition | Successes | Input tokens | Output tokens | Total tokens | Model calls | Python calls |
+|---|---:|---:|---:|---:|---:|---:|
+| No skill | 80/100 | 39,019,451 | 1,278,249 | 40,297,700 | 4,011 | 3,296 |
+| Original initial skill | 87/100 | 46,285,953 | 1,349,782 | 47,635,735 | 4,091 | 3,216 |
+| Challenge-refined skill | 90/100 | 56,496,897 | 1,414,481 | 57,911,378 | 4,135 | 3,272 |
+
+| Paired comparison | Gains | Losses | Net change | Scenario-bootstrap 95% interval |
+|---|---:|---:|---:|---:|
+| No skill → initial skill | 12 | 5 | +7 percentage points | [−1, +15] points |
+| No skill → refined skill | 13 | 3 | +10 percentage points | [+3, +18] points |
+| Initial skill → refined skill | 8 | 5 | +3 percentage points | [−4, +10] points |
+
+The full skill-assisted condition scored ten points above the no-skill
+condition. **Trace2Skill's incremental comparison remains 87→90, or three
+points.** The ten-point difference cannot all be attributed to refinement:
+numerically, seven points were already present with the manually authored
+initial skill. These aggregate differences do not establish a causal account
+of each changed task.
+
+The refined-versus-no-skill interval excludes zero in this comparison. The
+initial-versus-no-skill and refined-versus-initial intervals include zero.
+Intervals resample the 100 task scenarios, using 10,000 draws and seed 41;
+they do not measure variability across repeated model executions. This remains
+one stochastic evaluation per condition on a previously inspected task set.
+
+## Controlled no-skill condition
+
+This run uses the same fixed 100 tasks, in the same order, as both skill
+conditions. There is one task per scenario. It uses the repaired AppWorld
+checkout compatibility layer, the same dependencies, `deepseek:deepseek-flash`,
+the same supervisor/researcher/operator harness and prompts, four workers,
+180-second model timeout, two retries, and limits of 200 model calls and 300
+Python calls per task. Provider sampling defaults are unchanged.
+
+The new configuration sets `skills_enabled = false`. This removes skill
+middleware from all three agent roles and passes an empty file state to the
+graph. General planning, API access, task completion, instrumentation and
+evaluation behavior remain shared. No skill metadata, body or supporting files
+are exposed. A referenced copy of the original skill is retained in the run
+snapshot only to record which input was ablated; it is not seeded into the
+agent's backend. No-skill episodes are rejected as parent-skill refinement
+evidence.
+
+The run was registered before collection. Every task has one attempt; finalized
+failures were retained and no task was selectively rerun. No skill was trained
+or modified for this control. The earlier skill conditions are reused, so only
+100 additional task episodes were collected.
+
+## Source compatibility and preserved provenance
+
+The previous collector required a skill. Adding the explicit switch changes
+source fingerprints, even though its default enabled behavior is preserved.
+The old manifests and source hashes were not rewritten, and ordinary paired
+comparison validation continues to require exact fingerprint matches.
+
+Before collection, a separate registration checked the new sources against the
+archived sources used by the completed skill conditions. Specializing the new
+switch to `true` and removing only its declaration/assignment reproduces the
+previous abstract syntax trees exactly. This covers configuration, graph
+construction, worker propagation and the refinement evidence guard. The first
+three files change collector fingerprints; the evidence guard is not a
+collector dependency.
+
+The registration retains both versions' hashes and the explicit source
+differences. All remaining collection fingerprints, task lists, model settings,
+execution limits and runtime dependencies match. The original skill snapshots
+and reference manifest digests were verified. A source archive of the new
+condition is saved with the run. This is explicit compatibility evidence for
+the narrow mode extension, rather than a claim that all three source manifests
+have identical bytes.
+
+The earlier broken-runtime results and the historical baseline remain separate
+measurements. The current comparison uses the repaired runtime in all three
+conditions. It also remains a follow-up on the known fixed 100, with no new
+untouched-holdout claim.
+
+## Token-use trade-off
+
+The initial skill used **18.2% more evaluation tokens** than no skill. The
+refined skill used **43.7% more than no skill**, and **21.6% more than the
+initial skill**. These are recorded token counts, not billed dollar costs;
+provider caching and token prices are not estimated here.
+
+Model-call counts increased only 2.0% and 3.1% relative to no skill. The larger
+token totals are therefore primarily an input-context effect rather than a
+large increase in call count. Python calls were slightly lower with either
+skill. The initial and refined root skills contain 947 and 2,629 whitespace
+words respectively. The experiment does not isolate how much of the token
+increase comes from the skill text versus subsequent accumulated context.
+
+The no-skill run consumed 40,297,700 additional model tokens. No new training,
+refinement, replay or repetition costs were incurred. The preceding
+[challenge-only report](trace2skill-challenge64-2026-12-06.md) retains the costs
+of collecting the 64 training tasks and producing the refined skill.
+
+## Verification
+
+- **68 offline tests passed**, including a real DeepAgents graph that exercises
+  all three roles without skills and confirms that a guessed skill path cannot
+  reveal the retained snapshot. Tests also cover the frozen configuration and
+  rejection of no-skill training evidence. Ruff and the wheel build passed.
+  These checks made no provider calls.
+- All 100 no-skill episodes were scored. There were zero missing or unscored
+  tasks, execution errors, evaluation errors or cleanup errors. No episode
+  reached its model/Python call limit or recorded budget exhaustion.
+- All 4,011 recorded model requests lack the skills-system prompt. Trace scans
+  found no complete skill reads, known checkout timestamp errors, host-bridge
+  exceptions or internal-access flags. Static checks cover specified patterns,
+  not every possible policy violation.
+- All 300 episodes across the three conditions have one attempt, ordered and
+  identity-consistent events, matching frozen input identities and matching
+  evaluator records. Reference manifests and the registered source differences
+  were rechecked after collection. The previous 87-versus-90 comparison was
+  reproduced exactly by the three-condition report.
+
+## Artifacts
+
+- [No-skill configuration](../../configs/evaluate_challenge64_no_skill.toml).
+- [Registered workflow and source compatibility checks](../../experiments/workflows/challenge64-no-skill-20261206.json).
+- [No-skill summary](../../experiments/runs/challenge64-no-skill-control-20261206T110320Z-66b2e7e119/summary.json).
+- [Three-condition results, audit and paired case inventories](../../experiments/runs/challenge64-no-skill-control-20261206T110320Z-66b2e7e119/comparison.json).
+- [No-skill trace health scan](../../experiments/runs/challenge64-no-skill-control-20261206T110320Z-66b2e7e119/trace_health.json).
+- [Frozen execution sources](../../experiments/runs/challenge64-no-skill-control-20261206T110320Z-66b2e7e119/source.zip).
+- [Original challenge study](../../experiments/studies/skill-study-20261206T092844Z-4e437081/report.json).
+
+The control and comparison are complete. The initial and learned skills remain
+unchanged; no further runs are needed to finish this requested comparison.

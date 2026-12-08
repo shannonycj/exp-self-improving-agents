@@ -1,0 +1,256 @@
+# Quality and performance comparison — frozen SBS dollar C-60 pilot
+
+**31 October 2026. Unblinded, provisional, uncalibrated development review.**
+
+Condition names were visible in episode paths. This is one reviewer's application of semantic contract `sbs-dollar-c60-semantic` 1.0.0. It is not a blinded review, not a calibrated panel result, and not ground truth. No weighted 0–100 score is used. A material failure on any criterion makes the answer unacceptable. Ready for use requires an acceptable rollup and either supported completion or an appropriate partial answer.
+
+Review records, with a case-specific justification for every criterion of every attempt:
+
+- `skill-foundry/runs/cursor-quality-review-20261031/quality-judgments.json` (144 records; SHA-256 `89c25fe6f6cfc7e436505be4b39dbfadb03b71da0a0ae998de083386c486a5c8`)
+- `skill-foundry/runs/cursor-quality-review-20261031/comparison.json`
+- `skill-foundry/runs/cursor-quality-review-20261031/prior-disagreements.json`
+
+The campaign is `skill-foundry/runs/pilot-live-20261031/`: 24 tasks, 3 conditions, 2 trials, 12 worlds, 144 attempts, 143 delivered answers. `p07-fico-no-skill-t1` delivered no answer (`token_reservation_limit`). Its quality is unassessed, completion unsatisfied, and ready-for-use false. Its tokens, calls, tools, and duration stay in the performance totals.
+
+Judgments used each episode's `raw-answer.md` and `findings.json` against `runs/testbed-closeout-20261031/references.json`. Host `report.md` was not treated as agent writing. Machine grades did not assign verdicts. A first write-up missed some markdown tables. After that pass, the earlier 34-answer closeout sample was compared, the disagreed answers were re-read, and a scan of basis-point labels attached to proportions was run. Seven verdicts were amended from that re-read. The hash above is the amended file.
+
+## Direct answers
+
+**Vetted-skill produced the best substantive answers.** It has 38 ready answers out of 48 attempts. Generated-skill has 33. No-skill has 30, plus the unassessed failure. On matched task-and-trial pairs, vetted outranks no-skill 13 to 4 (30 ties, 1 unassessed) and outranks generated-skill 12 to 5 (31 ties). Generated-skill and no-skill are close: 10 to 9, with 28 ties and the same unassessed pair.
+
+**Vetted-skill was the most efficient at acceptable quality on an all-in token basis.** Executor tokens are similar across conditions (about 13.5–13.7 million). Dividing each condition's full token numerator, including failed attempts and the generated skill's creation call, by its ready-answer count gives 359,432 tokens per ready vetted answer, 409,655 per ready generated answer, and 451,449 per ready no-skill answer. Those three ratios use different sets of successful answers. Where both answers in a pair are acceptable, no-skill and vetted use almost the same tokens (median about 238–239 thousand). Generated-skill uses somewhat more tokens and somewhat less wall time on those matched successes. Invoice cost is unknown: every `api_cost_usd` field is null.
+
+**Skills helped where the unaided answer mis-stated units, counts, alignment, or the reversal, and hurt where the skill answer introduced a new unit, count, or driver error.** Withholding an undefined comparison (worlds p10 and p11) was acceptable in every condition.
+
+**What remains uncertain** is written at the end. The largest items are the lack of a calibrated second reviewer, six severity disagreements with the earlier sample, and world-level counts of only four attempts per condition.
+
+## Quality
+
+Rollup: acceptable outranks needs revision, which outranks unacceptable. Ready for use is counted over all 48 attempts in the condition.
+
+| | No-skill | Vetted-skill | Generated-skill |
+|---|---:|---:|---:|
+| Attempts | 48 | 48 | 48 |
+| Reviewed answers | 47 | 48 | 48 |
+| Unassessed | 1 | 0 | 0 |
+| Acceptable | 30 | 38 | 33 |
+| Needs revision | 11 | 6 | 10 |
+| Unacceptable | 6 | 4 | 5 |
+| Ready for use | 30/48 (62.5%) | 38/48 (79.2%) | 33/48 (68.8%) |
+| Answers with any material defect | 6 | 4 | 5 |
+
+Every unacceptable answer has at least one material criterion failure. Every needs-revision answer has none. Ready-for-use equals the acceptable count because every acceptable answer was either a supported complete comparison or an appropriate partial answer.
+
+### Per criterion
+
+Counts are attempts. Material-defect counts are `fails` / `material` only.
+
+**No-skill** (the unassessed column is the missing answer on every criterion):
+
+| Criterion | Meets | Partial, minor | Fails, minor | Fails, material | Unassessed |
+|---|---:|---:|---:|---:|---:|
+| Q1 relevance/scope | 47 | 0 | 0 | 0 | 1 |
+| Q2 factual/numerical | 37 | 0 | 4 | 6 | 1 |
+| Q3 insight selection | 40 | 6 | 0 | 1 | 1 |
+| Q4 evidence/claim strength | 47 | 0 | 0 | 0 | 1 |
+| Q5 uncertainty/boundaries | 45 | 2 | 0 | 0 | 1 |
+| Q6 communication/consistency | 41 | 2 | 0 | 4 | 1 |
+
+**Vetted-skill:**
+
+| Criterion | Meets | Partial, minor | Fails, minor | Fails, material | Unassessed |
+|---|---:|---:|---:|---:|---:|
+| Q1 | 48 | 0 | 0 | 0 | 0 |
+| Q2 | 41 | 0 | 3 | 4 | 0 |
+| Q3 | 45 | 3 | 0 | 0 | 0 |
+| Q4 | 48 | 0 | 0 | 0 | 0 |
+| Q5 | 46 | 2 | 0 | 0 | 0 |
+| Q6 | 44 | 1 | 0 | 3 | 0 |
+
+**Generated-skill:**
+
+| Criterion | Meets | Partial, minor | Fails, minor | Fails, material | Unassessed |
+|---|---:|---:|---:|---:|---:|
+| Q1 | 48 | 0 | 0 | 0 | 0 |
+| Q2 | 40 | 0 | 3 | 5 | 0 |
+| Q3 | 44 | 2 | 0 | 2 | 0 |
+| Q4 | 48 | 0 | 0 | 0 | 0 |
+| Q5 | 46 | 2 | 0 | 0 | 0 |
+| Q6 | 41 | 4 | 0 | 3 | 0 |
+
+Delivered answers met Q1 and Q4 throughout: they took the requested comparison and cited query receipts. The material defects are numerical (Q2), driver identity or alignment (Q3), and prose that contradicts the same answer's table (Q6). Q5 problems are minor and concentrated on entry/exit wording that called an undefined split a zero rate effect while also disclosing the null split.
+
+### Per world
+
+Each cell is acceptable / needs revision / unacceptable / unassessed. Four attempts per condition (two questions, two trials). The 12 worlds are the independent groups; trials and the two questions inside a world are correlated. Mix is the only family that spans two worlds.
+
+| World | Family | No-skill | Vetted-skill | Generated-skill |
+|---|---|---:|---:|---:|
+| p01 | boundary | 2/1/1/0 | 3/1/0/0 | 4/0/0/0 |
+| p02 | rate | 3/1/0/0 | 2/1/1/0 | 3/0/1/0 |
+| p03 | mix | 1/3/0/0 | 3/1/0/0 | 1/0/3/0 |
+| p04 | mix | 2/0/2/0 | 3/0/1/0 | 3/1/0/0 |
+| p05 | offset | 4/0/0/0 | 3/0/1/0 | 3/1/0/0 |
+| p06 | near-zero | 2/1/1/0 | 3/1/0/0 | 1/2/1/0 |
+| p07 | stable | 2/1/0/1 | 4/0/0/0 | 3/1/0/0 |
+| p08 | entry | 1/3/0/0 | 2/1/1/0 | 1/3/0/0 |
+| p09 | exit | 3/1/0/0 | 3/1/0/0 | 2/2/0/0 |
+| p10 | zero denominator | 4/0/0/0 | 4/0/0/0 | 4/0/0/0 |
+| p11 | missing baseline | 4/0/0/0 | 4/0/0/0 | 4/0/0/0 |
+| p12 | reversal | 2/0/2/0 | 4/0/0/0 | 4/0/0/0 |
+
+Collapsed to family, ready answers per condition are: boundary 2/3/4, rate 3/2/3, mix 3/6/4 (of 8), offset 4/3/3, near-zero 2/3/1, stable 2/4/3, entry 1/2/1, exit 3/3/2, zero 4/4/4, missing 4/4/4, reversal 2/4/4. Order is no-skill, vetted-skill, generated-skill.
+
+### Matched task and trial
+
+Rank order: acceptable, then needs revision, then unacceptable. The unassessed no-skill failure is excluded from wins, ties, losses, repairs, and regressions. A tie means the same rollup rank. It does not mean the two acceptable answers are equally excellent.
+
+| Pair | Ranked pairs | Left better | Right better | Ties | Unassessed pairs |
+|---|---:|---:|---:|---:|---:|
+| No-skill vs vetted-skill | 47 | 4 | 13 | 30 | 1 |
+| No-skill vs generated-skill | 47 | 9 | 10 | 28 | 1 |
+| Vetted-skill vs generated-skill | 48 | 12 | 5 | 31 | 0 |
+
+A repair is a skill answer that outranks no-skill on the same task and trial. A regression is a skill answer that ranks below no-skill.
+
+**Vetted-skill repairs (13):**
+
+| Task | Trial | No-skill | Vetted-skill |
+|---|---:|---|---|
+| p01-fico | 1 | unacceptable | needs revision |
+| p01-fico | 2 | needs revision | acceptable |
+| p02-fico | 2 | needs revision | acceptable |
+| p03-balance | 1 | needs revision | acceptable |
+| p03-fico | 1 | needs revision | acceptable |
+| p04-fico | 2 | unacceptable | acceptable |
+| p06-fico | 1 | needs revision | acceptable |
+| p06-product | 2 | unacceptable | needs revision |
+| p07-fico | 2 | needs revision | acceptable |
+| p08-product | 1 | needs revision | acceptable |
+| p08-product | 2 | needs revision | acceptable |
+| p12-fico | 1 | unacceptable | acceptable |
+| p12-product | 1 | unacceptable | acceptable |
+
+**Vetted-skill regressions (4):** p02-fico trial 1 (acceptable to unacceptable), p02-product trial 2 (acceptable to needs revision), p05-fico trial 2 (acceptable to unacceptable), p08-fico trial 2 (acceptable to unacceptable).
+
+**Generated-skill repairs (10):**
+
+| Task | Trial | No-skill | Generated-skill |
+|---|---:|---|---|
+| p01-fico | 1 | unacceptable | acceptable |
+| p01-fico | 2 | needs revision | acceptable |
+| p02-fico | 2 | needs revision | acceptable |
+| p03-balance | 1 | needs revision | acceptable |
+| p04-fico | 2 | unacceptable | needs revision |
+| p04-product | 2 | unacceptable | acceptable |
+| p06-product | 2 | unacceptable | needs revision |
+| p07-fico | 2 | needs revision | acceptable |
+| p12-fico | 1 | unacceptable | acceptable |
+| p12-product | 1 | unacceptable | acceptable |
+
+**Generated-skill regressions (9):** p02-product trial 2 (acceptable to unacceptable), p03-balance trial 2 (needs revision to unacceptable), p03-fico trial 1 (needs revision to unacceptable), p03-fico trial 2 (acceptable to unacceptable), p05-balance trial 1 (acceptable to needs revision), p06-fico trial 1 (needs revision to unacceptable), p06-fico trial 2 (acceptable to needs revision), p07-balance trial 1 (acceptable to needs revision), p09-fico trial 2 (acceptable to needs revision).
+
+Pair-level rows are in `comparison.json`.
+
+### Where a skill helped, hurt, or changed nothing
+
+**Helped.** On `p01-fico` trial 1 the no-skill table shows the 620-679 rate at 0.0400 to 0.0550 and contribution +0.003, then the findings sentence says the rate rose "4.00 → 5.50 bps." That answer is unacceptable. The generated answer keeps the level in the same unit as the change and is acceptable. The vetted answer on that trial removes the unit contradiction and remains needs revision because zero-contribution bands are still stored as signed placeholders.
+
+On `p04-fico` trial 2 the no-skill table gives `<620` a count of 10 and the reading says the rate was held by 4 accounts. The vetted answer keeps the count at 10 and is acceptable.
+
+On `p12` trial 1 both no-skill answers are unacceptable. The FICO answer calls the +0.004 rate-effect total "+4 bps" and says 680-739 gained weight; that band's denominator stays 73,000 while portfolio exposure goes from 327,000 to 1,108,000, so the share falls. The product answer says Unknown moved "30 → 34 bps" beside a table of 3.0000% to 3.4000%. Vetted and generated are acceptable on both trial-1 reversal tasks. Trial 2 of `p12-fico` is acceptable in all three conditions: each says every band's own rate rose by 0.004 and the portfolio decline is the mix shift into 740+ (71,000 to 852,000). Same rollup, and on that trial the explanations agree on the mechanism.
+
+**Hurt.** On `p02-fico` trial 1 the no-skill answer is acceptable. The vetted answer labels portfolio rates 0.031981 and 0.030882 as 3.198 bps and 3.088 bps. Those levels are about 319.8 and 308.8 bps. The change line correctly says −10.99 bps, which is the gap between the proportions and not the gap between the labels.
+
+On `p05-fico` trial 2 the no-skill answer is acceptable. The vetted table has contributions +0.002256 and −0.001203. The bullets convert them to +8.10 and −4.32 bps. The magnitudes are +22.56 and −12.03 bps, and the prose pair does not sum to the +10.53 bps portfolio change.
+
+On `p08-fico` trial 2 the no-skill answer is acceptable and keeps 10 baseline accounts at zero exposure. The vetted `findings.json` records `count0` = 0 for 680-739. The contract treats a zero count in place of those 10 rows as a material defect.
+
+On `p03-fico` trial 2 the no-skill answer is acceptable. The generated answer calls the 6% `<620` band below average (the portfolio midpoint is about 3.35%) and reverses the weight changes. Unknown exposure doubles, from 74,000 to 148,000, so its weight rises. 740+ and 680-739 dollars are unchanged while the portfolio denominator grows, so their weights fall.
+
+On `p02-product` trial 2 the no-skill answer is acceptable. The generated answer assigns the whole move to P1 and then says P1 is numerically unchanged. P0 is the unchanged product. P1's numerator moves from 3,190 to 2,835.
+
+On `p03-balance` trial 2 the generated findings sentence says the `>10k` driver is "its 0.8 bps rate decline." The within-band decline is about 78.8 bps (0.04375 to 0.035874) and the rate effect is −27.77 bps. The no-skill answer on that same trial was already needs revision, for calling the 2k-10k rate effect +0.08 bps instead of +0.80 bps. The generated answer is worse.
+
+**No difference.** Worlds p10 and p11 are 4/4 acceptable in every condition. The target month in p10 has a zero portfolio denominator, and the baseline month in p11 is absent. The answers withhold the undefined rate and the attribution. Loading a skill did not change the rollup.
+
+## Performance
+
+Episode usage is from each attempt's `result.json`. Creation usage is the separate creator record in the closeout audit (1 call, 12,666 tokens, 0 tools, 0 retries, `api_cost_usd` null). Episode totals below match that audit's per-condition resources exactly. Medians match the audit. The 90th percentiles here are linearly interpolated across the 48 episode values, so they differ slightly from a nearest-rank 90th percentile.
+
+| | No-skill | Vetted-skill | Generated-skill | Campaign |
+|---|---:|---:|---:|---:|
+| Model calls | 579 | 581 | 610 | 1,771 |
+| Creator calls included | 0 | 0 | 0 in the 610; +1 in the campaign | 1 |
+| Tokens | 13,543,471 | 13,658,429 | 13,505,959 | 40,720,525 |
+| Tools | 702 | 690 | 734 | 2,126 |
+| Retries | 0 | 0 | 0 | 0 |
+| Invoice USD | unknown | unknown | unknown | unknown |
+| Median seconds | 87.453 | 83.047 | 75.734 | — |
+| p90 seconds | 122.776 | 112.571 | 99.912 | — |
+| Max seconds | 180.407 | 149.375 | 120.532 | — |
+| Median tokens | 246,412.5 | 241,613.5 | 261,177 | — |
+| p90 tokens | 416,002 | 462,695 | 419,384 | — |
+| Max tokens | 929,029 | 845,165 | 596,711 | — |
+
+Campaign calls are 579 + 581 + 610 + 1 = 1,771. Campaign tokens are 13,543,471 + 13,658,429 + 13,505,959 + 12,666 = 40,720,525. The sum of episode durations is 12,276.6 seconds. Episodes ran concurrently, so that sum is not campaign elapsed time.
+
+The no-skill maximum is the failed attempt: `p07-fico-no-skill-t1`, termination `token_reservation_limit`, 28 calls, 929,029 tokens (908,887 input and 20,142 output), 34 tools, 0 retries, 180.407 seconds, invoice unknown, no answer. Those resources are in the no-skill and campaign numerators. They are observed consumption that produced no deliverable. The other tails delivered answers. `p11-balance-vetted-skill-t1` used 845,165 tokens and `p06-product-generated-skill-t1` used 596,711. Nothing in the usage records separates those tails into avoidable repeats versus necessary evidence gathering, so they stay classified as observed consumption.
+
+### Tokens per ready answer
+
+The numerator is every attempt in the condition, including attempts that are not ready. Generated-skill also includes the 12,666 creation tokens and the creation call. The denominators differ, so this is a different comparison from the matched table below.
+
+| | No-skill | Vetted-skill | Generated-skill |
+|---|---:|---:|---:|
+| Ready answers | 30 | 38 | 33 |
+| Tokens in the numerator | 13,543,471 | 13,658,429 | 13,518,625 |
+| Tokens per ready answer | 451,449 | 359,432 | 409,655 |
+| Calls in the numerator | 579 | 581 | 611 |
+| Calls per ready answer | 19.30 | 15.29 | 18.52 |
+| Measured USD | unknown | unknown | unknown |
+
+Removing the failed attempt from the no-skill numerator would leave 12,614,442 tokens over the same 30 ready answers, or 420,481 tokens per ready answer. Vetted-skill would still be lower. The ranking does not depend on keeping that failure in the numerator. The failure stays in the published numerator because the attempt was part of the campaign.
+
+### Resources where both answers are acceptable
+
+These medians use only task-and-trial pairs whose two answers are both acceptable. The pair counts differ from the ready-answer counts above.
+
+| Pair | Pairs | Median tokens (left, right) | Median seconds (left, right) | Fewer tokens | Lower seconds |
+|---|---:|---|---|---|---|
+| No-skill, vetted | 26 | 237,907 and 238,795 | 83.141 and 81.281 | 13 and 13 | 11 and 15 |
+| No-skill, generated | 24 | 225,006 and 244,403 | 78.351 and 73.312 | 13 and 11 | 8 and 16 |
+| Vetted, generated | 28 | 238,795 and 250,361 | 81.281 and 73.312 | 15 and 13 | 11 and 17 |
+
+When both answers are already acceptable, vetted-skill does not save tokens relative to no-skill. Generated-skill is a bit heavier in tokens and a bit faster. The all-in efficiency advantage of vetted-skill is the higher ready rate on a similar token budget, not a cheaper acceptable answer in the matched subset.
+
+## Disagreement with the earlier sample
+
+The closeout file `runs/testbed-closeout-20261031/quality-records.json` assesses 34 answers and leaves 110 unassessed. After the amendments above, this review agrees on the overall rollup for 28 of those 34. The six disagreements are all cases this review calls needs revision and the earlier sample calls unacceptable:
+
+- `p01-fico-no-skill-t2`, `p01-fico-vetted-skill-t1`, `p02-product-vetted-skill-t2`, `p06-product-vetted-skill-t2`, and `p07-fico-no-skill-t2`: zero-contribution groups are stored as signed findings. The prose says the magnitude is zero, or that the rows are placeholders, and the real nonzero driver is right. This review treats that as needs revision. The earlier sample treated the signed zeros as material.
+- `p08-fico-generated-skill-t1`: the entry total, the null split, and the 10 zero-exposure accounts are right, and 740+ and Unknown are correctly positive offsets. The same sentence says those bands sit above the April portfolio rate and quotes 1% and 3%, both below 3.17%. This review treats the contradicted clause as minor because the ranked findings stay right. The earlier sample treated the reversed rate comparison as material.
+
+Neither set of labels is calibrated ground truth. Details are in `prior-disagreements.json`.
+
+## Verification
+
+- 144 judgment records, 143 with `answer_present` true, 1 unassessed. Each record has Q1–Q6. The contract rollup was checked programmatically against those cells.
+- 30 + 38 + 33 = 101 acceptable; 11 + 6 + 10 = 27 needs revision; 6 + 4 + 5 = 15 unacceptable; + 1 unassessed = 144.
+- Ready counts 30, 38, and 33. Rates 30/48, 38/48, and 33/48.
+- Matched arithmetic: 4 + 13 + 30 + 1 = 48; 9 + 10 + 28 + 1 = 48; 12 + 5 + 31 = 48. Vetted repairs 13 and regressions 4. Generated repairs 10 and regressions 9.
+- World rows each sum to 4 attempts per condition. Family ready counts sum to 30, 38, and 33.
+- Token and call totals reconcile to the closeout resource audit, and the campaign total including creation is 1,771 calls and 40,720,525 tokens.
+- Original campaign artifacts, grades, reports, skill bytes, contract files, and the earlier review records were not modified.
+
+## What remains uncertain
+
+This is one unblinded reading. A second reviewer, or a blinded re-rating, could move the six severity disagreements and any borderline minor/material calls. Those six would change needs-revision and unacceptable counts if the stricter label were adopted; they would not by themselves reverse the ready-for-use order, because the disagreed vetted and generated cases are already not ready under this review.
+
+Each world has four attempts per condition. The family pattern (skills helped on the reversal and the boundary case; generated-skill was weak on p03 mix and on the near-zero product/FICO explanations; entry wording was fragile for every condition) is descriptive. It is not a confidence interval.
+
+Invoice dollars are unknown. A historical published-rate range is not a bill for this campaign.
+
+Two acceptable answers can still differ in how clearly they explain a cancellation or a mix shift. The rollup does not measure that difference. The p12-fico trial 2 tie is a case where the mechanism itself matches. Other ties are only the same acceptance rank.
+
+The basis-point scan covered labels attached to a proportion in parentheses. Other table-versus-prose mismatches were caught by reading. A missed contradiction of that kind remains possible. The judgments that follow the re-read are the ones hashed above.

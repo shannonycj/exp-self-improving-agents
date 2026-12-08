@@ -1,0 +1,11 @@
+study,contrast,gains,losses,delta_pp,ci_low_pp,ci_high_pp,interval_method,source_id
+appworld-t2s-deepseek,Refined - seed,8,5,3.0,-4.0,10.0,10000-draw scenario bootstrap; seed 41; one execution per task,S07
+appworld-t2s-qwen,Refined - seed,2,5,-3.0,-8.0,2.0,10000-draw scenario bootstrap; seed 41; one execution per task,S08
+appworld-skillx-rerun,B-A,15,21,-6.0,-18.0,6.0,10000-draw scenario bootstrap; seed 41; one execution per task,S10
+appworld-skillx-rerun,C-B,23,14,9.0,-3.0,21.0,10000-draw scenario bootstrap; seed 41; one execution per task,S10
+appworld-skillx-rerun,C-A,20,17,3.0,-9.0,15.0,10000-draw scenario bootstrap; seed 41; one execution per task,S10
+appworld-t2s-deepseek,Seed - no skill,12,5,7,-1,15,10000-draw scenario bootstrap; seed 41; one execution per task,S06
+appworld-t2s-deepseek,Refined - no skill,13,3,10,3,18,10000-draw scenario bootstrap; seed 41; one execution per task,S06
+appworld-skillx-pilot,B-A,20,19,1,-11,13,10000-draw scenario bootstrap; seed 41; one execution per task,S09
+appworld-skillx-pilot,C-B,21,16,5,-7,17,10000-draw scenario bootstrap; seed 41; one execution per task,S09
+appworld-skillx-pilot,C-A,20,14,6,-5,18,10000-draw scenario bootstrap; seed 41; one execution per task,S09

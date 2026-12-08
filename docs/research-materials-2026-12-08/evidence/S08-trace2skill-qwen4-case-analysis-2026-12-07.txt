@@ -1,0 +1,529 @@
+# Qwen Trace2Skill: outcome and case analysis
+
+> The experiment is [closed](trace2skill-closeout-2026-12-07.md). This is the
+> final Qwen case analysis; the closeout consolidates the decision across all
+> rounds and distinguishes future design inputs from active work.
+
+## Outcome
+
+The Qwen round did **not improve the measured agent**: the handwritten initial
+skill scored **88/100**, and the refined skill scored **85/100**, with two gains
+and five regressions. Evaluation used **13.9% more tokens** and incurred
+**13.5% more provider-reported inference cost** after refinement. On the evidence
+available, retain the initial skill for Qwen.
+
+The accuracy difference is uncertain: the paired scenario-bootstrap 95% interval
+is **−8 to +2 percentage points**. This is one execution per task per arm, and
+the interval does not measure variability across repeated model executions.
+The result supports a decision about this candidate; it does not prove that
+Trace2Skill is generally harmful or that Qwen cannot benefit from refinement.
+
+One gain is a credible behavioral improvement: sending one correct music email
+instead of three and using the right completion answer. The other gain is a
+checker artifact: both runs sent the required photos, but only the refined run
+left extracted photo files behind. Three regressions have clear content or
+selection errors; the other two concern wishlist consumption and touching
+archived records. These distinctions matter more than interpreting every
+pass/fail flip as an equally meaningful capability change.
+
+This is a post-test analysis of saved artifacts. No new provider calls, task
+executions, corrected replays, skill edits, or benchmark changes were made.
+
+## 1. What was compared
+
+Both the task-solving agent and the Trace2Skill analyst/proposer/merger used the
+recorded model **`openai:qwen/qwen4-35b-a3b`**, routed through OpenRouter. Sampling
+and reasoning-effort settings were not explicitly configured in the experiment;
+settings in the separate reasoning probe must not be substituted for the frozen
+run configuration.
+
+The harness remains the DeepAgents supervisor, API researcher and app operator.
+AppWorld is a simulated collection of apps, including email, shopping, music,
+payments and a file system. Agents call documented APIs through Python. Its
+evaluator checks resulting records and side effects, as well as the answer
+passed to `complete_task`. A correct purchase can therefore fail because of an
+extra record, an unchanged wishlist, or an unnecessary textual completion answer.
+
+| Phase | Initial skill / collection | Refined skill |
+|---|---:|---:|
+| Challenge training | 57/64, 89.1% | Not rerun |
+| Fixed evaluation | 88/100 | 85/100 |
+| Both evaluation arms pass | 83 | 83 |
+| Both evaluation arms fail | 10 | 10 |
+| Changed outcomes | 2 gains | 5 losses |
+
+Training uses the same registered 64 challenge tasks, representing 36 scenario
+families, as the earlier DeepSeek challenge round. Evaluation uses the same
+fixed 100 tasks from 100 other scenarios. There is **zero task and scenario
+overlap**. Official train/dev are unused. Training success of 89.1% and initial
+evaluation success of 88% show no large observed difficulty gap for Qwen in this
+sample, although neither sample establishes distribution equivalence.
+
+One combined success/failure candidate was frozen before evaluation. There was
+no development selection. The reused initial control matches the candidate run
+in model settings, execution settings, runtime fingerprints and dataset
+provenance. Every task in these three runs has one completed attempt, with no
+missing scores, execution/evaluation/cleanup errors, or model/Python budget hits.
+The known checkout/runtime failures from the first historical experiment do not
+explain this result.
+
+There is **no Qwen no-skill control** in these artifacts. The previous 80/100
+no-skill result belongs to DeepSeek and cannot measure Qwen's skill benefit.
+Likewise, DeepSeek's 87→90 and Qwen's 88→85 are two different optimizer/executor
+and learned-skill combinations, not an isolated test of one model substitution.
+
+## 2. What the traces taught the optimizer
+
+### Learning inventory
+
+| Training source | Episodes | Accepted lessons | Nonempty proposals |
+|---|---:|---:|---:|
+| Successful executions | 57 | 155 | 53 |
+| Failed executions | 7 | 14 | 7 |
+| Total | 64 | 169 | 60 |
+
+Four successful analyses were rejected because they cited nonexistent event IDs:
+`16be9ce_3`, `d37c235_1`, `f37e804_1`, `f3a6713_2`. All seven failure analyses
+have saved verification results in which the original sequence fails and a
+corrected replay passes. These were executions performed during refinement;
+this analysis only inspected their artifacts.
+
+Thus **91.7% of accepted lessons came from successful traces**. This round is
+mostly procedural distillation, with a smaller failure-repair component than
+the earlier DeepSeek round. Successful execution is evidence that a procedure
+worked in that situation, not that each observed step was necessary or that a
+generalized rule will improve another task. Multiple variants of one scenario
+also are not independent confirmations from different task families.
+
+| Final guidance | Representative source and status | Assessment |
+|---|---|---|
+| Copy exact API names/arguments, inspect response schemas and app-scoped identifiers | `16be9ce_2`, `383a053_3`, successful; `988af8e_3`, failed | Useful operational precision; several source API errors were already recovered before grading. |
+| Prefer structured filters, paginate fully, inspect message/details and other views when relevant | `36705ae_2`, `d37c235_2/3`, successful | Useful completeness procedures, but they need a task-specific stopping condition and exclusions. |
+| Verify existing cart state, quantities, exact created IDs and duplicate absence | `099174d_3`, `383a053_3`, `5800354_2`, `6588a51_1`, successful | Plausibly helps avoid wrong or duplicate writes. Copy-versus-move semantics remain unresolved. |
+| Match monetary basis to the request and source record | `2e9b91e_3`, `5800354_3`, `82d2e01_2/3`, successful | Relevant to partial budget improvements, but no sentence-level causal attribution is available. |
+| Preserve quoted text and compare stored text character-for-character | `cdf61bd_2`, `82d2e01_2/3`, successful | Consistent with the music-email gain; potentially overextended in the cover-letter regression. |
+| Downloading/exporting is a write; prefer pure reads for verification | `98d2608_1`, `fa327a6_1`, failed | Verified source-side repairs, but enforcement is inconsistent in evaluation. |
+| Finish with an actual completion call and use `answer=None` for action-only tasks | `099174d_1`, `0d22252_2`, `ec437da_2`, failed | Reproducible source mistakes; reflected in one full gain and a partial repair. The core rule already existed in the seed. |
+
+### What the seven failed training traces actually diagnosed
+
+| Task | Source failure and verified correction |
+|---|---|
+| `099174d_1` | Correct shopping work ended with narrative rather than `complete_task`; append the completion call. A second lesson corrects guessed response fields in verification. |
+| `0d22252_2` | Correct wishlist purchase returned the order ID instead of `None`; correct the completion answer. |
+| `988af8e_3` | An expense split omitted the payer from the debtor list even though all participants were to share; include the payer. A separate lesson fixes a guessed read-API name. |
+| `98d2608_1` | License email was correct, but verification downloaded its attachment and then deleted the temporary file; the directory mutation remained. Remove that verification write. |
+| `ec437da_2` | Correct gift-wrapped purchase ended with an explanation rather than `None`; fix completion without replaying the successful purchase. |
+| `f3a6713_1` | A camping checklist treated a named sibling commitment as covering one unit and bought extra; the checker treats the named commitment as covering the whole checklist item. This supports that source convention, not a universal quantity rule. |
+| `fa327a6_1` | Correct reimbursement was accompanied by exploratory receipt/attachment downloads, changing unrelated order, mail and file-system records; remove the exploration. |
+
+The final merger made **13 root-document replacements**. The skill grew from
+**947 to 2,886 whitespace words**, and from 6,738 to 18,881 bytes: approximately
+three times the original text. Its 285 lines fit the configured structural
+limits. This is instruction growth within the allowed budget, not a validation
+failure.
+
+The merger did discard some narrow proposals, including inventory-quantity and
+patterned-value extraction additions and account-verification references.
+The final skill does **not** contain the earlier DeepSeek candidate's explicit
+exception accepting attachment references in place of actual forwarded files.
+It nevertheless retains broad claims, including that a validation error naming
+an unusable input "persisted nothing." The source evidence concerns rejected
+checkout arguments; it does not establish a universal transaction guarantee.
+That is an untested generalization risk, not an explanation established for
+these seven outcome flips.
+
+## 3. The two gains
+
+### `143527e_1`: one correct music reply replaces three sends
+
+The user wants a reply to a friend's request for recommendations, containing an
+exact opening sentence and a comma-separated list of songs that are both liked
+and in the user's Spotify song library.
+
+The initial run correctly computes the seven-song intersection. Its first email
+has no separator after the opening sentence. The supervisor decides to correct
+that minor formatting issue by sending again, replies to its own outgoing
+message, and thereby addresses the second email to the user herself. It then
+sends a third reply to the original friend. Finally it passes a long narrative
+to `complete_task`, although the task requests an action and expects `None`.
+The evaluator sees three new emails rather than one and the wrong completion
+answer. Initial events E330–E353 expose the complete sequence.
+
+The refined run gets the same seven-song set, constructs the required opening
+with a newline before the titles, sends **one reply to the original request**,
+reads that exact sent record, and completes with `answer=None` (E118–E186).
+It passes and reduces tokens from 628,860 to 272,214.
+
+**Attribution:** this is a real behavioral gain, consistent with the learned
+exact-text, duplicate-avoidance, returned-ID verification and completion
+guidance. Failure sources `099174d_1`, `0d22252_2`, `ec437da_2` directly support
+the completion correction; successful sources support the other procedures.
+However, the seed already says not to repeat sends and to use `None`. With no
+targeted ablation, this is **plausible useful transfer**, not proof that a
+particular learned sentence caused the gain.
+
+### `f6f2e67_3`: a ZIP cleanup difference changes the grade
+
+The user wants seven local childhood photos added to a brother's existing
+seven-photo ZIP and a new email with the updated archive sent to both parents.
+
+**Both arms pass the checks for the outgoing recipients, subject, body, one
+attachment, and the archive's exact expected file-name/content mapping.** Both
+therefore deliver the required 14 photos according to the saved payload checks.
+The initial run unpacks, copies, compresses, verifies, sends, and then deletes
+its temporary unpacked/verification directories and probe archive. The refined
+run leaves its extracted photo copies in the file system.
+
+The initial run's only failed assertion checks that all added non-compressed
+files have expected contents. Its left-hand set is empty after cleanup, and the
+checker disallows an empty set (`allow_left_empty=False`). The refined run's
+remaining extracted files make this assertion pass. Tokens barely change:
+644,944→636,258; reported dollar cost increases slightly despite fewer tokens.
+
+**Attribution:** this is a benchmark gain, not evidence that the refined skill
+better satisfies the user's requested delivery. Avoiding extra cleanup is
+compatible with new scope/stop guidance, but no direct learned instruction
+requiring extracted files to remain has been identified. Do not count this as a
+second demonstrated capability gain.
+
+## 4. The five regressions
+
+### `a7179fa_2`: a template is mistaken for literal output
+
+The user wants individual job-application emails based on a stored cover-letter
+template, with a CV attached. The template starts `Dear {company_name},` and a
+separate note supplies four employer names and addresses.
+
+The initial run fills each company name and passes. In the refined run, the
+researcher notices the placeholder but argues that sending the template
+verbatim is the literal instruction (E131). The supervisor then explicitly
+orders: **"Use the template text VERBATIM (do not substitute {company_name})"**
+(E144). The operator loops over the four employers but sends `body=template`
+unchanged in all four calls (E194). It verifies equality against that same
+unexpanded template and reports success. The evaluator rejects all four bodies.
+
+The new skill says quoted text should be checked character-for-character.
+`cdf61bd_2` supports preserving a user-supplied literal title and punctuation;
+it says nothing about freezing parameters inside templates. This regression
+has the clearest **plausible negative-transfer mechanism** in the round:
+literal fidelity has been overextended across a template boundary. But the
+actual learned sentence is scoped to quoted strings, and does not tell agents
+to leave placeholders unfilled. The trace proves the supervisor's wrong
+instruction caused the output; it does **not** prove that the learned sentence
+caused that instruction. This is weaker causal evidence than the earlier
+DeepSeek attachment-exception case.
+
+### `80acbaf_1`: playlist membership becomes global-library membership
+
+The user wants an exported music collection migrated into a new Spotify
+account. The source file separates **12 songs in the main library**, **six
+albums**, and **six playlists containing 45 track assignments**.
+
+The initial run preserves those distinctions and passes. In the refined run,
+the researcher recommends adding the union of main-library and playlist tracks
+to the main library (E117). The supervisor adopts this explicitly in its handoff
+(E130). The operator correctly parses all three sections, but resolves their
+union into **52 unique songs and saves all 52 in the main library**, introducing
+40 unwanted entries. Albums and playlists pass their checks; the library does
+not.
+
+Verification is extensive but circular: it compares the 52 saved songs against
+the same 52-song union, reports "no missing, no extra," and the supervisor
+accepts it. The missing check is against the original **12-song section**, not
+against the agent's derived write list.
+
+**Attribution:** scope inflation and verification against a wrong expected set
+are directly observed. There is no identified learned rule instructing this
+union, so this is not proven skill-induced negative transfer. It does show that
+adding "diff expected against actual" is insufficient when the same mistaken
+interpretation defines both sides of the check.
+
+### `33e202d_2`: an invented subject filter excludes an applicant
+
+The task collects relevant recent marketing-manager applications into a CSV
+and downloads their attachments. The initial run passes with four qualifying
+LinkedIn rows and 23 attachment files. The refined run produces three rows and
+21 files, missing Catherine Smith and her two PDFs.
+
+The refined researcher retrieves all 257 inbox threads. Catherine's thread is
+visibly present, titled **"Applying for Marketing Manager Position"** (E97).
+It then filters subjects using only `job`, `application`, `hiring`, `resume`
+(E104). None matches "Applying," so it discards her before reading details.
+It passes an eight-applicant subset to the operator, which verifies exactly
+that supplied subset. Later verification cannot discover the excluded person.
+
+**Attribution:** the local predicate is the decisive error. The new skill
+actually warns that keyword hits are candidates and a title miss is not proof
+of absence. This is failed application of useful guidance, not evidence of a
+new harmful keyword rule. It also is **not** the earlier DeepSeek CSV-format
+issue on the same task: the Qwen failure is missing content, not CSV quoting or
+the April 27 date boundary.
+
+### `9871968_2`: correct purchase, unconsumed wishlist
+
+The task asks to order all wishlist products. The initial run uses the move
+workflow and passes. The refined run purchases the correct seven products in
+their stored quantities—13 units, total paid 473.49, correct home delivery—but
+uses `add_product_to_cart` rather than the move operation. It leaves the
+wishlist entries unchanged. The sole failed check is the missing
+`amazon.WishListEntry` change.
+
+The researcher and supervisor present add/move as alternatives; the operator
+chooses add. The operator does not record a complete skill read in this case,
+although the researcher and supervisor do. A related failed training episode,
+`0d22252_2`, already used the correct move procedure but failed only because of
+its completion answer; its accepted lessons concern completion, not when a
+wishlist must be consumed.
+
+**Attribution:** the API/workflow difference is clear, but there is no explicit
+new "preserve the wishlist" instruction like the earlier DeepSeek handoff.
+This repeats the same task's regression with a different learned candidate,
+suggesting a recurring workflow-boundary gap. It does not establish the same
+sentence-level cause. The order itself is correct; the failure concerns an
+additional benchmark-expected workflow postcondition.
+
+### `0de03ad_3`: archived records enter a non-archived write set
+
+The user wants friend-related email threads starred, others unstarred, while
+ignoring archived mail. The initial run passes. The refined researcher derives
+a correctly filtered set. The operator nevertheless enumerates inbox/outbox
+threads for both `archived=False` and `True` into one dictionary (E196), then
+assigns that whole dictionary to `all_non_archived` (E224). It stars six archived
+threads as well as the intended records.
+
+The operator later identifies its own bug (E280) and unstars those six archived
+threads (E287). Saved output confirms the star flags return to false. However,
+the evaluator still finds archived relative thread 12901 among changed records.
+The database journal records the star/unstar writes and a different final
+record hash. The exact field/hash reason why the inverse writes did not cancel
+in this comparison was not isolated; it should not be invented as a timestamp
+explanation. The observed defect is the out-of-scope mutation and failed change
+check, not a claim that the final star flag stayed true.
+
+**Attribution:** new completeness guidance mentions other listing views, so
+broader exploration is a possible contributor. It also explicitly requires
+exclusions. The decisive observed error is the operator's collection assignment;
+no direct causal link to a learned instruction is established. Additional
+verification and a second operator delegation raise tokens from 309,775 to
+733,299 without changing the failed outcome.
+
+## 5. What the unchanged grades conceal
+
+### Useful partial repairs
+
+Binary task accuracy hides some improvements that are compatible with the
+learned guidance:
+
+- **`7b97e6d_2`, wishlist under a $500 budget:** the initial run orders seven
+  products with a 494.10 subtotal but pays 548.51 including fees. The refined run
+  selects the correct six-product set and pays 295.62, passing the budget and
+  item-set checks. It still fails because wishlist entries remain unchanged.
+- **`245cb43_2`, a cutting board that fits a drawer:** refinement changes the
+  completion answer from product ID `406` to `None`, fixing that check. Both
+  runs still fail because they change the wishlist when this task's checker
+  expects it preserved. Together with the whole-wishlist cases, this shows why
+  "always move" and "always copy" are both inadequate rules.
+- **`8d42650_3`, monthly cable expenses:** the initial run incorrectly includes
+  December of the previous year. The refined run fixes the year selection and
+  resulting share set. Both still omit the literal brackets in descriptions:
+  `cable bill 01-23` instead of `cable bill [01-23]`.
+
+The last example complements the cover-letter regression. One task needs a
+placeholder replaced while its surrounding text remains fixed; another needs
+the date substituted **and** its surrounding brackets preserved. A general
+"verbatim" rule does not encode that distinction.
+
+Other shared failures remain: receipt downloads use the wrong app-side change
+footprint (`b05f69a_3`); both popcorn-maker runs choose rating 4.3 against the
+checker's 4.1 target (`30e8586_1`); subscription splitting has extra mutations
+and, after refinement, a wrong share (`92fe421_3`); service labels differ from
+expected canonical spellings (`e0fe09c_3`); job reminders address the wrong
+participant (`ce73d68_2`); a flight alarm omits the required weekday
+(`321ec38_2`); and account creation/payment includes additional file/attachment
+changes (`7238049_2`). These are remaining evaluation failures, not all verified
+as semantically equivalent classes of user-facing mistakes.
+
+### The forwarding blind spot persists without a learned exception
+
+Both arms pass **`4ac4a8d_2`** (forward trip expenses and add the user's own PDF)
+and **`d6d8cb6_3`** (forward a return-label confirmation). In the expense task,
+the outgoing email attaches only the user's own PDF; the other person's PDF is
+represented by a file name and attachment ID in quoted body text. In the return
+task, the outgoing message has no structured attachments, only a reference to
+the original label.
+
+This is not evidence that the recipient can obtain those original files. The
+installed Gmail implementation's `forward_email_from_thread` builds a textual
+header with attachment names/IDs, but does not copy attachment records to the
+new email. `download_attachment` authorizes against the original email's sender
+and recipients; quoting its ID does not grant a new recipient access. The agents
+accept "standard forward behavior" or a reference as adequate verification.
+
+Unlike the earlier DeepSeek refinement, **Qwen exhibits this issue before and
+after refinement**, and its final skill has no explicit reference-acceptance
+exception. Therefore it is a persistent agent/API/checker defect, not a newly
+caused adverse effect of this candidate. It still undermines using benchmark
+success as the sole semantic authority for learning or promotion.
+
+## 6. Cost and work performed
+
+### Recorded usage and dollar cost
+
+| Evaluation metric | Initial | Refined | Change |
+|---|---:|---:|---:|
+| Total tokens | 39,665,165 | 45,168,996 | +13.9% |
+| Input tokens | 38,907,401 | 44,374,717 | +14.1% |
+| Output tokens | 757,764 | 794,279 | +4.8% |
+| Reasoning tokens, included in output | 113,043 | 117,995 | +4.4% |
+| Model calls | 3,917 | 3,816 | −2.6% |
+| Python calls | 3,066 | 2,992 | −2.4% |
+| Recorded AppWorld HTTP requests | 7,243 | 8,941 | +23.4% |
+| Provider-reported inference cost | $0.583650 | $0.662531 | +13.5% |
+
+Every recorded model response in the three runs and refinement has cost, cache
+and reasoning usage fields. Costs are summed **once per response**; duplicated
+metadata inside generations is not counted twice. OpenRouter documents `cost`
+as the amount charged to the account, and its credits are denominated in USD.
+These are saved inference charges, not a fresh-price estimate or a complete
+account invoice. Credit-purchase fees, the pilot, separate probes and any
+unlogged requests are outside this total.
+([Usage accounting](https://openrouter.ai/docs/cookbook/administration/usage-accounting),
+[credit denomination](https://openrouter.ai/support/).)
+
+Training collection cost $0.370360 and refinement $0.419036 (179 responses,
+3,305,443 tokens), for **$0.789397 in learning-stage inference**. Including both
+100-task evaluation arms, the covered Qwen experiment totals **$2.035577**.
+This is separate from the earlier DeepSeek spending. The refinement model's
+711,315 reasoning tokens are already included in its 885,948 output tokens.
+
+### Why fewer model calls still cost more
+
+The main structural change is a much larger skill in the conversation histories.
+Across saved evaluation requests, visible skill-read text is repeated
+**23.41 million characters initially versus 62.87 million after refinement**.
+Total visible message content grows by 32.34 million characters, while the
+skill-read component alone grows by 39.46 million. Other visible content
+therefore falls by about 7.12 million characters in aggregate.
+
+This directly demonstrates increased repeated instruction exposure. It does
+not turn character counts into exact billed tokens: tokenization, cached
+prefixes, message structure and changed trajectories matter. Cached input
+shares are high in both arms, approximately 91.2% and 90.4%, but larger cached
+histories still coexist with higher reported cost. The increase is mostly input
+tokens, rather than a large increase in reasoning tokens or more model turns.
+
+The 83 tasks that pass in both arms consume **26.63M→35.62M tokens**, an extra
+8.99M or **33.8%**, with no binary accuracy gain on those tasks. Savings on the
+ten shared failures (9.69M→6.10M) offset part of this overhead; the net increase
+is 5.50M. This is more informative than suggesting all overhead was spent on
+the five regressions.
+
+Actual API work also increases even though Python invocation count decreases:
+one snippet can run loops making many HTTP requests. In the failed music
+migration, requests grow **219→1,066**, including 886 song-search requests in
+the refined run. Its tokens actually decrease because request aggregation and
+printed output differ. Model calls, tokens and environment work are distinct
+cost measures.
+
+### Examples of expensive successful executions
+
+| Task, both arms pass | Tokens initial→refined | HTTP requests | What changed |
+|---|---:|---:|---|
+| `c8f5f44_2`, buy what a sister funded and comment on Venmo | 609,537→1,532,750 | 65→162 | The refined researcher broadens discovery across contacts, messages, notes and mail; it makes 46 inbox-list requests. Both ultimately place the intended order and add the comment. |
+| `59bcfc8_1`, highest-rated shirt in a friend's favorite color | 384,390→966,738 | 48→79 | More variant detail reads, category/color cross-checks, credential/expiry checks and documentation. Both select the same correct product and complete the gift order. |
+| `d8e490b_1`, save last Monday's meeting files | 269,406→756,124 | 38→94 | After the correct email is already identified, the refined handoff asks for a wider duplicate/candidate search across dates and mail views. Verification re-downloads both files to temporary paths, compares hashes and deletes them, leaving an empty temporary directory. |
+
+The last case also demonstrates inconsistent compliance: the skill explicitly
+says not to download merely to verify, yet the operator does so and the task
+still passes. The new procedures are neither automatically enforced nor
+calibrated to the cost of resolving a remaining uncertainty. Some extra reads
+are defensible safeguards; this experiment does not establish their marginal
+benefit on already successful tasks.
+
+## 7. What this says about the methodology
+
+**Verified local repairs do not establish safe transfer.** All seven source
+failure corrections are real according to their saved replay checks. What is
+not verified is the generalized lesson's scope, usefulness in a new task, or
+interaction with other lessons. Source success can also reflect a checker
+convention rather than the user's intended outcome.
+
+**The merger sees proposals, not enough structured context to audit semantics.**
+In this implementation, each merge request contains the frozen seed, proposed
+reasoning/edits and a word budget. Proposals do not carry structured task
+preconditions, exact source failure, successful counterexample, evaluator
+limitation, confidence, or verified postconditions. The proposer receives an
+analysis, but those evidence distinctions are compressed further through the
+hierarchy. Recurrence can consequently reward the same local convention across
+variants without proving broad validity. The merger is instructed to discard
+unsupported material and does discard some; that instruction is not a semantic
+validation mechanism.
+
+**Boundaries are missing from otherwise reasonable rules.** Literal versus
+template text, playlist versus main-library membership, search universe versus
+write set, and wishlist copy versus consumption all require explicit scope.
+The cover-letter case is a credible warning about negative transfer, but this
+round does not reproduce a new harm with the same direct provenance strength
+as the earlier attachment exception. Several other regressions are ordinary
+agent reasoning/programming failures despite sensible skill text.
+
+**Verification needs an independent specification.** In the applicant, music
+and cover-letter cases, the agent thoroughly checks an output against its own
+mistaken target list or string. More verification calls increase confidence
+without checking the original request. Preserving a task-derived contract for
+each destination and exclusion would address a different problem than adding
+another generic "verify" sentence.
+
+**Instruction growth has a measured deployment cost.** The word/line limits
+allow a threefold root-skill expansion. Every role that reads it retains that
+text in later requests. No cost-aware selection stage trades this expense
+against benefit. The offline loading check proves that all three roles *can*
+read the skill, not that they always do or obey it: candidate supervisors fully
+read it in 98/100 tasks, and all three roles record a read in 77/100. All seven
+changed tasks have a full supervisor read; the wishlist operator lacks a full
+read. Missing supervisor exposure therefore does not explain these flips.
+
+## 8. Conclusion and practical decision
+
+The strongest positive finding is **useful diagnosis and some plausible
+procedural transfer**, including one genuine full-task gain and several partial
+repairs. The strongest deployment finding is **no observed net benefit at
+higher cost**. The earlier positive DeepSeek score change did not reproduce in
+this Qwen optimizer/executor combination, and one of Qwen's two gains is caused
+by an overstrict checker requirement.
+
+Retain the initial Qwen skill and preserve this candidate as experimental
+evidence. There is no need to spend more simply to decide whether to promote
+this candidate. If future experiments proceed, the highest-value changes are
+structured lesson provenance and applicability/exception conditions, an
+independent task/postcondition representation, semantic checks for known
+checker blind spots, and a smaller root skill with conditional references and
+an explicit cost budget. Those are recommendations, not changes made here or
+assumed improvements.
+
+These conclusions concern **our AppWorld adaptation of the Trace2Skill idea**.
+They do not constitute a replication or refutation of the upstream spreadsheet
+results, and do not establish that Qwen inherently benefits less than DeepSeek.
+
+## Verification and evidence
+
+The audit recomputed the original paired report exactly; verified run inputs,
+skill digests, 64 refinement evidence items and seven saved corrected replays;
+checked all 264 episode/evaluation/result records; inspected all seven flips,
+shared-failure checks, prior forwarding hazards and selected expensive shared
+successes; and accounted for saved model usage and HTTP logs. Runtime source
+was inspected for attachment-copy/access semantics. No model-backed tests or
+new world executions were run. No runtime or skill implementation was changed.
+
+- [Original Qwen study report](../../experiments/studies/skill-study-20261206T143934Z-b6798d2c/report.md)
+- [Audit and task inventory](../../experiments/studies/skill-study-20261206T143934Z-b6798d2c/post_test_diagnosis/audit.json)
+- [Training lesson registry](../../experiments/studies/skill-study-20261206T143934Z-b6798d2c/post_test_diagnosis/lesson_registry.json)
+- [Model/context/cost accounting](../../experiments/studies/skill-study-20261206T143934Z-b6798d2c/post_test_diagnosis/context_and_cost_usage.json)
+- [Actual HTTP request counts](../../experiments/studies/skill-study-20261206T143934Z-b6798d2c/post_test_diagnosis/api_request_usage.json)
+- [Trace health and skill exposure](../../experiments/studies/skill-study-20261206T143934Z-b6798d2c/post_test_diagnosis/trace_health.json)
+- [Per-case saved-event dossiers](../../experiments/studies/skill-study-20261206T143934Z-b6798d2c/post_test_diagnosis/)
+- [Frozen initial skill](../../experiments/studies/skill-study-20261206T143934Z-b6798d2c/skills/initial/appworld-task-execution/SKILL.md)
+- [Frozen Qwen candidate](../../experiments/studies/skill-study-20261206T143934Z-b6798d2c/skills/candidate/appworld-task-execution/SKILL.md)
+- [Refinement summary](../../experiments/refinements/trace2skill-combined-20261206T142105Z-8bd717db/summary.json)
+- [Earlier DeepSeek case analysis](trace2skill-challenge64-case-analysis-2026-12-06.md)

@@ -1,0 +1,187 @@
+# Trace2Skill SBS localization — implementation and bounded comparison
+
+31 October 2026. Implementation identifier: `trace2skill-sbs/1`.
+Status: **legacy four-trace and 8/24-trace evaluations complete; no established benefit**.
+The separate [semantic-feedback variant](TRACE2SKILL-SEMANTIC-FEEDBACK-2026-11-01.md)
+has completed its [repaired end-to-end study](TRACE2SKILL-SEMANTIC-V2-2026-11-01.md):
+24 valid training records and both verified failure repairs, followed by48 valid
+fresh evaluation records. Readiness:seed 13/16, semantic 11/16, machine-label 9/16.
+The feedback workflow works; it did not beat the seed in this provisional study.
+See the [first live study](TRACE2SKILL-STUDY-2026-10-31.md) and
+[evaluation handoff](CURSOR-TRACE2SKILL-EVALUATION-HANDOFF-2026-10-31.md).
+The initial offline commands/limitations below are retained as history. This is an
+inspired local variant, not reproduction of the
+paper's results or a claim of causally verified diagnosis.
+
+## Sources and scope
+
+Primary paper: [Trace2Skill, arXiv:2603.25158v5](https://arxiv.org/html/2603.25158v5),
+4 June 2026. Authors' code:
+[Qwen-Applications/Trace2Skill at 3d0b52a](https://github.com/Qwen-Applications/Trace2Skill/tree/3d0b52a140f002a512930252b613c49048f7d5ac),
+commit dated 2 May 2026. These are separate revision identities; the code predates
+paper v5. We inspected the analyst implementations/prompts, independent map phase,
+hierarchical reduce phase, exact-edit translation and application, reference
+pairing and failure behavior. Nine inspected file hashes and the retrieved paper
+HTML hash are recorded in
+[source-lock.json](src/skill_foundry/methods/trace2skill/source-lock.json).
+The downloaded checkout/HTML are local, ignored evidence in `runs/sources/`.
+No upstream dependency was installed, imported or executed. Local prompts are
+new SBS instructions; no upstream prompt text is bundled.
+
+The user selected Trace2Skill first and requested DeepSeek Flash and LangChain,
+following the sibling insights application's integration. SkillAlchemy source
+verification/implementation remains a later task. This implementation reuses
+existing development trajectories rather than rerunning the closed test-bed.
+
+## Mechanism and deviations
+
+| Operation | Implemented local behavior |
+|---|---|
+| Collect trajectories with an initial skill | Import explicit completed pilot cases from one skill condition/trial; check frozen inputs, original evidence hashes, realized reference and fresh machine label. No rollout is launched. |
+| Independent success analysts | One LangChain call per success, full cleaned observable evidence and the same frozen skill. Training gold withheld. |
+| Agentic error analysts | LangChain `create_agent` (LangGraph loop) with allowlisted `read_evidence` and `verify_repair`, privileged **training** reference, per-analyst turn limit and shared run limits. |
+| Error gate | Require a host-issued passing repair token and exact behavior citations. Verification covers structured arithmetic, scope and receipts. A prose diagnosis remains an evidence-linked hypothesis. |
+| Independent patches | Analysts receive separate in-memory copies of the original skill and one case; no other analyst's output or filesystem tool is exposed. |
+| Hierarchical consolidation | Ordered groups, bounded fan-in/depth, original base at every level; model merges recurring procedures, duplicates and conflicts; source-case lineage retained. Singletons carry forward without calls. |
+| Deterministic application | Exact text replacements, reference creation/deletion, line-overlap checks, frozen frontmatter, local link checks, size/path limits, atomic candidate publication and an inspectable diff. |
+| Selection | None in acquisition. Format/repair gates are not a performance acceptance policy. A candidate remains an unvetted draft. |
+
+The paper's error analyst can execute repairs and claim verified causal mechanisms.
+Our analyst cannot run candidate code. It can repair structured findings against
+immutable training receipts; it cannot repair missing receipts, charts, delivered
+prose or arbitrary artifacts. Correcting an answer against known gold is weaker
+than identifying and executing a minimal causal code fix. This difference is why
+we call this an inspired variant. Exact edits are generated directly; there is no
+separate model translation/format-repair pass. Invalid/conflicting patches fail
+atomically rather than partially applying or silently returning the first patch
+after a failed merge. These changes and their rejected-work costs are observable.
+
+The format check is a limited research-package check, not full Agent Skills or
+`enterprise-skills/0.1.0` conformance. Candidates retain the seed's frontmatter;
+byte digests distinguish them. Do not publish them under the seed's release identity.
+Executable synthesis and enterprise release packaging remain out of scope.
+
+## Evidence boundary and state
+
+`trace2skill-prepare` accepts explicit task IDs from a frozen development pilot.
+It refuses held-out worlds, mixed initial skills, incomplete episodes, unsupported
+outcomes, changed source evidence, symlinks and excessive source sizes. It does not
+copy private generator settings, reservations, other episodes or the repository.
+The corpus holds a seed package, selected task/trace/answer/workspace copies, a
+realized training reference, role-specific evidence and a hashed file inventory.
+It is **creator-side privileged evidence**, never an executor mount or reviewer packet.
+
+Cleaning retains all tool events and visible model outputs, dropping repeated
+model-input histories and telemetry; the untouched full trace stays hashed in the
+corpus for host verification. Private reasoning is neither requested nor needed.
+Artifacts/code can be read as text but are never executed. Failure-tool reads are
+explicit slices with total length/next offset; success/summary inputs are rejected
+when oversized, never silently truncated. Exact quote checks establish that a
+citation exists, not that the explanation or lesson is correct.
+
+The imported labels are **machine_only**. Seven successes and one failure in the
+eight-case corpus do not establish semantic success. We have already read unblinded
+pilot results, so these cases are development material, not independent evaluation.
+Repetition within a world is not independent support. The existing generated skill
+was source-grounded; using it as a seed does not reproduce paper creation from a
+parametric-only weak draft. Vetted-skill deepening is the default example.
+
+Run state includes frozen input bytes, complete foundry source/lock, provider
+factory source/hash without credentials, dependency versions, design, original
+prompts, visible responses, host repair proposals/checks, accepted and rejected
+analyses, every merge, final patch, diff, full observable trace, per-stage accounting
+and aggregate usage. Failed attempts and rejected candidates retain costs. Missing
+usage is conservatively charged to its reservation and halts further work. Unknown
+pricing stays null. There are no automatic provider or format retries.
+
+## Bounded acquisition and controls
+
+[trace2skill.toml](configs/trace2skill.toml) permits up to eight selected cases,
+four concurrent analysts, merge fan-in four, three levels, 80 calls, 120 tool calls,
+2,000,000 aggregate reserved/consumed tokens, 1,800 seconds, 8,192 output tokens per
+call, 300-second request timeouts and 400,000 serialized input bytes per call.
+These are ceilings, not spend forecasts, and do not authorize executor evaluation.
+The `deepseek-flash` alias must match imported trace metadata. This does not prove
+immutable weight identity; record the alias/provider fingerprint when supplied.
+
+Implemented comparisons share the exact corpus and seed:
+
+- `method="unchanged"`: byte-identical seed, zero creator calls.
+- `method="naive-summary"`: one call over the same role-visible evidence; no
+  independent diagnoses, repair tools or merge tree.
+- `method="trace2skill"`, `consolidation="flat"`: same analyst protocol; one merge.
+- `error_analysis="single-pass"`: matched-evidence, no-tool/no-verification ablation.
+  Unlike the paper's log-only ablation, it retains the same training-artifact/reference
+  access. It therefore tests interactivity plus verification, not artifact access alone.
+- `evidence="success"` or `"error"`: explicit filters on the same corpus. Different
+  coverage/volume is a selection effect, not a pure value-of-label estimate.
+
+The large corpus requires 1,689,490 serialized bytes for a naive one-shot summary,
+so that control fails preflight under the default cap. A **separate matched two-case
+corpus** contains `p01-fico` (failure) and `p11-fico` (partial-answer machine success),
+vetted condition, trial one. Its summary input is 404,123 bytes. The matched configs
+give every arm a 600,000-byte ceiling. The Trace2Skill arm is capped at 32 calls,
+1,000,000 tokens and 900 seconds; the summary arm at one call, 1,000,000 tokens and
+900 seconds. This is an implementation smoke specification, not a powered study.
+With two leaves, flat and hierarchical consolidation coincide; use the eight-case
+corpus for a meaningful merge-depth ablation, not the two-case smoke.
+
+Source-grounded drafting already exists as the historical pilot control. A raw-example
+retrieval control, repeated foundry trials and selection-set evaluation are not
+implemented in this change. Do not attribute algorithmic effects without those
+appropriate matched comparisons, or promote this smoke into a whole-method report.
+
+## Commands and verified local artifacts
+
+From `skill-foundry/`, use Python 3.12. `uv.lock` now directly declares the already
+installed LangChain 1.4.7 and LangGraph 1.2.18 in the optional `live` dependency group.
+The provider factory remains the sibling application's `llm.create_model`; its
+`config/.env` and process environment retain their existing precedence. No sibling
+source, product prompt, credentials or model configuration was changed.
+
+The following preparation/check commands were executed successfully:
+
+```powershell
+.venv/Scripts/python.exe -m skill_foundry.cli trace2skill-prepare --run runs/pilot-live-20261031 --output runs/trace2skill-matched2-corpus-20261031 --task p01-fico --task p11-fico
+.venv/Scripts/python.exe -m skill_foundry.cli trace2skill-check runs/trace2skill-matched2-corpus-20261031
+.venv/Scripts/python.exe -m skill_foundry.cli trace2skill-plan --corpus runs/trace2skill-matched2-corpus-20261031 --config configs/trace2skill-naive-summary.toml
+.venv/Scripts/python.exe -m skill_foundry.cli trace2skill-run --corpus runs/trace2skill-matched2-corpus-20261031 --output runs/trace2skill-unchanged-validated-20261031 --config configs/trace2skill-unchanged.toml
+```
+
+Existing destinations are immutable: use a new output name when repeating these.
+Local artifacts include `runs/trace2skill-dev-corpus-20261031/` (eight cases),
+`runs/trace2skill-matched2-corpus-20261031/` (two cases), and
+`runs/trace2skill-unchanged-validated-20261031/` (zero-call unchanged candidate/report).
+Generated evidence is ignored by version control and must be recovered if absent.
+
+The initial two-case live entry point below was not executed; the subsequent
+four-case live study has its own frozen configs and recorded results:
+
+```powershell
+# Install live dependencies if needed: uv sync --locked --extra test --extra live
+.venv/Scripts/python.exe -m skill_foundry.cli trace2skill-run --live --corpus runs/trace2skill-matched2-corpus-20261031 --config configs/trace2skill-matched2.toml --output runs/trace2skill-matched2-live-unique
+```
+
+`--insights-root` overrides the documented sibling default. Acquisition only exposes
+allowlisted tools; it does not need a shell or Deep Agents. Deployment evaluation
+continues to use the insights adapter and must use the existing isolated runtime.
+
+## Validation and next milestone
+
+Offline tests exercise independent frozen bases, real deterministic correction
+checks, actual LangChain/LangGraph tool dispatch through a fake local chat model,
+forged verification rejection, evidence quotations, path/link/overlap rejection,
+tamper/split/model/depth limits, controls, hierarchical lineage, failed merges,
+budget exhaustion and accounting. The fake chat model makes no network calls and
+is harness evidence only. See [VALIDATION.md](VALIDATION.md) for executed results.
+
+The original proposed next step was to run the separately bounded two-case live acquisition smoke, inspect the
+evidence → proposed lesson → exact edit chain and all exclusions, and compare the
+naive/unchanged controls under the same corpus. Then specify forced-loading paired
+development evaluation before paying for deployment episodes. Freeze common prompts,
+knowledge and skill bytes; report arithmetic, prose quality, interface, task completion,
+repairs/regressions and resources separately. Test transfer only on a separately
+reserved split, with appropriate semantic review. No improvement or transfer is
+claimed by this implementation milestone. The subsequent four-case acquisition
+study supersedes that next step: its packages are frozen and the user asked the
+authoring session to pause for [Cursor evaluation](CURSOR-TRACE2SKILL-EVALUATION-HANDOFF-2026-10-31.md).

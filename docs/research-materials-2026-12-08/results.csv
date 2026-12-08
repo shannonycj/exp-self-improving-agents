@@ -1,0 +1,37 @@
+study,arm,model,metric,successes,episodes,rate_percent,independent_units,evaluation_tokens,recorded_solver_cost_usd,source_id
+sbs-original-quality,No skill,deepseek-flash,provisional ready-for-use,30,48,62.5,12 worlds,,,S01
+sbs-original-quality,Vetted skill,deepseek-flash,provisional ready-for-use,38,48,79.1667,12 worlds,,,S01
+sbs-original-quality,Generated skill,deepseek-flash,provisional ready-for-use,33,48,68.75,12 worlds,,,S01
+sbs-semantic-v2,Seed,deepseek-flash,provisional readiness under frozen budget,13,16,81.25,8 worlds,,,S02
+sbs-semantic-v2,Semantic feedback,deepseek-flash,provisional readiness under frozen budget,11,16,68.75,8 worlds,,,S02
+sbs-semantic-v2,Machine-label refinement,deepseek-flash,provisional readiness under frozen budget,9,16,56.25,8 worlds,,,S02
+sbs-machine-first,unchanged-interface-only,deepseek-flash,machine contract success,29,64,45.3125,16 worlds,,,S03
+sbs-machine-first,interface-only-ablation-a,deepseek-flash,machine contract success,62,64,96.875,16 worlds,,,S03
+sbs-machine-first,interface-only-ablation-b,deepseek-flash,machine contract success,59,64,92.1875,16 worlds,,,S03
+sbs-machine-first,unchanged-vetted,deepseek-flash,machine contract success,34,64,53.125,16 worlds,,,S03
+sbs-machine-first,vetted-replicate-a,deepseek-flash,machine contract success,55,64,85.9375,16 worlds,,,S03
+sbs-machine-first,vetted-replicate-b,deepseek-flash,machine contract success,50,64,78.125,16 worlds,,,S03
+appworld-t2s-deepseek,No skill,deepseek:deepseek-flash,official task success,80,100,80.0,100 scenarios,40297700,,S06
+appworld-t2s-deepseek,Handwritten seed,deepseek:deepseek-flash,official task success,87,100,87.0,100 scenarios,47635735,,S07
+appworld-t2s-deepseek,Trace2Skill refined,deepseek:deepseek-flash,official task success,90,100,90.0,100 scenarios,57911378,,S07
+appworld-t2s-qwen,Handwritten seed,openai:qwen/qwen4-35b-a3b,official task success,88,100,88.0,100 scenarios,39665165,,S08
+appworld-t2s-qwen,Trace2Skill refined,openai:qwen/qwen4-35b-a3b,official task success,85,100,85.0,100 scenarios,45168996,,S08
+appworld-skillx-pilot,A no skill,openai:qwen/qwen4-35b-a3b,official task success,51,100,51.0,100 scenarios,32397022,0.909,S09
+appworld-skillx-pilot,B initial library,openai:qwen/qwen4-35b-a3b,official task success,52,100,52.0,100 scenarios,33926921,0.917,S09
+appworld-skillx-pilot,C refined library,openai:qwen/qwen4-35b-a3b,official task success,57,100,57.0,100 scenarios,32264318,0.809,S09
+appworld-skillx-rerun,A,openai:qwen/qwen4-35b-a3b,official task success,46,100,46.0,100 scenarios,47890519,0.950265,S10
+appworld-skillx-rerun,B,openai:qwen/qwen4-35b-a3b,official task success,40,100,40.0,100 scenarios,40224244,0.973912,S10
+appworld-skillx-rerun,C,openai:qwen/qwen4-35b-a3b,official task success,49,100,49.0,100 scenarios,34192797,0.94557,S10
+appworld-skillx-rerun-diagnostic,A,openai:qwen/qwen4-35b-a3b,all non-answer checks passed; not official task success,85,100,85.0,100 scenarios,,,S10
+appworld-skillx-rerun-diagnostic,B,openai:qwen/qwen4-35b-a3b,all non-answer checks passed; not official task success,87,100,87.0,100 scenarios,,,S10
+appworld-skillx-rerun-diagnostic,C,openai:qwen/qwen4-35b-a3b,all non-answer checks passed; not official task success,88,100,88.0,100 scenarios,,,S10
+sql-current-failure-reflection,Baseline A,deepseek-v4-flash,closed-corpus SQL execution match,45,77,58.4416,77 questions; one database,,,Q00
+sql-current-failure-reflection,Baseline B,deepseek-v4-flash,closed-corpus SQL execution match,46,77,59.7403,77 questions; one database,,,Q00
+sql-current-failure-reflection,M0 single-call,deepseek-v4-flash,closed-corpus SQL execution match,64,77,83.1169,77 questions; one database,,,Q01
+sql-current-failure-reflection,M3 mapreduce,deepseek-v4-flash,closed-corpus SQL execution match,63,77,81.8182,77 questions; one database,,,Q02
+sql-current-failure-reflection,M3r refined mapreduce,deepseek-v4-flash,closed-corpus SQL execution match,55,77,71.4286,77 questions; one database,,,Q04
+sql-historical-evidence,v2 incumbent,deepseek-v4-flash,closed-corpus SQL execution match,71,77,92.2078,77 questions; one database,,,Q03
+sql-historical-evidence,H0 current failures,deepseek-v4-flash,closed-corpus SQL execution match,69,77,89.6104,77 questions; one database,,,Q03
+sql-historical-evidence,H1 plus regressions,deepseek-v4-flash,closed-corpus SQL execution match,66,77,85.7143,77 questions; one database,,,Q03
+sql-historical-evidence,H2 plus recoveries,deepseek-v4-flash,closed-corpus SQL execution match,65,77,84.4156,77 questions; one database,,,Q03
+sql-historical-evidence,H3 full history,deepseek-v4-flash,closed-corpus SQL execution match,69,77,89.6104,77 questions; one database,,,Q03

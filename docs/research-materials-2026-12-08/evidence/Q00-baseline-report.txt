@@ -1,0 +1,63 @@
+{
+  "schema_version": "baseline-repeatability-v1",
+  "protocol_version": "phase0-v1",
+  "date": "2026-08-14",
+  "model": {
+    "identity": "deepseek-v4-flash",
+    "temperature": 0
+  },
+  "dataset": {
+    "sha256": "5572c7c7b2229684612d716194f16e135e8d4dc9e74102da224748574c0c24c1",
+    "question_count": 77,
+    "database_ids": ["financial"]
+  },
+  "harness_sha256": "b901185c7bc910618fd0d574653d007ede24aeff868fdad1703dfd8954e8ba15",
+  "runs": [
+    {
+      "treatment_id": "phase0-baseline-a/v0",
+      "trace_sha256": "c782de7b80d87bb94b10e42695937e1f12b44fa30f9497af80076ad7705df6c5",
+      "correct": 45,
+      "accuracy": 0.5844155844155844,
+      "input_tokens": 1002992,
+      "output_tokens": 124576,
+      "total_tokens": 1127568,
+      "model_calls": 470,
+      "latency_seconds": 1247.631156
+    },
+    {
+      "treatment_id": "phase0-baseline-b/v0",
+      "trace_sha256": "fcd308ada3963c0a393bded5dc2bbc4ccb788449ec2fceb58787c583d47a13de",
+      "correct": 46,
+      "accuracy": 0.5974025974025974,
+      "input_tokens": 1056865,
+      "output_tokens": 126189,
+      "total_tokens": 1183054,
+      "model_calls": 459,
+      "latency_seconds": 1562.610094
+    }
+  ],
+  "paired_repeatability": {
+    "stable_correct": 41,
+    "regression": 4,
+    "recovery": 5,
+    "stable_wrong": 27,
+    "agreement_count": 68,
+    "agreement_rate": 0.8831168831168831,
+    "disagreement_count": 9,
+    "disagreement_rate": 0.11688311688311688,
+    "accuracy_difference": 0.012987012987012988,
+    "exact_mcnemar_p_value": 1.0
+  },
+  "combined_usage": {
+    "input_tokens": 2059857,
+    "output_tokens": 250765,
+    "total_tokens": 2310622,
+    "model_calls": 929,
+    "latency_seconds": 2810.24125
+  },
+  "source_report": {
+    "path": "runs/phase0-baseline-repeatability.json",
+    "sha256": "237cbb4195833b2be0cb44f11858f669bf6834c19f441c60421102a69733da4e"
+  },
+  "variance_status": "measured_with_two_runs"
+}

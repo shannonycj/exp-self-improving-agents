@@ -1,0 +1,148 @@
+# SkillX rerun results
+
+**Status: collected on 8 December 2026.** Both library epochs and the registered 100-task comparison are complete. The figures below come from `report.json` and the saved episodes. No further model calls were made for this report.
+
+## Decision
+
+The positive-pilot bar fails. Creating the epoch-1 library, arm B versus the fresh no-skill control A, lost 6 percentage points. The paired 95% scenario interval is [−18, +6]. The bar requires a gain of at least 3 points and an interval above zero.
+
+The evaluation-token ratio B/A is 0.840, inside the 1.05 limit. `cost_ratio_b_over_a` is that token ratio. Recorded solver charges rose from $0.950 on A to $0.974 on B. The static audit found no new deliverable regression on B or C.
+
+The epoch-2 library, arm C, scored 49/100 against 40/100 for B and 46/100 for A. C − B is +9 points, 23 gains and 14 losses, interval [−3, +21]. C − A is +3 points, 20 gains and 17 losses, interval [−9, +15]. Both intervals include zero. One attempt per arm leaves repeated-execution variation unmeasured.
+
+The earlier pilot scores of 51/52/57 are a separate collection. This report uses the three arms below. [Rerun plan](skillx-rerun-plan-2026-12-07.md) · [Prior pilot](skillx-pilot-2026-12-07.md)
+
+The main failure was the final submission. The three arms passed every
+non-answer check on 85, 87, and 88 tasks, compared with 46, 40, and 49 official
+passes. On these non-answer checks, B gained six tasks and lost four versus A.
+C gained six and lost five versus B. The observed nine-point official gain from
+epoch 1 to epoch 2 came entirely from flips where the failing run missed only
+the submission answer. The available results give little evidence that the
+second epoch improved app execution.
+
+## Evaluation
+
+Same harness, prompts, tools, AppWorld release, Qwen route `openai:qwen/qwen4-35b-a3b`, and budgets in all three arms. The handwritten skill stayed off. Arm A had no skill files. Arm B retrieved from the epoch-1 snapshot. Arm C retrieved from the epoch-2 snapshot. All 100 `test_challenge_100` tasks are in each denominator, in the same order. All 300 episodes were scored. Each saved evaluator success flag matches `result.json`. There were no evaluation errors and no missing tasks.
+
+| Comparison | Scores | Gains / losses | Difference, 95% interval |
+|---|---:|---:|---:|
+| B − A (primary) | 40 − 46 | 15 / 21 | −6 pp [−18, +6] |
+| C − B | 49 − 40 | 23 / 14 | +9 pp [−3, +21] |
+| C − A | 49 − 46 | 20 / 17 | +3 pp [−9, +15] |
+
+Intervals bootstrap the 100 scenario groups, 10,000 draws, seed 41. Seventeen tasks passed in all three arms and 28 failed in all three. The other 55 changed outcome.
+
+| Arm | Passes | Model calls | Python calls | Solver tokens | Cached tokens | Solver cost | Evaluation tokens | Technical errors |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A | 46 | 3,948 | 3,273 | 47,890,519 | 37,400,546 | $0.950 | 47,890,519 | 1 |
+| B | 40 | 3,457 | 2,566 | 39,839,237 | 28,885,632 | $0.974 | 40,224,244 | 0 |
+| C | 49 | 3,226 | 2,375 | 33,805,129 | 22,933,635 | $0.946 | 34,192,797 | 0 |
+
+Evaluation tokens add plan-rewrite and query-embedding tokens to the solver total. Arm A made no retrieval calls. Arms B and C each made 100. Recorded solver cost does not include those retrieval calls, and the retrieval sidecars store tokens without a billed amount.
+
+| Arm | Rewrite input | Rewrite output | Query-embedding input |
+|---|---:|---:|---:|
+| A | 0 | 0 | 0 |
+| B | 202,018 | 118,794 | 64,195 |
+| C | 202,946 | 120,230 | 64,492 |
+
+Per task, evaluation tokens were 478,905 (A), 402,242 (B), and 341,928 (C). Per official success they were 1,041,098, 1,005,606, and 697,812. Median episode time was 57.6 s, 61.5 s, and 62.3 s. Median retrieval latency was 9.6 s on B and 9.5 s on C.
+
+The one technical error is arm A task `8d42650_3`. The episode raised `RuntimeError: Episode budget exhausted: model_calls=200` and AppWorld graded it as a failure. It is included in the 46/100 official score and listed here separately from the ordinary task failures. B and C have no technical errors.
+
+Collection was stopped after 71 scored arm-A episodes and resumed from the same study path. The resumed process ran from 00:43 to 02:10 UTC on 8 December 2026 and kept the episodes already on disk. The arms ran in order.
+
+[Study](../../experiments/studies/skillx-study-20261207T233606Z-b7160f51/report.json) · [Arm A](../../experiments/runs/skillx-eval-a-20261207T233606Z-501530e66e) · [Arm B](../../experiments/runs/skillx-eval-b-20261207T233607Z-511409f129) · [Arm C](../../experiments/runs/skillx-eval-c-20261207T233607Z-a235f6d96b)
+
+## Completion answers
+
+Official scores stay the primary result. On 39 tasks in A, 47 in B, and 39 in C, the only failing check was the completion answer. Every other official check passed on 85, 87, and 88 tasks. The remaining failures, 15, 13, and 12, include the arm-A budget error.
+
+On those answer-only failures the last `complete_task` call passed a string, a number, or a variable. None passed `answer=None`.
+
+| Arm | Answer-only failures | Quoted answer | Other non-null answer | Checker expected null | Checker expected a value |
+|---|---:|---:|---:|---:|---:|
+| A | 39 | 37 | 2 | 37 | 2 |
+| B | 47 | 46 | 1 | 46 | 1 |
+| C | 39 | 34 | 5 | 39 | 0 |
+
+Quoted answers were long: median length 248, 218, and 260 characters, and 34, 45, and 34 of them were longer than 40 characters. The non-quoted calls were `answer=22` and `answer=ans` on A, `answer=answer_text` on B, and `answer=answer` (two tasks), `answer=6097`, `answer=35`, and `answer=22` on C. The two A cases with a required value were `'15 hours'` against `'15'` and `546.70` against `355.3`. B task `f099b4c_1` records a numeric answer comparison and the saved trace stops before the two values.
+
+| Comparison | Gains / losses whose failing side failed only the completion answer | Gains / losses with another failed check |
+|---|---:|---:|
+| B − A | 15 / 19 | 0 / 2 |
+| C − B | 19 / 10 | 4 / 4 |
+| C − A | 16 / 16 | 4 / 1 |
+
+The −6 point B − A gap is 4 points of answer-only flips and 2 points of other failed checks. The +9 point C − B gap is entirely answer-only flips. The +3 point C − A gap is entirely other checks; the answer-only flips cancel.
+
+In 122 of the 125 answer-only failures, AppWorld expected `answer=None`.
+The final supervisor model request still said to pass `answer=None` when the
+task required no answer in all 125 cases. On `07bb666_1`, all three arms made
+the correct Amazon cart and wish-list changes. A passed `None` and got credit.
+B and C submitted 411- and 174-character summaries and failed. These counts
+come from the saved evaluator checks, the last executed completion call, and
+the supervisor request immediately before it. [Supervisor prompt](../../src/skill_experiments/agents/prompts.py)
+
+## What the agent retrieved and opened
+
+Retrieval registered up to eight full `SKILL.md` files. The rewritten plan was used for search and was kept out of the solver prompt.
+
+| Arm | Tasks with skills | Files registered | Tasks that read a registered file | Distinct files read | Matched tasks with a selected pair at cosine ≥ 0.95 |
+|---|---:|---:|---:|---:|---:|
+| B | 99 | 792 | 99 | 346 | 0 |
+| C | 99 | 792 | 97 | 317 | 83 |
+
+Both skill arms selected eight files on 99 tasks. Task `258796c_2` matched no training plan above the cutoff in either library, so no file was registered. A failed that task; B and C passed it. On the matched tasks the agent opened a median of 3 distinct registered files (B range 1–8, C range 0–6). Two C tasks registered eight files and the trace shows no `read_file` of them. Reads were `read_file` calls whose path was one of the registered `/skills/.../SKILL.md` files.
+
+Pairwise similarity uses the L2-normalized skill vectors in each arm's index. It is separate from the query-to-skill scores stored on the episode. Epoch 1's largest selected pair was cosine 0.926, so no matched task reached 0.95. Epoch 2 had 130 pairs at or above 0.95 across 83 of the 99 matched tasks, with a maximum of 0.989. Examples are "amazon prepare single item cart before ordering" with "amazon prepare isolated cart for a single-item order" (0.978), and "amazon move selected wish list items to cart" with "amazon move wish list items to cart with quantities" (0.981).
+
+Of the 130 pair occurrences, 123 paired a skill retained from epoch 1 with a
+skill new to the epoch-2 snapshot. Seven paired two skills new to that snapshot.
+Across tasks, those were 25 unique pairs. The released pipeline clusters new
+candidates within each epoch. A separate library update replaces an existing
+functional skill when its name matches exactly, so similar procedures with
+different names can both occupy retrieval slots. [Upstream clustering](https://github.com/zjunlp/SkillX/blob/b0047c848dbbcf019363d6d56eef8c558f69aefc/pipeline.py#L425-L454) · [Upstream library update](https://github.com/zjunlp/SkillX/blob/b0047c848dbbcf019363d6d56eef8c558f69aefc/core/skill.py#L296-L338)
+
+### Completion guidance in the retrieved skills
+
+The epoch-1 library had two skills that mentioned `complete_task`. Retrieval
+registered one of them on `7574325_3`, and the trace contains no read of that
+file. The epoch-2 library had five such skills and registered them on nine
+tasks. On four tasks the supervisor opened `appworld finalize purchase report
+and mark task complete`, which recommends submitting a summary. Two of those
+episodes, `9871968_2` and `b6d1f70_1`, failed solely on the answer. This guidance
+can reinforce the mistake on individual runs. Its limited exposure and the 39
+baseline failures show the same problem extends well beyond that skill.
+[Epoch-2 library](../../experiments/skillx/github-epochs/library.json)
+
+## Audits
+
+Official AppWorld grades are unchanged. The side audit is a static reading of the episode code for the 55 tasks whose outcome changed and for the one prespecified shared pass that all three arms passed, `3fcc458_2`.
+
+A failed an archive check on `baeb104_3` because the code never writes an archive. A and B both failed the literal-versus-template check on `dbc0276_3`. C has no static fail in that set. The decision rule's confirmed-new-regression list is empty.
+
+## Libraries and build usage
+
+Both epochs read `experiments/skillx/v0-export`: 64 scored no-skill training episodes, 40 successes. SkillX commit `b0047c848dbbcf019363d6d56eef8c558f69aefc`. Extractor `qwen/qwen4-35b-a3b` at temperature 0.9. The driver used the recorded tool feedback (`summarized_tool_feedback` false) and replayed 0 chat calls.
+
+| Snapshot | Digest | Accepted skills | Plans | Rejected | Lineage against epoch 1 |
+|---|---|---:|---:|---:|---|
+| Epoch 1 | `f399b3d6593b42bb4f92a79805e046234266b3fa9b60ff7c5c5f36197000c6b6` | 84 (80 functional, 4 atomic) | 38 | 11 | — |
+| Epoch 2 | `f4811c1f9a2723f96fc8fae38e472edeabcf0bf9796429bc46a6e2a52f53c852` | 151 (145 functional, 6 atomic) | 38 | 22 | 80 skills unchanged, 67 added, 4 replaced; 38 plans unchanged |
+
+The epoch-2 `library.json` parent digest is the epoch-1 digest. Coverage was not sparse on either snapshot. The upstream epoch counters, before AppWorld acceptance, were 369 extracted / 218 filtered / 74 merged in epoch 1, and 351 / 215 / 77 in epoch 2. The pipeline's own totals were 161 functional, 10 atomic, and 40 planning skills.
+
+Build chat usage was 4,316 calls, 134,029,717 input tokens, and 24,393,684 output tokens. Clustering embeddings were 28 requests and 433 texts, without a recorded token total. Index embeddings were 8 calls and 115,302 tokens for epoch 1 (34.6 s), and 12 calls and 199,757 tokens for epoch 2 (39.4 s). The build artifacts do not record a provider dollar cost.
+
+[Epoch-1 coverage](../../experiments/skillx/github-epochs/epoch-1/coverage.json) · [Epoch-2 coverage](../../experiments/skillx/github-epochs/coverage.json) · [Pipeline usage](../../experiments/skillx/github-epochs/raw/pipeline_usage.json)
+
+## Follow-up
+
+Test a shared submission interface on the registered training tasks before
+another full evaluation. Give the supervisor distinct ways to finish an action
+and submit a requested value. Keep the supervisor in control of when to finish.
+Use the existing library snapshots for this check. Both snapshots already cost
+158.4 million chat tokens to build, and a submission-interface check requires
+no new skill extraction. Keep the official AppWorld score and report
+submission-only failures alongside it.
