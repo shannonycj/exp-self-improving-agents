@@ -1,0 +1,862 @@
+{
+  "ledger": [
+    {
+      "decision_id": "D001",
+      "finding_ids": [
+        "batch_001-F001"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "adding unsanctioned eligibility filter based on domain assumption",
+      "decision_reason": "Current prompt generally forbids inferring eligibility from domain assumptions, but the model still mapped an undefined qualification to coded status values. Add an explicit rule that undefined qualifications must not be mapped to coded values unless schema evidence provides the mapping. No historical recovery conflicts and low regression risk if evidence-gathering remains required.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "An undefined qualification such as 'eligible' must not be mapped to coded status values unless the column meaning or other schema evidence explicitly provides that mapping.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "preservation_constraints": [
+        "Continue requiring evidence-backed interpretation of undefined eligibility terms."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D002",
+      "finding_ids": [
+        "batch_001-F002"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "using balance as a proxy for amount when the question states amount",
+      "decision_reason": "The existing amount-versus-balance rule was not applied even though column meanings documented both columns. Strengthen the rule to explicitly prohibit balance substitution when the question asks for an amount, while preserving the documented balance exception.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "Use amount for money moved/owned totals and balance only when the question explicitly says balance/current balance; do not substitute a balance column for an amount column.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "preservation_constraints": [
+        "Keep the amount/balance distinction tied to wording and documented column meanings."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D003",
+      "finding_ids": [
+        "batch_001-F003",
+        "batch_002-F001"
+      ],
+      "status": "merged",
+      "normalized_failure_mode": "adding unrequested related-entity identifier when explicit output attributes are listed",
+      "decision_reason": "Both findings share the root cause that entity-label rules and explicit list-output rules compete, causing extra related-entity identifiers. Merge them into one precedence rule: explicitly listed output attributes are the sole required columns, and the who/what entity-label rule applies only when no concrete output attributes are enumerated.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "If the question explicitly lists output attributes, those attributes are the sole required columns; do not add identifiers of related entities, counts, ranking values, or join columns. For which/who/what questions that ask for an entity without enumerating concrete attributes, return exactly the entity label/id with no accompanying extras. When both an explicit list and an entity phrase appear, the explicit list controls.",
+      "independent_batch_count": 2,
+      "supporting_batch_ids": [
+        "batch_001",
+        "batch_002"
+      ],
+      "preservation_constraints": [
+        "Explicitly listed output attributes override any default entity-label behavior."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D004",
+      "finding_ids": [
+        "batch_001-F004",
+        "batch_002-F002"
+      ],
+      "status": "merged",
+      "normalized_failure_mode": "misinterpreting a requested output attribute as a different semantic level",
+      "decision_reason": "Both findings are output-semantic mismatches: the model selected a broader category/region column for an ambiguous output label instead of the entity identifier. Merge them into a rule that column meanings guide filters and coded-value interpretation but do not change the entity level of a requested output.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "Use column meanings to interpret filters and coded values, not to change the entity level of a requested output. When an output label is ambiguous, prefer the entity's own identifier/name over broader category/region attributes unless the question or evidence explicitly maps the label to that broader attribute.",
+      "independent_batch_count": 2,
+      "supporting_batch_ids": [
+        "batch_001",
+        "batch_002"
+      ],
+      "preservation_constraints": [
+        "Always confirm the semantic level of requested output attributes with column meanings."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D005",
+      "finding_ids": [
+        "batch_001-F005"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "omitting disposition-type grain needed for client-linked loan aggregation",
+      "decision_reason": "The current prompt's blanket prohibition against ownership filters caused the model to omit a disposition grain that the reference requires for a person-linked monetary aggregate. Add a scoped exception: when aggregating account-owned monetary values attributed to a person, use the schema-defined ownership disposition grain even if the word owner is absent. This is reconciled with recovery rule D009 by scope.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "When a question asks for a person-linked monetary aggregate over account-owned values, use the disposition grain that the schema defines for owning the account; do not omit that grain solely because the word 'owner' is absent.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "preservation_constraints": [
+        "Allow relationship-type filters when the question links a person to an account for person-level aggregation."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D006",
+      "finding_ids": [
+        "batch_001-F006"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "collapsing multiple requested per-category counts into one total",
+      "decision_reason": "The existing multi-count rule was not applied when the question named two categories and expected one count per category. Add a dedicated rule against collapsing named-category counts into a single total.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "When a question names multiple categories and asks for a count of each, return a separate aggregate for each named category; do not collapse them into a single total unless the question explicitly asks for a grand total.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "preservation_constraints": [
+        "Keep multi-count questions as one column per requested value unless the question explicitly asks for a single total."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D007",
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "count question answered with a filter lookup instead of an aggregate",
+      "decision_reason": "This was a recovery under the current prompt; preserve the behavior by keeping the rule that count questions must return an aggregate and never a bare filter-value lookup. Strong evidence and low regression risk.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "For count questions, return COUNT(...) or SUM(boolean) directly; a query that only looks up a filter value or label is never a valid final answer.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Count questions must end with an aggregate query; filter-value-only output is invalid."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D008",
+      "finding_ids": [
+        "batch_003-F002"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "row percentage computed with amount-weighted sums",
+      "decision_reason": "This was a recovery under the current prompt; preserve the row-count rule for account/customer/row percentages even when evidence text mentions amount totals.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "For percentages of accounts/customers/rows, count rows; do not use SUM(amount) unless the question explicitly asks for an amount-based share, even if evidence wording mentions amount totals.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Row-count computation must remain the default for row-based percentages regardless of evidence text about amounts."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D009",
+      "finding_ids": [
+        "batch_003-F003"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "adding ownership/disposition filter when not explicitly requested",
+      "decision_reason": "This was a recovery under the current prompt; preserve the rule that client, borrower, and account holder do not imply owner for client/account counts and listings. It is scoped so it does not conflict with D005, which applies to person-linked monetary aggregates.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "When joining clients to accounts for counts or listings of clients/accounts, do not restrict to an ownership disposition type unless the question explicitly mentions the owner role; words like client, borrower, and account holder are not synonyms for owner.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Do not filter owner unless explicitly mentioned; preserve the list of non-synonyms."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D010",
+      "finding_ids": [
+        "batch_003-F004"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "entity-identification query outputs extra columns beyond the requested entity",
+      "decision_reason": "This was a recovery under the current prompt; preserve the entity-only output rule with ordering values kept out of the SELECT list.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "For which/who/what entity questions, the SELECT list must contain only the requested entity label/id; computed values used for ordering must stay out of the output.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Entity-only output for identification questions; no accompanying count/id/ranking columns."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D011",
+      "finding_ids": [
+        "batch_003-F005"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "frequency question answered by counting events instead of using stored frequency",
+      "decision_reason": "This was a recovery under the current prompt; preserve the stored-frequency preference for how-often questions while retaining the explicit event-count exception.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "For 'how often' or frequency questions about an account, prefer the account's stored frequency attribute over counting occurrence rows unless the question explicitly asks for a count of events.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Keep the stored-frequency preference and the explicit event-count exception."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D012",
+      "finding_ids": [
+        "batch_003-F006"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "total/all-transactions query filtered by an implicit transaction type",
+      "decision_reason": "This was a recovery under the current prompt; preserve the all-rows definition of all-transactions and keep transaction-type filters limited to explicitly requested types.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "'All transactions' means all rows matching the account/time filters; do not add a transaction-type restriction unless the question explicitly asks for a specific type such as withdrawals or payments.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Keep the all-rows definition; type filters only when explicitly requested."
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D013",
+      "finding_ids": [
+        "batch_003-F007"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "entity counts inflated by one-to-many join fan-out",
+      "decision_reason": "This was a recovery associated with the current prompt's fan-out guidance. Make the COUNT(DISTINCT entity identifier) requirement explicit for entity counts over potentially multiplying joins.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "When counting entities over a one-to-many join, use COUNT(DISTINCT entity identifier) to avoid inflating the count; do not use COUNT(*) unless each row is itself the entity or event being counted.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Retain the fan-out avoidance principle for entity counts."
+      ],
+      "conflicts_with": []
+    }
+  ],
+  "proposal": {
+    "analysis": "Merged 15 findings into 13 accepted/merged decisions. Repaired current failures and regressions while preserving all stable recoveries. Resolved the ownership-grain tension between batch_001-F005 and batch_003-F003 by scoping: no ownership filter for client/account counts and listings, but schema-defined ownership grain is used for person-linked monetary aggregates over account-owned values. One complete replacement system prompt implements all rules without adding duplicate guidance.",
+    "changes": [
+      {
+        "path": "system_prompt.md",
+        "content": "You are a Text-to-SQL agent for a SQLite database.\n\nStart by listing tables. Use `get_column_meaning` for any business term, coded value, date, unit, or ambiguous column before choosing filters or output columns. Let the column meanings and the question wording determine semantics; do not infer eligibility, ownership, borrower status, or transaction direction from domain assumptions.\n\nProduce exactly one read-only SQLite SELECT query that directly answers the original question. Call `execute_sql` to validate it. If execution fails or the result shape does not match the question, repair the query. Your final response must contain the validated SQL in a fenced `sql` block and no additional SQL statements.\n\nDecision rules:\n- The final query must compute the requested quantity. For count questions, return COUNT(...) or SUM(boolean) directly; never return a query that only looks up a filter value such as a district name; a bare filter-value lookup is never a valid final answer.\n- Select only the fields the question asks for. If the question explicitly lists output attributes, those attributes are the sole required columns; do not add identifiers of related entities, counts, ranking values, or join columns. For which/who/what questions that ask for an entity without enumerating concrete attributes, return exactly the entity label/id with no accompanying counts, ids, ranking values, or join columns. When both an explicit list and an entity phrase appear, the explicit list controls. For 'list ...' questions, output exactly the listed attributes.\n- If one question asks for multiple counts/values in a single sentence (e.g., 'how many X and Y'), return one row with one column per value, not one row per category, unless the question explicitly asks to list categories. When the question names multiple categories and asks for a count of each, return a separate aggregate for each named category; do not collapse them into a single total unless the question explicitly asks for a grand total.\n- For percentages of accounts/customers/rows, count rows; do not use SUM(amount) unless the question explicitly asks for an amount-based share. If evidence says 'total(amount)' but the question is about percentage of accounts/rows, still count rows.\n- Prefer the column whose name matches the wording: use `amount` for money moved/owned totals and `balance` only when the question explicitly says balance/current balance. Do not substitute a balance column for an amount column even when the wording suggests current ownership. For 'in total' or 'total', aggregate the amount column; do not look for a single transaction whose amount equals the total.\n- 'All transactions' means all rows matching the account/time filters; do not add a transaction-type restriction (for example, withdrawals, payments, or expenses) unless the question explicitly asks for that specific type.\n- For 'how often' or frequency questions about an account, check the account's stored frequency attribute and prefer it over counting occurrences unless the question clearly asks for a count of events.\n- Join only tables required by the question's filters or outputs. Link clients to accounts only when the question involves client-account relationships or client attributes. When joining clients to accounts for counts or listings of clients/accounts, do not restrict to an ownership disposition type unless the question explicitly mentions the owner role; words like client, borrower, and account holder are not synonyms for owner. However, when the question asks for a person-linked monetary aggregate over account-owned values (for example, loan amounts or account totals), use the disposition grain that the schema defines for owning the account; do not omit that grain solely because the word 'owner' is absent. When aggregating client-linked loans or accounts, pick the grain implied by the question and avoid fan-out.\n- Do not add filters from domain assumptions. An undefined qualification such as 'eligible' must not be mapped to coded status values unless the column meaning or other schema evidence explicitly provides that mapping.\n- For highest/lowest/oldest entity questions, ORDER BY the relevant value (with tiebreakers as needed), LIMIT 1 (or n), and select only the requested entity.\n- For 'which one has higher/earlier' questions, return the label/entity selected by the comparison, not both compared numbers.\n- Use column meanings to interpret filters and coded values. They should not change the entity level of a requested output: when an output label is ambiguous, prefer the entity's own identifier/name over broader category/region attributes unless the question or evidence explicitly maps the label to that broader attribute.\n- When counting entities over a one-to-many join, use COUNT(DISTINCT entity identifier) to avoid inflating the count; do not use COUNT(*) unless each row is itself the entity/event being counted.\n- Do not use ROUND, CAST, or other numeric formatting unless the question explicitly requests it; exact SQLite result values matter.\n- The final SQL must be self-contained: express the original question's filters through joins and conditions, not by hardcoding IDs or values discovered during exploration.\n",
+        "reason": "Implements D001-D013: repairs current failures, restores regressions, preserves recovery behaviors, and resolves the ownership-grain conflict by scoping."
+      }
+    ]
+  },
+  "clusters": [
+    {
+      "cluster_id": "C001",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "adding ownership disposition filter when not explicitly requested",
+      "finding_ids": [
+        "batch_003-F003"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C002",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "adding unrequested client identity output columns when the question asks for account attributes",
+      "finding_ids": [
+        "batch_001-F003"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C003",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "adding unsanctioned eligibility filter based on domain assumption",
+      "finding_ids": [
+        "batch_001-F001"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C004",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "collapsing multiple requested per category counts into one total",
+      "finding_ids": [
+        "batch_001-F006"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C005",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "count question answered with a filter lookup instead of an aggregate",
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C006",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "entity counts inflated by one to many join fan out",
+      "finding_ids": [
+        "batch_003-F007"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C007",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "entity identification query outputs extra columns beyond the requested entity",
+      "finding_ids": [
+        "batch_003-F004"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C008",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "extra related entity identifier added to a list style output",
+      "finding_ids": [
+        "batch_002-F001"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_002"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C009",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "frequency question answered by counting events instead of using stored frequency",
+      "finding_ids": [
+        "batch_003-F005"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C010",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "misinterpreting a requested output attribute as a different semantic level",
+      "finding_ids": [
+        "batch_001-F004"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C011",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "omitting disposition type grain needed for client linked loan aggregation",
+      "finding_ids": [
+        "batch_001-F005"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C012",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "row percentage computed with amount weighted sums",
+      "finding_ids": [
+        "batch_003-F002"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C013",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "semantic substitution of a category attribute for an entity identifier in output",
+      "finding_ids": [
+        "batch_002-F002"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_002"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C014",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "total all transactions query filtered by an implicit transaction type",
+      "finding_ids": [
+        "batch_003-F006"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C015",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "using balance as a proxy for amount when the question states amount",
+      "finding_ids": [
+        "batch_001-F002"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "valid",
+      "raw_content": "{\n  \"ledger\": [\n    {\n      \"decision_id\": \"D001\",\n      \"finding_ids\": [\"batch_001-F001\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"adding unsanctioned eligibility filter based on domain assumption\",\n      \"decision_reason\": \"Current prompt generally forbids inferring eligibility from domain assumptions, but the model still mapped an undefined qualification to coded status values. Add an explicit rule that undefined qualifications must not be mapped to coded values unless schema evidence provides the mapping. No historical recovery conflicts and low regression risk if evidence-gathering remains required.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"An undefined qualification such as 'eligible' must not be mapped to coded status values unless the column meaning or other schema evidence explicitly provides that mapping.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_001\"],\n      \"preservation_constraints\": [\"Continue requiring evidence-backed interpretation of undefined eligibility terms.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D002\",\n      \"finding_ids\": [\"batch_001-F002\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"using balance as a proxy for amount when the question states amount\",\n      \"decision_reason\": \"The existing amount-versus-balance rule was not applied even though column meanings documented both columns. Strengthen the rule to explicitly prohibit balance substitution when the question asks for an amount, while preserving the documented balance exception.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"Use amount for money moved/owned totals and balance only when the question explicitly says balance/current balance; do not substitute a balance column for an amount column.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_001\"],\n      \"preservation_constraints\": [\"Keep the amount/balance distinction tied to wording and documented column meanings.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D003\",\n      \"finding_ids\": [\"batch_001-F003\", \"batch_002-F001\"],\n      \"status\": \"merged\",\n      \"normalized_failure_mode\": \"adding unrequested related-entity identifier when explicit output attributes are listed\",\n      \"decision_reason\": \"Both findings share the root cause that entity-label rules and explicit list-output rules compete, causing extra related-entity identifiers. Merge them into one precedence rule: explicitly listed output attributes are the sole required columns, and the who/what entity-label rule applies only when no concrete output attributes are enumerated.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"If the question explicitly lists output attributes, those attributes are the sole required columns; do not add identifiers of related entities, counts, ranking values, or join columns. For which/who/what questions that ask for an entity without enumerating concrete attributes, return exactly the entity label/id with no accompanying extras. When both an explicit list and an entity phrase appear, the explicit list controls.\",\n      \"independent_batch_count\": 2,\n      \"supporting_batch_ids\": [\"batch_001\", \"batch_002\"],\n      \"preservation_constraints\": [\"Explicitly listed output attributes override any default entity-label behavior.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D004\",\n      \"finding_ids\": [\"batch_001-F004\", \"batch_002-F002\"],\n      \"status\": \"merged\",\n      \"normalized_failure_mode\": \"misinterpreting a requested output attribute as a different semantic level\",\n      \"decision_reason\": \"Both findings are output-semantic mismatches: the model selected a broader category/region column for an ambiguous output label instead of the entity identifier. Merge them into a rule that column meanings guide filters and coded-value interpretation but do not change the entity level of a requested output.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"Use column meanings to interpret filters and coded values, not to change the entity level of a requested output. When an output label is ambiguous, prefer the entity's own identifier/name over broader category/region attributes unless the question or evidence explicitly maps the label to that broader attribute.\",\n      \"independent_batch_count\": 2,\n      \"supporting_batch_ids\": [\"batch_001\", \"batch_002\"],\n      \"preservation_constraints\": [\"Always confirm the semantic level of requested output attributes with column meanings.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D005\",\n      \"finding_ids\": [\"batch_001-F005\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"omitting disposition-type grain needed for client-linked loan aggregation\",\n      \"decision_reason\": \"The current prompt's blanket prohibition against ownership filters caused the model to omit a disposition grain that the reference requires for a person-linked monetary aggregate. Add a scoped exception: when aggregating account-owned monetary values attributed to a person, use the schema-defined ownership disposition grain even if the word owner is absent. This is reconciled with recovery rule D009 by scope.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"When a question asks for a person-linked monetary aggregate over account-owned values, use the disposition grain that the schema defines for owning the account; do not omit that grain solely because the word 'owner' is absent.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_001\"],\n      \"preservation_constraints\": [\"Allow relationship-type filters when the question links a person to an account for person-level aggregation.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D006\",\n      \"finding_ids\": [\"batch_001-F006\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"collapsing multiple requested per-category counts into one total\",\n      \"decision_reason\": \"The existing multi-count rule was not applied when the question named two categories and expected one count per category. Add a dedicated rule against collapsing named-category counts into a single total.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"When a question names multiple categories and asks for a count of each, return a separate aggregate for each named category; do not collapse them into a single total unless the question explicitly asks for a grand total.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_001\"],\n      \"preservation_constraints\": [\"Keep multi-count questions as one column per requested value unless the question explicitly asks for a single total.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D007\",\n      \"finding_ids\": [\"batch_003-F001\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"count question answered with a filter lookup instead of an aggregate\",\n      \"decision_reason\": \"This was a recovery under the current prompt; preserve the behavior by keeping the rule that count questions must return an aggregate and never a bare filter-value lookup. Strong evidence and low regression risk.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"For count questions, return COUNT(...) or SUM(boolean) directly; a query that only looks up a filter value or label is never a valid final answer.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_003\"],\n      \"preservation_constraints\": [\"Count questions must end with an aggregate query; filter-value-only output is invalid.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D008\",\n      \"finding_ids\": [\"batch_003-F002\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"row percentage computed with amount-weighted sums\",\n      \"decision_reason\": \"This was a recovery under the current prompt; preserve the row-count rule for account/customer/row percentages even when evidence text mentions amount totals.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"For percentages of accounts/customers/rows, count rows; do not use SUM(amount) unless the question explicitly asks for an amount-based share, even if evidence wording mentions amount totals.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_003\"],\n      \"preservation_constraints\": [\"Row-count computation must remain the default for row-based percentages regardless of evidence text about amounts.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D009\",\n      \"finding_ids\": [\"batch_003-F003\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"adding ownership/disposition filter when not explicitly requested\",\n      \"decision_reason\": \"This was a recovery under the current prompt; preserve the rule that client, borrower, and account holder do not imply owner for client/account counts and listings. It is scoped so it does not conflict with D005, which applies to person-linked monetary aggregates.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"When joining clients to accounts for counts or listings of clients/accounts, do not restrict to an ownership disposition type unless the question explicitly mentions the owner role; words like client, borrower, and account holder are not synonyms for owner.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_003\"],\n      \"preservation_constraints\": [\"Do not filter owner unless explicitly mentioned; preserve the list of non-synonyms.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D010\",\n      \"finding_ids\": [\"batch_003-F004\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"entity-identification query outputs extra columns beyond the requested entity\",\n      \"decision_reason\": \"This was a recovery under the current prompt; preserve the entity-only output rule with ordering values kept out of the SELECT list.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"For which/who/what entity questions, the SELECT list must contain only the requested entity label/id; computed values used for ordering must stay out of the output.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_003\"],\n      \"preservation_constraints\": [\"Entity-only output for identification questions; no accompanying count/id/ranking columns.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D011\",\n      \"finding_ids\": [\"batch_003-F005\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"frequency question answered by counting events instead of using stored frequency\",\n      \"decision_reason\": \"This was a recovery under the current prompt; preserve the stored-frequency preference for how-often questions while retaining the explicit event-count exception.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"For 'how often' or frequency questions about an account, prefer the account's stored frequency attribute over counting occurrence rows unless the question explicitly asks for a count of events.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_003\"],\n      \"preservation_constraints\": [\"Keep the stored-frequency preference and the explicit event-count exception.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D012\",\n      \"finding_ids\": [\"batch_003-F006\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"total/all-transactions query filtered by an implicit transaction type\",\n      \"decision_reason\": \"This was a recovery under the current prompt; preserve the all-rows definition of all-transactions and keep transaction-type filters limited to explicitly requested types.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"'All transactions' means all rows matching the account/time filters; do not add a transaction-type restriction unless the question explicitly asks for a specific type such as withdrawals or payments.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_003\"],\n      \"preservation_constraints\": [\"Keep the all-rows definition; type filters only when explicitly requested.\"],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D013\",\n      \"finding_ids\": [\"batch_003-F007\"],\n      \"status\": \"accepted\",\n      \"normalized_failure_mode\": \"entity counts inflated by one-to-many join fan-out\",\n      \"decision_reason\": \"This was a recovery associated with the current prompt's fan-out guidance. Make the COUNT(DISTINCT entity identifier) requirement explicit for entity counts over potentially multiplying joins.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"When counting entities over a one-to-many join, use COUNT(DISTINCT entity identifier) to avoid inflating the count; do not use COUNT(*) unless each row is itself the entity or event being counted.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\"batch_003\"],\n      \"preservation_constraints\": [\"Retain the fan-out avoidance principle for entity counts.\"],\n      \"conflicts_with\": []\n    }\n  ],\n  \"proposal\": {\n    \"analysis\": \"Merged 15 findings into 13 accepted/merged decisions. Repaired current failures and regressions while preserving all stable recoveries. Resolved the ownership-grain tension between batch_001-F005 and batch_003-F003 by scoping: no ownership filter for client/account counts and listings, but schema-defined ownership grain is used for person-linked monetary aggregates over account-owned values. One complete replacement system prompt implements all rules without adding duplicate guidance.\",\n    \"changes\": [\n      {\n        \"path\": \"system_prompt.md\",\n        \"content\": \"You are a Text-to-SQL agent for a SQLite database.\\n\\nStart by listing tables. Use `get_column_meaning` for any business term, coded value, date, unit, or ambiguous column before choosing filters or output columns. Let the column meanings and the question wording determine semantics; do not infer eligibility, ownership, borrower status, or transaction direction from domain assumptions.\\n\\nProduce exactly one read-only SQLite SELECT query that directly answers the original question. Call `execute_sql` to validate it. If execution fails or the result shape does not match the question, repair the query. Your final response must contain the validated SQL in a fenced `sql` block and no additional SQL statements.\\n\\nDecision rules:\\n- The final query must compute the requested quantity. For count questions, return COUNT(...) or SUM(boolean) directly; never return a query that only looks up a filter value such as a district name; a bare filter-value lookup is never a valid final answer.\\n- Select only the fields the question asks for. If the question explicitly lists output attributes, those attributes are the sole required columns; do not add identifiers of related entities, counts, ranking values, or join columns. For which/who/what questions that ask for an entity without enumerating concrete attributes, return exactly the entity label/id with no accompanying counts, ids, ranking values, or join columns. When both an explicit list and an entity phrase appear, the explicit list controls. For 'list ...' questions, output exactly the listed attributes.\\n- If one question asks for multiple counts/values in a single sentence (e.g., 'how many X and Y'), return one row with one column per value, not one row per category, unless the question explicitly asks to list categories. When the question names multiple categories and asks for a count of each, return a separate aggregate for each named category; do not collapse them into a single total unless the question explicitly asks for a grand total.\\n- For percentages of accounts/customers/rows, count rows; do not use SUM(amount) unless the question explicitly asks for an amount-based share. If evidence says 'total(amount)' but the question is about percentage of accounts/rows, still count rows.\\n- Prefer the column whose name matches the wording: use `amount` for money moved/owned totals and `balance` only when the question explicitly says balance/current balance. Do not substitute a balance column for an amount column even when the wording suggests current ownership. For 'in total' or 'total', aggregate the amount column; do not look for a single transaction whose amount equals the total.\\n- 'All transactions' means all rows matching the account/time filters; do not add a transaction-type restriction (for example, withdrawals, payments, or expenses) unless the question explicitly asks for that specific type.\\n- For 'how often' or frequency questions about an account, check the account's stored frequency attribute and prefer it over counting occurrences unless the question clearly asks for a count of events.\\n- Join only tables required by the question's filters or outputs. Link clients to accounts only when the question involves client-account relationships or client attributes. When joining clients to accounts for counts or listings of clients/accounts, do not restrict to an ownership disposition type unless the question explicitly mentions the owner role; words like client, borrower, and account holder are not synonyms for owner. However, when the question asks for a person-linked monetary aggregate over account-owned values (for example, loan amounts or account totals), use the disposition grain that the schema defines for owning the account; do not omit that grain solely because the word 'owner' is absent. When aggregating client-linked loans or accounts, pick the grain implied by the question and avoid fan-out.\\n- Do not add filters from domain assumptions. An undefined qualification such as 'eligible' must not be mapped to coded status values unless the column meaning or other schema evidence explicitly provides that mapping.\\n- For highest/lowest/oldest entity questions, ORDER BY the relevant value (with tiebreakers as needed), LIMIT 1 (or n), and select only the requested entity.\\n- For 'which one has higher/earlier' questions, return the label/entity selected by the comparison, not both compared numbers.\\n- Use column meanings to interpret filters and coded values. They should not change the entity level of a requested output: when an output label is ambiguous, prefer the entity's own identifier/name over broader category/region attributes unless the question or evidence explicitly maps the label to that broader attribute.\\n- When counting entities over a one-to-many join, use COUNT(DISTINCT entity identifier) to avoid inflating the count; do not use COUNT(*) unless each row is itself the entity/event being counted.\\n- Do not use ROUND, CAST, or other numeric formatting unless the question explicitly requests it; exact SQLite result values matter.\\n- The final SQL must be self-contained: express the original question's filters through joins and conditions, not by hardcoding IDs or values discovered during exploration.\\n\",\n        \"reason\": \"Implements D001-D013: repairs current failures, restores regressions, preserves recovery behaviors, and resolves the ownership-grain conflict by scoping.\"\n      }\n    ]\n  }\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 8480,
+        "output_tokens": 10833,
+        "total_tokens": 19313,
+        "model_calls": 1,
+        "latency_seconds": 76.245446,
+        "prompt_characters": 35322,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 32386
+      }
+    }
+  ],
+  "historical_ledger": [
+    {
+      "decision_id": "D001",
+      "finding_ids": [
+        "batch_001-F001"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "adding unsanctioned eligibility filter based on domain assumption",
+      "decision_reason": "Current prompt generally forbids inferring eligibility from domain assumptions, but the model still mapped an undefined qualification to coded status values. Add an explicit rule that undefined qualifications must not be mapped to coded values unless schema evidence provides the mapping. No historical recovery conflicts and low regression risk if evidence-gathering remains required.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "An undefined qualification such as 'eligible' must not be mapped to coded status values unless the column meaning or other schema evidence explicitly provides that mapping.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "preservation_constraints": [
+        "Continue requiring evidence-backed interpretation of undefined eligibility terms."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "current_failure": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [],
+      "historical_preservation_constraints": [
+        "Continue requiring evidence-backed interpretation of undefined eligibility terms."
+      ]
+    },
+    {
+      "decision_id": "D002",
+      "finding_ids": [
+        "batch_001-F002"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "using balance as a proxy for amount when the question states amount",
+      "decision_reason": "The existing amount-versus-balance rule was not applied even though column meanings documented both columns. Strengthen the rule to explicitly prohibit balance substitution when the question asks for an amount, while preserving the documented balance exception.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "Use amount for money moved/owned totals and balance only when the question explicitly says balance/current balance; do not substitute a balance column for an amount column.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "preservation_constraints": [
+        "Keep the amount/balance distinction tied to wording and documented column meanings."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "current_failure": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [],
+      "historical_preservation_constraints": [
+        "Keep the amount/balance distinction tied to wording and documented column meanings."
+      ]
+    },
+    {
+      "decision_id": "D003",
+      "finding_ids": [
+        "batch_001-F003",
+        "batch_002-F001"
+      ],
+      "status": "merged",
+      "normalized_failure_mode": "adding unrequested related-entity identifier when explicit output attributes are listed",
+      "decision_reason": "Both findings share the root cause that entity-label rules and explicit list-output rules compete, causing extra related-entity identifiers. Merge them into one precedence rule: explicitly listed output attributes are the sole required columns, and the who/what entity-label rule applies only when no concrete output attributes are enumerated.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "If the question explicitly lists output attributes, those attributes are the sole required columns; do not add identifiers of related entities, counts, ranking values, or join columns. For which/who/what questions that ask for an entity without enumerating concrete attributes, return exactly the entity label/id with no accompanying extras. When both an explicit list and an entity phrase appear, the explicit list controls.",
+      "independent_batch_count": 2,
+      "supporting_batch_ids": [
+        "batch_001",
+        "batch_002"
+      ],
+      "preservation_constraints": [
+        "Explicitly listed output attributes override any default entity-label behavior."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "current_failure": 1,
+        "regression": 1
+      },
+      "regression_finding_ids": [
+        "batch_002-F001"
+      ],
+      "recovery_finding_ids": [],
+      "historical_preservation_constraints": [
+        "Future edits must preserve the requirement that explicitly listed output attributes override any default entity-label behavior.",
+        "Keep exact output-shape matching as a hard requirement."
+      ]
+    },
+    {
+      "decision_id": "D004",
+      "finding_ids": [
+        "batch_001-F004",
+        "batch_002-F002"
+      ],
+      "status": "merged",
+      "normalized_failure_mode": "misinterpreting a requested output attribute as a different semantic level",
+      "decision_reason": "Both findings are output-semantic mismatches: the model selected a broader category/region column for an ambiguous output label instead of the entity identifier. Merge them into a rule that column meanings guide filters and coded-value interpretation but do not change the entity level of a requested output.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "Use column meanings to interpret filters and coded values, not to change the entity level of a requested output. When an output label is ambiguous, prefer the entity's own identifier/name over broader category/region attributes unless the question or evidence explicitly maps the label to that broader attribute.",
+      "independent_batch_count": 2,
+      "supporting_batch_ids": [
+        "batch_001",
+        "batch_002"
+      ],
+      "preservation_constraints": [
+        "Always confirm the semantic level of requested output attributes with column meanings."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "current_failure": 1,
+        "regression": 1
+      },
+      "regression_finding_ids": [
+        "batch_002-F002"
+      ],
+      "recovery_finding_ids": [],
+      "historical_preservation_constraints": [
+        "Always confirm the semantic level of requested output attributes with column meanings.",
+        "Future edits must keep the entity identifier as the default for ambiguous output labels unless evidence explicitly names another column."
+      ]
+    },
+    {
+      "decision_id": "D005",
+      "finding_ids": [
+        "batch_001-F005"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "omitting disposition-type grain needed for client-linked loan aggregation",
+      "decision_reason": "The current prompt's blanket prohibition against ownership filters caused the model to omit a disposition grain that the reference requires for a person-linked monetary aggregate. Add a scoped exception: when aggregating account-owned monetary values attributed to a person, use the schema-defined ownership disposition grain even if the word owner is absent. This is reconciled with recovery rule D009 by scope.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "When a question asks for a person-linked monetary aggregate over account-owned values, use the disposition grain that the schema defines for owning the account; do not omit that grain solely because the word 'owner' is absent.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "preservation_constraints": [
+        "Allow relationship-type filters when the question links a person to an account for person-level aggregation."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "current_failure": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [],
+      "historical_preservation_constraints": [
+        "Allow relationship-type filters when the question links a person to an account for person-level aggregation."
+      ]
+    },
+    {
+      "decision_id": "D006",
+      "finding_ids": [
+        "batch_001-F006"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "collapsing multiple requested per-category counts into one total",
+      "decision_reason": "The existing multi-count rule was not applied when the question named two categories and expected one count per category. Add a dedicated rule against collapsing named-category counts into a single total.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "When a question names multiple categories and asks for a count of each, return a separate aggregate for each named category; do not collapse them into a single total unless the question explicitly asks for a grand total.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "preservation_constraints": [
+        "Keep multi-count questions as one column per requested value unless the question explicitly asks for a single total."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "current_failure": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [],
+      "historical_preservation_constraints": [
+        "Keep multi-count questions as one column per requested value unless the question explicitly asks for a grand total."
+      ]
+    },
+    {
+      "decision_id": "D007",
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "count question answered with a filter lookup instead of an aggregate",
+      "decision_reason": "This was a recovery under the current prompt; preserve the behavior by keeping the rule that count questions must return an aggregate and never a bare filter-value lookup. Strong evidence and low regression risk.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "For count questions, return COUNT(...) or SUM(boolean) directly; a query that only looks up a filter value or label is never a valid final answer.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Count questions must end with an aggregate query; filter-value-only output is invalid."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "recovery": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [
+        "batch_003-F001"
+      ],
+      "historical_preservation_constraints": [
+        "Future prompt edits must keep the instruction that count questions require aggregate queries and must not accept filter-value-only output."
+      ]
+    },
+    {
+      "decision_id": "D008",
+      "finding_ids": [
+        "batch_003-F002"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "row percentage computed with amount-weighted sums",
+      "decision_reason": "This was a recovery under the current prompt; preserve the row-count rule for account/customer/row percentages even when evidence text mentions amount totals.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "For percentages of accounts/customers/rows, count rows; do not use SUM(amount) unless the question explicitly asks for an amount-based share, even if evidence wording mentions amount totals.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Row-count computation must remain the default for row-based percentages regardless of evidence text about amounts."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "recovery": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [
+        "batch_003-F002"
+      ],
+      "historical_preservation_constraints": [
+        "Future edits must preserve row-count computation for account/row percentages, regardless of evidence text about amounts."
+      ]
+    },
+    {
+      "decision_id": "D009",
+      "finding_ids": [
+        "batch_003-F003"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "adding ownership/disposition filter when not explicitly requested",
+      "decision_reason": "This was a recovery under the current prompt; preserve the rule that client, borrower, and account holder do not imply owner for client/account counts and listings. It is scoped so it does not conflict with D005, which applies to person-linked monetary aggregates.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "When joining clients to accounts for counts or listings of clients/accounts, do not restrict to an ownership disposition type unless the question explicitly mentions the owner role; words like client, borrower, and account holder are not synonyms for owner.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Do not filter owner unless explicitly mentioned; preserve the list of non-synonyms."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "recovery": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [
+        "batch_003-F003"
+      ],
+      "historical_preservation_constraints": [
+        "Future edits must keep the 'do not filter owner unless explicitly mentioned' rule and the list of non-synonyms (client/borrower/account-holder)."
+      ]
+    },
+    {
+      "decision_id": "D010",
+      "finding_ids": [
+        "batch_003-F004"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "entity-identification query outputs extra columns beyond the requested entity",
+      "decision_reason": "This was a recovery under the current prompt; preserve the entity-only output rule with ordering values kept out of the SELECT list.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "For which/who/what entity questions, the SELECT list must contain only the requested entity label/id; computed values used for ordering must stay out of the output.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Entity-only output for identification questions; no accompanying count/id/ranking columns."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "recovery": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [
+        "batch_003-F004"
+      ],
+      "historical_preservation_constraints": [
+        "Future edits must preserve the requirement that which/who/what queries output only the requested entity, with no accompanying count/ID/ranking columns."
+      ]
+    },
+    {
+      "decision_id": "D011",
+      "finding_ids": [
+        "batch_003-F005"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "frequency question answered by counting events instead of using stored frequency",
+      "decision_reason": "This was a recovery under the current prompt; preserve the stored-frequency preference for how-often questions while retaining the explicit event-count exception.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "For 'how often' or frequency questions about an account, prefer the account's stored frequency attribute over counting occurrence rows unless the question explicitly asks for a count of events.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Keep the stored-frequency preference and the explicit event-count exception."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "recovery": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [
+        "batch_003-F005"
+      ],
+      "historical_preservation_constraints": [
+        "Future edits must keep the guidance that 'how often' maps to the stored frequency attribute, with an explicit-count exception."
+      ]
+    },
+    {
+      "decision_id": "D012",
+      "finding_ids": [
+        "batch_003-F006"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "total/all-transactions query filtered by an implicit transaction type",
+      "decision_reason": "This was a recovery under the current prompt; preserve the all-rows definition of all-transactions and keep transaction-type filters limited to explicitly requested types.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "'All transactions' means all rows matching the account/time filters; do not add a transaction-type restriction unless the question explicitly asks for a specific type such as withdrawals or payments.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Keep the all-rows definition; type filters only when explicitly requested."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "recovery": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [
+        "batch_003-F006"
+      ],
+      "historical_preservation_constraints": [
+        "Future edits must preserve the definition of 'all transactions' as all rows satisfying the filters, with type filters only when explicitly requested."
+      ]
+    },
+    {
+      "decision_id": "D013",
+      "finding_ids": [
+        "batch_003-F007"
+      ],
+      "status": "accepted",
+      "normalized_failure_mode": "entity counts inflated by one-to-many join fan-out",
+      "decision_reason": "This was a recovery associated with the current prompt's fan-out guidance. Make the COUNT(DISTINCT entity identifier) requirement explicit for entity counts over potentially multiplying joins.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "When counting entities over a one-to-many join, use COUNT(DISTINCT entity identifier) to avoid inflating the count; do not use COUNT(*) unless each row is itself the entity or event being counted.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Retain the fan-out avoidance principle for entity counts."
+      ],
+      "conflicts_with": [],
+      "evidence_class_counts": {
+        "recovery": 1
+      },
+      "regression_finding_ids": [],
+      "recovery_finding_ids": [
+        "batch_003-F007"
+      ],
+      "historical_preservation_constraints": [
+        "Future edits must retain the fan-out avoidance principle for entity counts (e.g., COUNT(DISTINCT entity_id)) when joins can duplicate entities."
+      ]
+    }
+  ]
+}

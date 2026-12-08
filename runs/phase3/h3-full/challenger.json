@@ -1,0 +1,8 @@
+{
+  "tag": "phase3-h3-full",
+  "incumbent": "phase3-bsl77-v2-source/v0",
+  "incumbent_harness_sha256": "72507a13d458bcec2d47282d94934d87004093b6921ba78b7482f4d87aeccbfe",
+  "proposal_sha256": "e2d128acdc816a9f07dfe8279d7d6abe0819db12903e7cf92dc844d3ebd6d644",
+  "version": 1,
+  "effective_changes": true
+}

@@ -1,0 +1,8 @@
+{
+  "tag": "phase3-h2-recoveries",
+  "incumbent": "phase3-bsl77-v2-source/v0",
+  "incumbent_harness_sha256": "72507a13d458bcec2d47282d94934d87004093b6921ba78b7482f4d87aeccbfe",
+  "proposal_sha256": "2080b5d4bef8b51e9f004b27c987feec2629267d0fc18283d18a92798bd53f81",
+  "version": 1,
+  "effective_changes": true
+}

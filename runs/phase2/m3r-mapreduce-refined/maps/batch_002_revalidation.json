@@ -1,0 +1,9 @@
+{
+  "batch_id": "batch_002",
+  "source_attempt_sha256": "9ecb2dfee99022fd4e1b98136e5bf2efbb97e8ba28077dac6710faa1be049f89",
+  "normalizations": [],
+  "contract_interpretations": [
+    "A non-regression disposition may retain a positive best-query index."
+  ],
+  "status": "valid"
+}

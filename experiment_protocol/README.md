@@ -1,10 +1,10 @@
 # Experiment protocols and recorded results
 
 This directory records the experiment designs, validation schemas, and curated
-results through Phase 3. Raw questions, reference SQL, database content, traces,
-and model responses are excluded. IDs and content hashes identify private inputs
-without reproducing them. See [the migration record](../docs/migration.md) for
-local prerequisites and provenance.
+results through Phase 3. The original questions, reference SQL, database, traces,
+and model responses are now versioned in `data/` and `runs/` alongside these
+summaries. Credentials remain excluded. See [the asset inventory](../docs/assets.md)
+and [migration record](../docs/migration.md) for sizes and provenance.
 
 | Phase | Protocol | Recorded evidence | Status |
 | --- | --- | --- | --- |
@@ -37,8 +37,8 @@ Two resource regimes are predeclared:
 
 The proposal, treatment manifest, and paired metric formats are defined by the
 JSON Schema files in this directory. Generated manifests and detailed reports
-remain under ignored `runs/`; these schemas, the dataset identity, and reviewed
-result summaries are checked in.
+are versioned under `runs/`; these schemas, the dataset identity, and reviewed
+result summaries provide the compact index to that evidence.
 
 Compare two complete 77-question traces with:
 

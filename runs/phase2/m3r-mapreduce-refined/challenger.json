@@ -1,0 +1,8 @@
+{
+  "tag": "phase2-m3r-mapreduce-refined",
+  "incumbent": "phase0-baseline-a/v0",
+  "incumbent_harness_sha256": "b901185c7bc910618fd0d574653d007ede24aeff868fdad1703dfd8954e8ba15",
+  "proposal_sha256": "58b5a22c9b414881aea71013d0a9f19980e42babaf78fce76f09acf1549a0acd",
+  "version": 1,
+  "effective_changes": true
+}

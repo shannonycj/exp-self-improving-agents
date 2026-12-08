@@ -1,0 +1,18 @@
+{
+  "attempt": 3,
+  "status": "failed",
+  "raw_content": "",
+  "usage": {
+    "status": "measured",
+    "input_tokens": 87353,
+    "output_tokens": 7000,
+    "total_tokens": 94353,
+    "model_calls": 1,
+    "latency_seconds": 78.767433,
+    "prompt_characters": 265560,
+    "max_output_tokens": 7000,
+    "finish_reason": "length",
+    "reasoning_content_characters": 31126
+  },
+  "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+}

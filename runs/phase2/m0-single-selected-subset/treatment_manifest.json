@@ -1,0 +1,69 @@
+{
+  "schema_version": "phase2-m0-reference-v1",
+  "protocol_version": "phase2-v1",
+  "treatment_id": "m0-single-selected-subset",
+  "source_treatment": "phase1/s1-random-29",
+  "source_manifest_sha256": "3ea2d2ace02809169024c7675bb2e435b2dcfb45b602f17fdd3d69cbb5580a0f",
+  "source_paired_report_sha256": "005b05840600758773a643495d7bfb2ed28216c07a7ce71bac97f94fda5469d9",
+  "selection_sha256": "219d8a099f928129ff3fad5ae766113e94462c2ca4077f25c2b4a01885beee33",
+  "proposal_sha256": "7d89f510e497ce7af9b2d548c0510c35b03f54e6c8d21d5e01cb260e77386921",
+  "reflection_usage": {
+    "status": "measured",
+    "input_tokens": 52346,
+    "output_tokens": 5995,
+    "total_tokens": 58341,
+    "model_calls": 1,
+    "latency_seconds": 51.169996
+  },
+  "challenger_evaluation": {
+    "trace_sha256": "61f19c349cf2757176f1724893b7a11e36cf95fd89add4982cdc193090816325",
+    "harness": {
+      "tag": "phase1-s1-random-29",
+      "version": 1,
+      "sha256": "3fb344beafe0edf58d350bf7f2dce70786c7ed38ee02599320c5e0c65fb97a00"
+    },
+    "usage": {
+      "input_tokens": 1116218,
+      "output_tokens": 114518,
+      "total_tokens": 1230736,
+      "model_calls": 461,
+      "calls_missing_usage": 0,
+      "status": "measured",
+      "latency_seconds": 1060.424558,
+      "examples_evaluated_this_invocation": 77
+    },
+    "paired_report_sha256": "005b05840600758773a643495d7bfb2ed28216c07a7ce71bac97f94fda5469d9",
+    "accuracy": {
+      "incumbent_correct": 45,
+      "challenger_correct": 64,
+      "incumbent": 0.5844155844155844,
+      "challenger": 0.8311688311688312,
+      "net_change": 0.24675324675324675
+    },
+    "paired_counts": {
+      "stable_correct": 44,
+      "regression": 1,
+      "recovery": 20,
+      "stable_wrong": 12
+    },
+    "rates": {
+      "regression_among_incumbent_correct": 0.022222222222222223,
+      "recovery_among_incumbent_wrong": 0.625
+    },
+    "exact_mcnemar_p_value": 2.09808349609375e-05
+  },
+  "paired_accuracy": {
+    "incumbent_correct": 45,
+    "challenger_correct": 64,
+    "incumbent": 0.5844155844155844,
+    "challenger": 0.8311688311688312,
+    "net_change": 0.24675324675324675
+  },
+  "paired_counts": {
+    "stable_correct": 44,
+    "regression": 1,
+    "recovery": 20,
+    "stable_wrong": 12
+  },
+  "status": "reused_evaluated"
+}

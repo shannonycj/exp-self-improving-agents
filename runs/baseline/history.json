@@ -1,0 +1,26 @@
+[
+  {
+    "tag": "baseline",
+    "version": 0,
+    "correct": 10,
+    "total": 20,
+    "accuracy": 0.5,
+    "proposal": "D:\\projects\\research\\recursive-self-improvement\\runs\\baseline\\v0\\proposal.json"
+  },
+  {
+    "tag": "baseline",
+    "version": 1,
+    "correct": 14,
+    "total": 20,
+    "accuracy": 0.7,
+    "proposal": "D:\\projects\\research\\recursive-self-improvement\\runs\\baseline\\v1\\proposal.json"
+  },
+  {
+    "tag": "baseline",
+    "version": 2,
+    "correct": 16,
+    "total": 20,
+    "accuracy": 0.8,
+    "proposal": "D:\\projects\\research\\recursive-self-improvement\\runs\\baseline\\v2\\proposal.json"
+  }
+]

@@ -1,0 +1,68 @@
+{
+  "batch_id": "batch_002",
+  "findings": [
+    {
+      "preserve_behavior": "Previous behavior selected only the two attributes explicitly requested by the question, avoiding extra identifiers.",
+      "supporting_case_ids": [
+        32
+      ],
+      "confidence": 0.7,
+      "normalized_failure_mode": "extra related-entity identifier added to a list-style output",
+      "regression_risk": "May under-report if a question truly wants both the entity identifier and the listed attributes, but explicit wording should determine that case.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question explicitly lists the attributes to output, those attributes are the sole required columns; a who/what phrase alone does not add the identifier of a related entity unless the question explicitly asks for it. Resolve conflicts between entity-label rules and explicit list requests in favor of the explicit list.",
+      "evidence": "After the prompt revision, the same question that previously returned only the requested account identifier and frequency now also returns the client identifier because the model interpreted 'accounts holders' as a who-entity. The row count remained identical, but the extra output column caused result_mismatch.",
+      "likely_benefit": "Prevents extra-column mismatches in list-style questions that mention people or entities while also naming concrete output fields.",
+      "generality": "high",
+      "finding_id": "batch_002-F001",
+      "batch_id": "batch_002",
+      "causal_link": "The new instruction emphasizing that who/what questions return an entity label/id is associated with the model adding a related-entity identifier despite the explicit request for specific output attributes.",
+      "preservation_constraint": "Future edits must preserve the requirement that explicitly listed output attributes override any default entity-label behavior.",
+      "transition_class": "regression",
+      "causal_confidence": 0.6
+    },
+    {
+      "preserve_behavior": "Previous behavior returned the entity identifier for the ambiguous 'branch location' output in this question.",
+      "supporting_case_ids": [
+        45
+      ],
+      "confidence": 0.65,
+      "normalized_failure_mode": "semantic substitution of a category attribute for an entity identifier in output",
+      "regression_risk": "Could prevent legitimate use of a category column when the reference actually expects one, so the rule must yield to explicit evidence.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When an output label is ambiguous, prefer the entity's own identifier or name over broader category or region attributes unless the question or evidence explicitly maps the label to that category. Use column meanings to guide filters and coded-value interpretation, not to change the entity level of the requested output.",
+      "evidence": "After the prompt revision, the model selected a regional/location column as 'branch location' instead of the district identifier used by the reference. The model had explored column meanings and chose a semantically plausible category column, while the previous version returned the entity identifier; the row count matched but the column values differed.",
+      "likely_benefit": "Prevents selecting semantically plausible but reference-incompatible output columns for ambiguous labels.",
+      "generality": "high",
+      "finding_id": "batch_002-F002",
+      "batch_id": "batch_002",
+      "causal_link": "The new instruction to let column meanings and question wording determine semantics is associated with the model substituting a location/region column for the district identifier.",
+      "preservation_constraint": "Future edits must keep the entity identifier as the default for ambiguous output labels unless evidence explicitly names another column.",
+      "transition_class": "regression",
+      "causal_confidence": 0.55
+    }
+  ],
+  "evidence_class": "regression",
+  "attempts": [
+    {
+      "batch_id": "batch_002",
+      "attempt": 1,
+      "raw_content": "{\n  \"batch_id\": \"batch_002\",\n  \"evidence_class\": \"regression\",\n  \"findings\": [\n    {\n      \"normalized_failure_mode\": \"extra related-entity identifier added to a list-style output\",\n      \"supporting_case_ids\": [32],\n      \"evidence\": \"After the prompt revision, the same question that previously returned only the requested account identifier and frequency now also returns the client identifier because the model interpreted 'accounts holders' as a who-entity. The row count remained identical, but the extra output column caused result_mismatch.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When a question explicitly lists the attributes to output, those attributes are the sole required columns; a who/what phrase alone does not add the identifier of a related entity unless the question explicitly asks for it. Resolve conflicts between entity-label rules and explicit list requests in favor of the explicit list.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.7,\n      \"likely_benefit\": \"Prevents extra-column mismatches in list-style questions that mention people or entities while also naming concrete output fields.\",\n      \"regression_risk\": \"May under-report if a question truly wants both the entity identifier and the listed attributes, but explicit wording should determine that case.\",\n      \"preserve_behavior\": \"Previous behavior selected only the two attributes explicitly requested by the question, avoiding extra identifiers.\",\n      \"transition_class\": \"regression\",\n      \"causal_link\": \"The new instruction emphasizing that who/what questions return an entity label/id is associated with the model adding a related-entity identifier despite the explicit request for specific output attributes.\",\n      \"causal_confidence\": 0.6,\n      \"preservation_constraint\": \"Future edits must preserve the requirement that explicitly listed output attributes override any default entity-label behavior.\"\n    },\n    {\n      \"normalized_failure_mode\": \"semantic substitution of a category attribute for an entity identifier in output\",\n      \"supporting_case_ids\": [45],\n      \"evidence\": \"After the prompt revision, the model selected a regional/location column as 'branch location' instead of the district identifier used by the reference. The model had explored column meanings and chose a semantically plausible category column, while the previous version returned the entity identifier; the row count matched but the column values differed.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When an output label is ambiguous, prefer the entity's own identifier or name over broader category or region attributes unless the question or evidence explicitly maps the label to that category. Use column meanings to guide filters and coded-value interpretation, not to change the entity level of the requested output.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.65,\n      \"likely_benefit\": \"Prevents selecting semantically plausible but reference-incompatible output columns for ambiguous labels.\",\n      \"regression_risk\": \"Could prevent legitimate use of a category column when the reference actually expects one, so the rule must yield to explicit evidence.\",\n      \"preserve_behavior\": \"Previous behavior returned the entity identifier for the ambiguous 'branch location' output in this question.\",\n      \"transition_class\": \"regression\",\n      \"causal_link\": \"The new instruction to let column meanings and question wording determine semantics is associated with the model substituting a location/region column for the district identifier.\",\n      \"causal_confidence\": 0.55,\n      \"preservation_constraint\": \"Future edits must keep the entity identifier as the default for ambiguous output labels unless evidence explicitly names another column.\"\n    }\n  ]\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 7522,
+        "output_tokens": 5420,
+        "total_tokens": 12942,
+        "model_calls": 1,
+        "latency_seconds": 50.816686,
+        "prompt_characters": 30217,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 22471
+      },
+      "status": "valid"
+    }
+  ]
+}

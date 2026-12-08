@@ -1,0 +1,24 @@
+{
+  "schema_version": "phase2-proposal-critic-v1",
+  "case_count": 32,
+  "cases_with_findings": 32,
+  "cases_without_generalizable_findings": 0,
+  "finding_count": 23,
+  "ledger_decision_count": 7,
+  "enacted_decision_count": 6,
+  "max_enacted_decisions": 6,
+  "replacement_characters": 1610,
+  "max_replacement_characters": 3000,
+  "candidate_regression_case_ids": [
+    88,
+    91,
+    10,
+    2,
+    32,
+    18
+  ],
+  "candidate_regression_decision_ids": [
+    "D001"
+  ],
+  "passed": true
+}

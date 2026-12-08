@@ -1,0 +1,131 @@
+{
+  "schema_version": "phase3-treatment-v1",
+  "protocol_version": "phase3-retrospective-v1",
+  "treatment_id": "h0",
+  "evidence_classes": [
+    "current_failure"
+  ],
+  "config": {
+    "batch_size": 8,
+    "stable_correct_sample_size": 8,
+    "stable_correct_seed": 29,
+    "max_concurrency": 4,
+    "max_findings_per_batch": 8,
+    "map_max_output_tokens": 32000,
+    "reducer_max_output_tokens": 32000,
+    "map_max_prompt_characters": 140000,
+    "reducer_max_prompt_characters": 220000,
+    "thinking": true,
+    "json_mode": true,
+    "retries": 0
+  },
+  "model": {
+    "identity": "deepseek-v4-flash",
+    "temperature": 0
+  },
+  "incumbent": {
+    "tag": "phase3-bsl77-v2-source",
+    "version": 0,
+    "sha256": "72507a13d458bcec2d47282d94934d87004093b6921ba78b7482f4d87aeccbfe",
+    "historical_identity": "reconstructed_bsl77_v2"
+  },
+  "source_traces": {
+    "previous_sha256": "aeef64e0d6ff201c44d5941c2898a7b5cf06a2259b40bb01ac6f7cd1166362b3",
+    "current_sha256": "ad1b067062b93aa2c72069e61623eec9549ca61301634ec6dd9efd927d9725d4"
+  },
+  "population_counts": {
+    "current_failure": 6,
+    "regression": 2,
+    "recovery": 8,
+    "persistent_failure": 4,
+    "stable_correct": 8
+  },
+  "batches": [
+    {
+      "batch_id": "batch_001",
+      "evidence_class": "current_failure",
+      "question_ids": [
+        2,
+        14,
+        32,
+        45,
+        81,
+        84
+      ]
+    }
+  ],
+  "prompt_hashes": {
+    "map": "e3e6628f6be1bb9dc8fe7bfd4e81398393cbab74e0bfdf50afe7a52ca71aed0e",
+    "reducer": "aebd2dde063bbf9dda499311449e5c31e2c4440855755b9af9049d37a7af5541"
+  },
+  "usage": {
+    "map": {
+      "input_tokens": 20156,
+      "output_tokens": 9067,
+      "total_tokens": 29223,
+      "model_calls": 1,
+      "latency_seconds": 86.062945,
+      "calls_with_missing_usage": 0,
+      "status": "measured"
+    },
+    "reducer": {
+      "input_tokens": 4204,
+      "output_tokens": 10638,
+      "total_tokens": 14842,
+      "model_calls": 1,
+      "latency_seconds": 80.405283,
+      "calls_with_missing_usage": 0,
+      "status": "measured"
+    },
+    "total": {
+      "status": "measured",
+      "input_tokens": 24360,
+      "output_tokens": 19705,
+      "total_tokens": 44065,
+      "model_calls": 2,
+      "latency_seconds": 166.468228,
+      "calls_with_missing_usage": 0
+    }
+  },
+  "status": "evaluated",
+  "finding_count": 6,
+  "proposal_sha256": "fed89f316a8035230579fd269d6df3f0b65e5e7122a351132219b43ec45f0a02",
+  "reducer_decision_sha256": "fe102bbbc60b3c8a7f5879199301bd0226981aec20b610896a4234e38f0b551e",
+  "challenger_evaluation": {
+    "trace_sha256": "a12cf3f4d1480949391fccf9ab99267363557a6714f4a18847014a13b2197058",
+    "harness": {
+      "tag": "phase3-h0-current",
+      "version": 1,
+      "sha256": "3e0e5c31ce79fa4aae82c8c4b990fb0233131a3efa23aaa74037cfaee6aacb16"
+    },
+    "usage": {
+      "input_tokens": 1300605,
+      "output_tokens": 122195,
+      "total_tokens": 1422800,
+      "model_calls": 446,
+      "calls_missing_usage": 0,
+      "status": "measured",
+      "latency_seconds": 1080.661011,
+      "examples_evaluated_this_invocation": 77
+    },
+    "paired_report_sha256": "1fb57739d19444a02d4850fe481bf2c2a4b1211808799d99d7b86fec0ed30df7",
+    "accuracy": {
+      "incumbent_correct": 71,
+      "challenger_correct": 69,
+      "incumbent": 0.922077922077922,
+      "challenger": 0.8961038961038961,
+      "net_change": -0.025974025974025976
+    },
+    "paired_counts": {
+      "stable_correct": 65,
+      "regression": 6,
+      "recovery": 4,
+      "stable_wrong": 2
+    },
+    "rates": {
+      "regression_among_incumbent_correct": 0.08450704225352113,
+      "recovery_among_incumbent_wrong": 0.6666666666666666
+    },
+    "exact_mcnemar_p_value": 0.75390625
+  }
+}

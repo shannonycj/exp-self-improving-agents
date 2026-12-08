@@ -1,0 +1,108 @@
+{
+  "batch_id": "batch_004",
+  "findings": [
+    {
+      "recommended_rule": "When a question uses an undefined eligibility term, do not map it to any status or category code unless a column meaning or supplied evidence explicitly defines that mapping; apply only the filters literally present in the question.",
+      "preserve_behavior": "Do not add hidden filters from domain assumptions.",
+      "evidence": "Both versions added an ungrounded status-code filter to the phrase 'eligible for loans' even though the reference only filters on region. The v2 prompt explicitly introduced a rule against domain-assumption filters, but the behavior persisted unchanged.",
+      "confidence": 0.7,
+      "generality": "high",
+      "supporting_case_ids": [
+        2
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If a database has a documented eligibility code, refusing to use it could under-filter; the rule must yield when evidence or column meanings explicitly define the mapping.",
+      "likely_benefit": "Prevents over-filtering count queries based on inferred business status and aligns results for eligibility questions without documented code mappings.",
+      "normalized_failure_mode": "Expanding an undefined eligibility predicate with a status-based default filter",
+      "finding_id": "batch_004-F001",
+      "batch_id": "batch_004",
+      "causal_link": "V2 added an explicit anti-domain-assumption instruction, but the agent still emitted the same status filter in both versions; this association indicates the instruction alone does not suppress the default inference under this wording.",
+      "preservation_constraint": "Future edits must keep the system from adding filters not grounded in the question, evidence, or column-meaning documentation.",
+      "transition_class": "persistent_failure",
+      "causal_confidence": 0.6
+    },
+    {
+      "recommended_rule": "When the question refers to money owned or moved by amount without explicitly saying current balance, filter on the documented transaction-amount column rather than a running-balance column; selecting the most recent balance is not a substitute.",
+      "preserve_behavior": "Prefer the column whose documented meaning matches the question's quantity wording.",
+      "evidence": "The reference filters on the transaction-amount column, while both predicted versions used the running-balance column; v1 used it directly and v2 used the latest balance per account. V2 strengthened the column-name matching rule, but the behavior persisted.",
+      "confidence": 0.7,
+      "generality": "high",
+      "supporting_case_ids": [
+        14
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "In schemas where the documented transaction-amount column is absent or semantically different, literal matching may misapply; column meanings should override.",
+      "likely_benefit": "Fixes account-set mismatch caused by applying a threshold to a running balance instead of the transaction-amount column.",
+      "normalized_failure_mode": "Choosing a running-balance column when the question asks for a monetary amount",
+      "finding_id": "batch_004-F002",
+      "batch_id": "batch_004",
+      "causal_link": "V2 strengthened column-name matching guidance, yet the model still substituted the running-balance column in both versions, showing the rule did not override a strong prior that 'own an amount' means balance.",
+      "preservation_constraint": "Future edits must ensure threshold conditions use the column whose documented meaning matches the question's quantity, not a semantically different running balance.",
+      "transition_class": "persistent_failure",
+      "causal_confidence": 0.6
+    },
+    {
+      "recommended_rule": "When aggregating values through a client-to-account relationship and one account can have multiple relationship rows, choose one representative relationship row per account (using the documented primary or ownership relationship) to prevent fan-out; do not treat this grain control as a domain-assumption filter.",
+      "preserve_behavior": "Avoid fan-out when aggregating through many-to-many relationship tables.",
+      "evidence": "The reference restricts to the ownership relationship row when aggregating loan amounts for a male client; both predicted versions omitted that restriction and double-counted because one account can have multiple relationship rows. V2 added guidance against adding ownership filters unless explicitly mentioned, leaving the fan-out unresolved.",
+      "confidence": 0.6,
+      "generality": "medium",
+      "supporting_case_ids": [
+        81
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If a question genuinely concerns all relationship types, restricting to the ownership relationship would undercount; the rule should require a documented basis for the representative row.",
+      "likely_benefit": "Produces numerically correct client-linked aggregates and avoids double counting in schemas with multiple disposition or relationship rows.",
+      "normalized_failure_mode": "Fan-out in client-filtered aggregates due to unresolved client-account relationship grain",
+      "finding_id": "batch_004-F003",
+      "batch_id": "batch_004",
+      "causal_link": "The v2 instruction to avoid ownership filters unless explicitly mentioned may have removed a necessary grain control; both versions over-counted the same way, indicating the unresolved gap is fan-out management, not whether the word owner appears.",
+      "preservation_constraint": "Future edits must preserve deduplication for client-account aggregates while still not adding arbitrary filters from domain assumptions.",
+      "transition_class": "persistent_failure",
+      "causal_confidence": 0.65
+    },
+    {
+      "recommended_rule": "When a question asks how many of each named category in a single sentence, return one row containing one column per named category using conditional counts, not a grouped row per category and not a single combined total, unless the wording explicitly asks for one total.",
+      "preserve_behavior": "One row, one column per requested count value when the question names multiple categories in one sentence.",
+      "evidence": "The reference returns one row with two count columns for 'how many owner and disponent dispositions'; v1 returned two grouped rows and v2 returned one combined total. V2 added a multi-count shape rule, but the model still did not produce the required single-row multi-column shape.",
+      "confidence": 0.75,
+      "generality": "high",
+      "supporting_case_ids": [
+        84
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Some phrasings of 'how many X and Y' may intend a combined total; the rule should respect explicit combined-total wording.",
+      "likely_benefit": "Correctly matches the expected result shape for multi-count questions and avoids ambiguous total-only output.",
+      "normalized_failure_mode": "Collapsing a multi-category count request into a single total or grouped rows",
+      "finding_id": "batch_004-F004",
+      "batch_id": "batch_004",
+      "causal_link": "V2 added a multi-count shape rule, yet predictions in both versions still deviated from the single-row multi-column shape; this association suggests the rule needs more concrete conditional-aggregation guidance.",
+      "preservation_constraint": "Future edits must preserve shape compliance for multi-count queries, requiring one row with separate columns.",
+      "transition_class": "persistent_failure",
+      "causal_confidence": 0.6
+    }
+  ],
+  "evidence_class": "persistent_failure",
+  "attempts": [
+    {
+      "batch_id": "batch_004",
+      "attempt": 1,
+      "raw_content": "{\n  \"batch_id\": \"batch_004\",\n  \"evidence_class\": \"persistent_failure\",\n  \"findings\": [\n    {\n      \"normalized_failure_mode\": \"Expanding an undefined eligibility predicate with a status-based default filter\",\n      \"supporting_case_ids\": [2],\n      \"evidence\": \"Both versions added an ungrounded status-code filter to the phrase 'eligible for loans' even though the reference only filters on region. The v2 prompt explicitly introduced a rule against domain-assumption filters, but the behavior persisted unchanged.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When a question uses an undefined eligibility term, do not map it to any status or category code unless a column meaning or supplied evidence explicitly defines that mapping; apply only the filters literally present in the question.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.7,\n      \"likely_benefit\": \"Prevents over-filtering count queries based on inferred business status and aligns results for eligibility questions without documented code mappings.\",\n      \"regression_risk\": \"If a database has a documented eligibility code, refusing to use it could under-filter; the rule must yield when evidence or column meanings explicitly define the mapping.\",\n      \"preserve_behavior\": \"Do not add hidden filters from domain assumptions.\",\n      \"transition_class\": \"persistent_failure\",\n      \"causal_link\": \"V2 added an explicit anti-domain-assumption instruction, but the agent still emitted the same status filter in both versions; this association indicates the instruction alone does not suppress the default inference under this wording.\",\n      \"causal_confidence\": 0.6,\n      \"preservation_constraint\": \"Future edits must keep the system from adding filters not grounded in the question, evidence, or column-meaning documentation.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Choosing a running-balance column when the question asks for a monetary amount\",\n      \"supporting_case_ids\": [14],\n      \"evidence\": \"The reference filters on the transaction-amount column, while both predicted versions used the running-balance column; v1 used it directly and v2 used the latest balance per account. V2 strengthened the column-name matching rule, but the behavior persisted.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When the question refers to money owned or moved by amount without explicitly saying current balance, filter on the documented transaction-amount column rather than a running-balance column; selecting the most recent balance is not a substitute.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.7,\n      \"likely_benefit\": \"Fixes account-set mismatch caused by applying a threshold to a running balance instead of the transaction-amount column.\",\n      \"regression_risk\": \"In schemas where the documented transaction-amount column is absent or semantically different, literal matching may misapply; column meanings should override.\",\n      \"preserve_behavior\": \"Prefer the column whose documented meaning matches the question's quantity wording.\",\n      \"transition_class\": \"persistent_failure\",\n      \"causal_link\": \"V2 strengthened column-name matching guidance, yet the model still substituted the running-balance column in both versions, showing the rule did not override a strong prior that 'own an amount' means balance.\",\n      \"causal_confidence\": 0.6,\n      \"preservation_constraint\": \"Future edits must ensure threshold conditions use the column whose documented meaning matches the question's quantity, not a semantically different running balance.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Fan-out in client-filtered aggregates due to unresolved client-account relationship grain\",\n      \"supporting_case_ids\": [81],\n      \"evidence\": \"The reference restricts to the ownership relationship row when aggregating loan amounts for a male client; both predicted versions omitted that restriction and double-counted because one account can have multiple relationship rows. V2 added guidance against adding ownership filters unless explicitly mentioned, leaving the fan-out unresolved.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When aggregating values through a client-to-account relationship and one account can have multiple relationship rows, choose one representative relationship row per account (using the documented primary or ownership relationship) to prevent fan-out; do not treat this grain control as a domain-assumption filter.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.6,\n      \"likely_benefit\": \"Produces numerically correct client-linked aggregates and avoids double counting in schemas with multiple disposition or relationship rows.\",\n      \"regression_risk\": \"If a question genuinely concerns all relationship types, restricting to the ownership relationship would undercount; the rule should require a documented basis for the representative row.\",\n      \"preserve_behavior\": \"Avoid fan-out when aggregating through many-to-many relationship tables.\",\n      \"transition_class\": \"persistent_failure\",\n      \"causal_link\": \"The v2 instruction to avoid ownership filters unless explicitly mentioned may have removed a necessary grain control; both versions over-counted the same way, indicating the unresolved gap is fan-out management, not whether the word owner appears.\",\n      \"causal_confidence\": 0.65,\n      \"preservation_constraint\": \"Future edits must preserve deduplication for client-account aggregates while still not adding arbitrary filters from domain assumptions.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Collapsing a multi-category count request into a single total or grouped rows\",\n      \"supporting_case_ids\": [84],\n      \"evidence\": \"The reference returns one row with two count columns for 'how many owner and disponent dispositions'; v1 returned two grouped rows and v2 returned one combined total. V2 added a multi-count shape rule, but the model still did not produce the required single-row multi-column shape.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When a question asks how many of each named category in a single sentence, return one row containing one column per named category using conditional counts, not a grouped row per category and not a single combined total, unless the wording explicitly asks for one total.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.75,\n      \"likely_benefit\": \"Correctly matches the expected result shape for multi-count questions and avoids ambiguous total-only output.\",\n      \"regression_risk\": \"Some phrasings of 'how many X and Y' may intend a combined total; the rule should respect explicit combined-total wording.\",\n      \"preserve_behavior\": \"One row, one column per requested count value when the question names multiple categories in one sentence.\",\n      \"transition_class\": \"persistent_failure\",\n      \"causal_link\": \"V2 added a multi-count shape rule, yet predictions in both versions still deviated from the single-row multi-column shape; this association suggests the rule needs more concrete conditional-aggregation guidance.\",\n      \"causal_confidence\": 0.6,\n      \"preservation_constraint\": \"Future edits must preserve shape compliance for multi-count queries, requiring one row with separate columns.\"\n    }\n  ]\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 14284,
+        "output_tokens": 6084,
+        "total_tokens": 20368,
+        "model_calls": 1,
+        "latency_seconds": 54.5558,
+        "prompt_characters": 56979,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 21626
+      },
+      "status": "valid"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": "candidate-regression-report-v1",
+  "trace_count": 77,
+  "erroneous_final_count": 14,
+  "candidate_regression_count": 8,
+  "candidate_regression_question_ids": [
+    2,
+    10,
+    19,
+    26,
+    40,
+    50,
+    59,
+    100
+  ],
+  "cases": [
+    {
+      "question_id": 2,
+      "correct_execute_sql_indices": [
+        4
+      ],
+      "execute_sql_call_count": 8
+    },
+    {
+      "question_id": 10,
+      "correct_execute_sql_indices": [
+        1
+      ],
+      "execute_sql_call_count": 2
+    },
+    {
+      "question_id": 19,
+      "correct_execute_sql_indices": [
+        2
+      ],
+      "execute_sql_call_count": 3
+    },
+    {
+      "question_id": 26,
+      "correct_execute_sql_indices": [
+        1
+      ],
+      "execute_sql_call_count": 2
+    },
+    {
+      "question_id": 40,
+      "correct_execute_sql_indices": [
+        3
+      ],
+      "execute_sql_call_count": 4
+    },
+    {
+      "question_id": 50,
+      "correct_execute_sql_indices": [
+        2
+      ],
+      "execute_sql_call_count": 4
+    },
+    {
+      "question_id": 59,
+      "correct_execute_sql_indices": [
+        5
+      ],
+      "execute_sql_call_count": 6
+    },
+    {
+      "question_id": 100,
+      "correct_execute_sql_indices": [
+        1
+      ],
+      "execute_sql_call_count": 2
+    }
+  ],
+  "trace_sha256": "32f6d576a83f5f765f4eea484f251189e666ff024780a2272ef3ac7b5ffb126b"
+}

@@ -1,0 +1,16 @@
+{
+  "batch_id": "batch_001",
+  "source_attempt_sha256": "d8d72f42729bc8aafd3abd098d230fdaedcabb5db910d14429e7ea72db9fe5f2",
+  "normalizations": [
+    {
+      "path": "findings[5].generality",
+      "from": "medium-high",
+      "to": "medium",
+      "reason": "Map prompt omitted the closed generality vocabulary."
+    }
+  ],
+  "contract_interpretations": [
+    "A non-regression disposition may retain a positive best-query index."
+  ],
+  "status": "valid"
+}

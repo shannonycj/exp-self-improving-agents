@@ -1,0 +1,435 @@
+{
+  "schema_version": "failure-selection-v1",
+  "feature_extractor": "observable-strata-v1",
+  "policy": "stratified",
+  "seed": 11,
+  "requested_sample_size": 20,
+  "failure_count": 32,
+  "selected_count": 20,
+  "selected_question_ids": [
+    45,
+    29,
+    14,
+    3,
+    10,
+    38,
+    84,
+    100,
+    2,
+    101,
+    30,
+    11,
+    36,
+    59,
+    81,
+    28,
+    19,
+    75,
+    20,
+    60
+  ],
+  "rationale": [
+    {
+      "question_id": 45,
+      "selection_rank": 1,
+      "source_failure_index": 17,
+      "strata": [
+        "aggregation:max",
+        "comparison:no",
+        "distinct:no",
+        "joins:none",
+        "output:list",
+        "ranking:yes",
+        "reason:result_mismatch",
+        "temporal:no",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>list_columns_for_table>get_column_meaning>list_columns_for_table>get_column_meaning>execute_sql>get_column_meaning>execute_sql"
+      ],
+      "score": 1.79068223
+    },
+    {
+      "question_id": 29,
+      "selection_rank": 2,
+      "source_failure_index": 12,
+      "strata": [
+        "aggregation:sum",
+        "comparison:no",
+        "distinct:no",
+        "joins:none",
+        "output:choice",
+        "ranking:no",
+        "reason:result_mismatch",
+        "temporal:no",
+        "tools:list_tables>get_column_meaning>list_columns_for_table>execute_sql"
+      ],
+      "score": 1.63451116
+    },
+    {
+      "question_id": 14,
+      "selection_rank": 3,
+      "source_failure_index": 4,
+      "strata": [
+        "aggregation:none",
+        "comparison:no",
+        "distinct:yes",
+        "joins:one",
+        "output:other",
+        "ranking:no",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>get_column_meaning>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 1.58914573
+    },
+    {
+      "question_id": 3,
+      "selection_rank": 4,
+      "source_failure_index": 1,
+      "strata": [
+        "aggregation:avg",
+        "comparison:yes",
+        "distinct:no",
+        "joins:none",
+        "output:other",
+        "ranking:no",
+        "reason:result_mismatch",
+        "temporal:no",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 1.4305273
+    },
+    {
+      "question_id": 10,
+      "selection_rank": 5,
+      "source_failure_index": 2,
+      "strata": [
+        "aggregation:none",
+        "comparison:no",
+        "distinct:no",
+        "joins:one",
+        "output:list",
+        "ranking:yes",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql>get_column_meaning>execute_sql"
+      ],
+      "score": 1.29504821
+    },
+    {
+      "question_id": 38,
+      "selection_rank": 6,
+      "source_failure_index": 16,
+      "strata": [
+        "aggregation:count+sum",
+        "comparison:no",
+        "distinct:no",
+        "joins:one",
+        "output:other",
+        "ranking:no",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 1.15400582
+    },
+    {
+      "question_id": 84,
+      "selection_rank": 7,
+      "source_failure_index": 25,
+      "strata": [
+        "aggregation:count",
+        "comparison:no",
+        "distinct:no",
+        "joins:none",
+        "output:count",
+        "ranking:no",
+        "reason:result_mismatch",
+        "temporal:no",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>list_columns_for_table>execute_sql"
+      ],
+      "score": 0.88479372
+    },
+    {
+      "question_id": 100,
+      "selection_rank": 8,
+      "source_failure_index": 30,
+      "strata": [
+        "aggregation:min",
+        "comparison:yes",
+        "distinct:no",
+        "joins:multiple",
+        "output:list",
+        "ranking:yes",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.79919211
+    },
+    {
+      "question_id": 2,
+      "selection_rank": 9,
+      "source_failure_index": 0,
+      "strata": [
+        "aggregation:count",
+        "comparison:no",
+        "distinct:yes",
+        "joins:one",
+        "output:count",
+        "ranking:no",
+        "reason:result_mismatch",
+        "temporal:no",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.40377476
+    },
+    {
+      "question_id": 101,
+      "selection_rank": 10,
+      "source_failure_index": 31,
+      "strata": [
+        "aggregation:min",
+        "comparison:no",
+        "distinct:no",
+        "joins:multiple",
+        "output:other",
+        "ranking:yes",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.348401
+    },
+    {
+      "question_id": 30,
+      "selection_rank": 11,
+      "source_failure_index": 13,
+      "strata": [
+        "aggregation:sum",
+        "comparison:yes",
+        "distinct:no",
+        "joins:none",
+        "output:other",
+        "ranking:no",
+        "reason:result_mismatch",
+        "temporal:no",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.3227956
+    },
+    {
+      "question_id": 11,
+      "selection_rank": 12,
+      "source_failure_index": 3,
+      "strata": [
+        "aggregation:max",
+        "comparison:yes",
+        "distinct:no",
+        "joins:multiple",
+        "output:list",
+        "ranking:yes",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.28503833
+    },
+    {
+      "question_id": 36,
+      "selection_rank": 13,
+      "source_failure_index": 15,
+      "strata": [
+        "aggregation:none",
+        "comparison:no",
+        "distinct:no",
+        "joins:multiple",
+        "output:list",
+        "ranking:no",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>list_columns_for_table>execute_sql"
+      ],
+      "score": 0.26254933
+    },
+    {
+      "question_id": 59,
+      "selection_rank": 14,
+      "source_failure_index": 19,
+      "strata": [
+        "aggregation:count",
+        "comparison:no",
+        "distinct:yes",
+        "joins:multiple",
+        "output:count",
+        "ranking:no",
+        "reason:result_mismatch",
+        "temporal:no",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.25157216
+    },
+    {
+      "question_id": 81,
+      "selection_rank": 15,
+      "source_failure_index": 24,
+      "strata": [
+        "aggregation:sum",
+        "comparison:no",
+        "distinct:no",
+        "joins:multiple",
+        "output:choice",
+        "ranking:no",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.19596613
+    },
+    {
+      "question_id": 28,
+      "selection_rank": 16,
+      "source_failure_index": 11,
+      "strata": [
+        "aggregation:none",
+        "comparison:no",
+        "distinct:no",
+        "joins:multiple",
+        "output:other",
+        "ranking:yes",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>list_columns_for_table>execute_sql"
+      ],
+      "score": 0.17696963
+    },
+    {
+      "question_id": 19,
+      "selection_rank": 17,
+      "source_failure_index": 8,
+      "strata": [
+        "aggregation:max",
+        "comparison:no",
+        "distinct:no",
+        "joins:multiple",
+        "output:choice",
+        "ranking:yes",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.15181522
+    },
+    {
+      "question_id": 75,
+      "selection_rank": 18,
+      "source_failure_index": 22,
+      "strata": [
+        "aggregation:count",
+        "comparison:no",
+        "distinct:yes",
+        "joins:multiple",
+        "output:choice",
+        "ranking:yes",
+        "reason:result_mismatch",
+        "temporal:no",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.134426
+    },
+    {
+      "question_id": 20,
+      "selection_rank": 19,
+      "source_failure_index": 9,
+      "strata": [
+        "aggregation:max",
+        "comparison:no",
+        "distinct:no",
+        "joins:multiple",
+        "output:other",
+        "ranking:yes",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.10286229
+    },
+    {
+      "question_id": 60,
+      "selection_rank": 20,
+      "source_failure_index": 20,
+      "strata": [
+        "aggregation:none",
+        "comparison:no",
+        "distinct:yes",
+        "joins:multiple",
+        "output:list",
+        "ranking:yes",
+        "reason:result_mismatch",
+        "temporal:yes",
+        "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql"
+      ],
+      "score": 0.09991316
+    }
+  ],
+  "population_stratum_counts": {
+    "aggregation:avg": 1,
+    "aggregation:count": 7,
+    "aggregation:count+sum": 1,
+    "aggregation:max": 4,
+    "aggregation:min": 2,
+    "aggregation:none": 14,
+    "aggregation:sum": 3,
+    "comparison:no": 28,
+    "comparison:yes": 4,
+    "distinct:no": 26,
+    "distinct:yes": 6,
+    "joins:multiple": 18,
+    "joins:none": 8,
+    "joins:one": 6,
+    "output:choice": 10,
+    "output:count": 3,
+    "output:list": 6,
+    "output:other": 13,
+    "ranking:no": 19,
+    "ranking:yes": 13,
+    "reason:result_mismatch": 32,
+    "temporal:no": 15,
+    "temporal:yes": 17,
+    "tools:list_tables>get_column_meaning>list_columns_for_table>execute_sql": 1,
+    "tools:list_tables>get_column_meaning>list_columns_for_table>get_column_meaning>execute_sql": 1,
+    "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql": 25,
+    "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql>get_column_meaning>execute_sql": 1,
+    "tools:list_tables>list_columns_for_table>get_column_meaning>list_columns_for_table>execute_sql": 3,
+    "tools:list_tables>list_columns_for_table>get_column_meaning>list_columns_for_table>get_column_meaning>list_columns_for_table>get_column_meaning>execute_sql>get_column_meaning>execute_sql": 1
+  },
+  "selected_stratum_counts": {
+    "aggregation:avg": 1,
+    "aggregation:count": 4,
+    "aggregation:count+sum": 1,
+    "aggregation:max": 4,
+    "aggregation:min": 2,
+    "aggregation:none": 5,
+    "aggregation:sum": 3,
+    "comparison:no": 16,
+    "comparison:yes": 4,
+    "distinct:no": 15,
+    "distinct:yes": 5,
+    "joins:multiple": 11,
+    "joins:none": 5,
+    "joins:one": 4,
+    "output:choice": 4,
+    "output:count": 3,
+    "output:list": 6,
+    "output:other": 7,
+    "ranking:no": 10,
+    "ranking:yes": 10,
+    "reason:result_mismatch": 20,
+    "temporal:no": 8,
+    "temporal:yes": 12,
+    "tools:list_tables>get_column_meaning>list_columns_for_table>execute_sql": 1,
+    "tools:list_tables>get_column_meaning>list_columns_for_table>get_column_meaning>execute_sql": 1,
+    "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql": 13,
+    "tools:list_tables>list_columns_for_table>get_column_meaning>execute_sql>get_column_meaning>execute_sql": 1,
+    "tools:list_tables>list_columns_for_table>get_column_meaning>list_columns_for_table>execute_sql": 3,
+    "tools:list_tables>list_columns_for_table>get_column_meaning>list_columns_for_table>get_column_meaning>list_columns_for_table>get_column_meaning>execute_sql>get_column_meaning>execute_sql": 1
+  }
+}

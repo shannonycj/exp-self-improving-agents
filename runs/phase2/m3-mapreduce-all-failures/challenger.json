@@ -1,0 +1,8 @@
+{
+  "tag": "phase2-m3-mapreduce-all-failures",
+  "incumbent": "phase0-baseline-a/v0",
+  "incumbent_harness_sha256": "b901185c7bc910618fd0d574653d007ede24aeff868fdad1703dfd8954e8ba15",
+  "proposal_sha256": "0c00298094074fc4f218173aaac3f1582f6d56001a87b972608278793093fe0b",
+  "version": 1,
+  "effective_changes": true
+}

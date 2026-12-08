@@ -1,0 +1,8 @@
+{
+  "tag": "phase1-s3-diverse-11",
+  "incumbent": "phase0-baseline-a/v0",
+  "incumbent_harness_sha256": "b901185c7bc910618fd0d574653d007ede24aeff868fdad1703dfd8954e8ba15",
+  "proposal_sha256": "e93145f38b50b036e77e95ac511ba5aac5d028ed8c58df0544f9d6bdf2e84d71",
+  "version": 1,
+  "effective_changes": true
+}

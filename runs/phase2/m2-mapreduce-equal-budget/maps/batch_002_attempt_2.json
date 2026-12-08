@@ -1,0 +1,17 @@
+{
+  "batch_id": "batch_002",
+  "attempt": 2,
+  "status": "failed",
+  "raw_content": "",
+  "usage": {
+    "status": "measured",
+    "input_tokens": 23556,
+    "output_tokens": 1500,
+    "total_tokens": 25056,
+    "model_calls": 1,
+    "latency_seconds": 19.369115,
+    "prompt_characters": 71137,
+    "max_output_tokens": 1500
+  },
+  "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+}

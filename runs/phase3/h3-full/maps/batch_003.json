@@ -1,0 +1,150 @@
+{
+  "batch_id": "batch_003",
+  "findings": [
+    {
+      "recommended_rule": "When a percentage is requested for accounts, customers, or general rows, compute it by counting qualifying rows over the total row count (or SUM of boolean conditions); do not use SUM of an amount column unless the question explicitly asks for an amount-based share, even if the provided evidence mentions a total amount.",
+      "preserve_behavior": "Row-count-based percentage calculation for account/customer/row percentages.",
+      "evidence": "v1 predicted SQL used amount-weighted percentage for a percentage-of-accounts question, causing result mismatch; v2 used row-count percentage and matched. The v2 prompt added the rule to count rows for percentages of accounts/customers/rows rather than SUM(amount) unless an amount-based share is explicitly asked.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        30
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If the rule is removed or relaxed, the model may again use SUM(amount) for account/customer percentages and fail result comparison.",
+      "likely_benefit": "Eliminates a common class of percentage mismatches where amount-weighted shares are returned for row-count questions.",
+      "normalized_failure_mode": "Amount-weighted percentage for row-count percentage questions",
+      "finding_id": "batch_003-F001",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt addition of the row-count percentage rule coincided with the v2 SQL switching from SUM(amount) to COUNT(*) and achieving result_match on the same question.",
+      "preservation_constraint": "Future prompt edits must keep the instruction that percentages of entities/rows are computed by counting rows, not by summing amounts.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.7
+    },
+    {
+      "recommended_rule": "Do not add an owner/primary-account-type filter to client-account relationship links unless the question explicitly says owner. For terms like borrower, account holder, or client, include all relationship types and avoid fan-out by using DISTINCT counts or existence checks.",
+      "preserve_behavior": "Queries for borrowers/account-holders/clients do not add an owner-type filter; use DISTINCT or EXISTS to handle fan-out.",
+      "evidence": "v1 added an owner-type filter for questions about 'account holders' and 'borrowers', causing mismatches; v2 omitted the owner filter and used distinct/existence semantics, matching. The v2 prompt added the rule that owner filter only applies when the question explicitly uses 'owner'.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        40,
+        44
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Removing this rule could reintroduce owner filters on borrower/account-holder queries and break counts and averages.",
+      "likely_benefit": "Prevents spurious owner filters that exclude valid rows and cause count/aggregate mismatches.",
+      "normalized_failure_mode": "Applying owner-type filter to non-owner relationship terms",
+      "finding_id": "batch_003-F002",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt addition explicitly forbidding owner filters for non-owner terms coincided with both v2 queries omitting the filter and matching reference results.",
+      "preservation_constraint": "Future edits must preserve the distinction between explicit owner and other disposition roles; never filter on owner type unless the question says 'owner'.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.75
+    },
+    {
+      "recommended_rule": "For which/what/who questions and highest/lowest/oldest entity questions, select only the entity identifier or label; order and LIMIT as needed for extreme questions, but output no counts, amounts, ranks, join keys, or other secondary columns.",
+      "preserve_behavior": "Entity-identification queries output only the requested entity label/id; extreme-entity queries use ORDER BY ... LIMIT with only the entity column.",
+      "evidence": "v1 queries for 'who is the owner' and 'which district' returned extra columns (amounts, counts, ids) alongside the entity, causing mismatches; v2 queries returned only the requested entity and matched. The v2 prompt added rules that which/what/who and extreme-entity queries select only the requested entity.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        68,
+        75
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If this rule is dropped, the model may revert to returning counts or extra values alongside the entity, failing exact result comparison.",
+      "likely_benefit": "Ensures output shape matches the question for entity-identification queries, avoiding result_mismatch due to extra columns.",
+      "normalized_failure_mode": "Returning extra columns/values for which/who/top-entity questions",
+      "finding_id": "batch_003-F003",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt addition of exact-output rules coincided with v2 queries for these questions selecting only the requested entity and matching reference results.",
+      "preservation_constraint": "Future edits must keep the requirement that which/what/who and extreme-entity questions return only the entity label/id without auxiliary columns.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.75
+    },
+    {
+      "recommended_rule": "For count questions, return a COUNT(...) or SUM(boolean) aggregate of the entities being counted; never return a query that only retrieves a filter/lookup value such as a name or id from a column used for filtering.",
+      "preserve_behavior": "Count questions produce an aggregate COUNT/SUM(boolean), not a filter lookup.",
+      "evidence": "v1 answered a count question with a filter-value lookup (a district name), causing mismatch; v2 answered with COUNT(*), matching. The v2 prompt added the rule that count questions return COUNT/SUM(boolean) directly and never a filter lookup.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        78
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If the rule is removed, the model may again produce lookup queries for count questions, especially when the question mentions a specific filter value.",
+      "likely_benefit": "Prevents the common error of answering a count question with a list/name lookup, which always fails result comparison.",
+      "normalized_failure_mode": "Returning a filter-value lookup instead of a count",
+      "finding_id": "batch_003-F004",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt addition about count questions coincided with the v2 SQL changing from a name lookup to COUNT(*) and matching the reference.",
+      "preservation_constraint": "Future edits must preserve the directive that count questions are answered with COUNT/SUM(boolean) aggregates, not with queries that look up filter values.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.7
+    },
+    {
+      "recommended_rule": "For 'how often' questions about an account or customer, use the stated frequency attribute from the account record rather than counting event occurrences. When a question asks about a specific payment/debit total and its purpose, match the total against the payment-instruction amount and obtain the purpose from its purpose field, rather than filtering transactions by direction/type.",
+      "preserve_behavior": "Frequency uses the account frequency attribute; specific debit totals use payment-instruction amount and purpose field.",
+      "evidence": "v1 answered a frequency question by counting transaction occurrences and matched a debit total by transaction type/amount, causing mismatch; v2 used the account frequency attribute and matched the total from payment-instruction amount/purpose, matching. The v2 prompt added rules about using account frequency and preferring matching column names.",
+      "confidence": 0.75,
+      "generality": "medium",
+      "supporting_case_ids": [
+        85
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If these behaviors are not preserved, frequency questions may revert to counting events, and specific debit totals may be looked up in the wrong table or filtered by transaction type.",
+      "likely_benefit": "Correctly pairs frequency with the account attribute and matches payment totals to purpose, avoiding incorrect transaction-table filters.",
+      "normalized_failure_mode": "Wrong source for frequency and specific debit total",
+      "finding_id": "batch_003-F005",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt additions about frequency and column-name matching coincided with the v2 SQL switching to the account frequency attribute and payment-instruction amount/purpose and matching the reference.",
+      "preservation_constraint": "Future edits must keep the rule that account-frequency questions read the account's frequency attribute, and that specific payment totals are matched to payment-instruction amount/purpose rather than transaction type/amount.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.7
+    },
+    {
+      "recommended_rule": "When a question asks for 'all transactions' (or a total over all transactions) in a period, do not add a transaction-direction/type filter unless the question explicitly mentions withdrawals, payments, expenses, or another direction; filter the period using date range comparisons appropriate to the database, not string-prefix matching on a date column.",
+      "preserve_behavior": "'All transactions' totals include all rows matching time/account filters without direction filters; year filtering uses date range comparison.",
+      "evidence": "v1 summed only a transaction-direction type for 'all transactions in a year', causing mismatch; v2 summed all rows without direction filter and used a date range for the year, matching. The v2 prompt added that 'all transactions' means all rows and not to add a direction filter unless explicitly asked.",
+      "confidence": 0.8,
+      "generality": "medium",
+      "supporting_case_ids": [
+        91
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Removing this rule could cause the agent to filter 'all transactions' by a specific direction or use a fragile string-prefix year filter, producing wrong totals.",
+      "likely_benefit": "Prevents undercounting/overcounting totals by erroneously filtering transaction directions and avoids locale-format issues in date filtering.",
+      "normalized_failure_mode": "Adding transaction-direction filter for 'all transactions' and using string-prefix year filter",
+      "finding_id": "batch_003-F006",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt addition explicitly saying 'All transactions' means all rows and not to add a direction filter coincided with the v2 SQL dropping the direction filter and using a date range, matching the reference.",
+      "preservation_constraint": "Future edits must preserve the definition of 'all transactions' as unfiltered by transaction direction, and require range-based year filtering.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.75
+    }
+  ],
+  "evidence_class": "recovery",
+  "attempts": [
+    {
+      "batch_id": "batch_003",
+      "attempt": 1,
+      "raw_content": "{\n  \"batch_id\": \"batch_003\",\n  \"evidence_class\": \"recovery\",\n  \"findings\": [\n    {\n      \"normalized_failure_mode\": \"Amount-weighted percentage for row-count percentage questions\",\n      \"supporting_case_ids\": [30],\n      \"evidence\": \"v1 predicted SQL used amount-weighted percentage for a percentage-of-accounts question, causing result mismatch; v2 used row-count percentage and matched. The v2 prompt added the rule to count rows for percentages of accounts/customers/rows rather than SUM(amount) unless an amount-based share is explicitly asked.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When a percentage is requested for accounts, customers, or general rows, compute it by counting qualifying rows over the total row count (or SUM of boolean conditions); do not use SUM of an amount column unless the question explicitly asks for an amount-based share, even if the provided evidence mentions a total amount.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Eliminates a common class of percentage mismatches where amount-weighted shares are returned for row-count questions.\",\n      \"regression_risk\": \"If the rule is removed or relaxed, the model may again use SUM(amount) for account/customer percentages and fail result comparison.\",\n      \"preserve_behavior\": \"Row-count-based percentage calculation for account/customer/row percentages.\",\n      \"transition_class\": \"recovery\",\n      \"causal_link\": \"The v1-to-v2 prompt addition of the row-count percentage rule coincided with the v2 SQL switching from SUM(amount) to COUNT(*) and achieving result_match on the same question.\",\n      \"causal_confidence\": 0.7,\n      \"preservation_constraint\": \"Future prompt edits must keep the instruction that percentages of entities/rows are computed by counting rows, not by summing amounts.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Applying owner-type filter to non-owner relationship terms\",\n      \"supporting_case_ids\": [40, 44],\n      \"evidence\": \"v1 added an owner-type filter for questions about 'account holders' and 'borrowers', causing mismatches; v2 omitted the owner filter and used distinct/existence semantics, matching. The v2 prompt added the rule that owner filter only applies when the question explicitly uses 'owner'.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Do not add an owner/primary-account-type filter to client-account relationship links unless the question explicitly says owner. For terms like borrower, account holder, or client, include all relationship types and avoid fan-out by using DISTINCT counts or existence checks.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Prevents spurious owner filters that exclude valid rows and cause count/aggregate mismatches.\",\n      \"regression_risk\": \"Removing this rule could reintroduce owner filters on borrower/account-holder queries and break counts and averages.\",\n      \"preserve_behavior\": \"Queries for borrowers/account-holders/clients do not add an owner-type filter; use DISTINCT or EXISTS to handle fan-out.\",\n      \"transition_class\": \"recovery\",\n      \"causal_link\": \"The v1-to-v2 prompt addition explicitly forbidding owner filters for non-owner terms coincided with both v2 queries omitting the filter and matching reference results.\",\n      \"causal_confidence\": 0.75,\n      \"preservation_constraint\": \"Future edits must preserve the distinction between explicit owner and other disposition roles; never filter on owner type unless the question says 'owner'.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Returning extra columns/values for which/who/top-entity questions\",\n      \"supporting_case_ids\": [68, 75],\n      \"evidence\": \"v1 queries for 'who is the owner' and 'which district' returned extra columns (amounts, counts, ids) alongside the entity, causing mismatches; v2 queries returned only the requested entity and matched. The v2 prompt added rules that which/what/who and extreme-entity queries select only the requested entity.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"For which/what/who questions and highest/lowest/oldest entity questions, select only the entity identifier or label; order and LIMIT as needed for extreme questions, but output no counts, amounts, ranks, join keys, or other secondary columns.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Ensures output shape matches the question for entity-identification queries, avoiding result_mismatch due to extra columns.\",\n      \"regression_risk\": \"If this rule is dropped, the model may revert to returning counts or extra values alongside the entity, failing exact result comparison.\",\n      \"preserve_behavior\": \"Entity-identification queries output only the requested entity label/id; extreme-entity queries use ORDER BY ... LIMIT with only the entity column.\",\n      \"transition_class\": \"recovery\",\n      \"causal_link\": \"The v1-to-v2 prompt addition of exact-output rules coincided with v2 queries for these questions selecting only the requested entity and matching reference results.\",\n      \"causal_confidence\": 0.75,\n      \"preservation_constraint\": \"Future edits must keep the requirement that which/what/who and extreme-entity questions return only the entity label/id without auxiliary columns.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Returning a filter-value lookup instead of a count\",\n      \"supporting_case_ids\": [78],\n      \"evidence\": \"v1 answered a count question with a filter-value lookup (a district name), causing mismatch; v2 answered with COUNT(*), matching. The v2 prompt added the rule that count questions return COUNT/SUM(boolean) directly and never a filter lookup.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"For count questions, return a COUNT(...) or SUM(boolean) aggregate of the entities being counted; never return a query that only retrieves a filter/lookup value such as a name or id from a column used for filtering.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Prevents the common error of answering a count question with a list/name lookup, which always fails result comparison.\",\n      \"regression_risk\": \"If the rule is removed, the model may again produce lookup queries for count questions, especially when the question mentions a specific filter value.\",\n      \"preserve_behavior\": \"Count questions produce an aggregate COUNT/SUM(boolean), not a filter lookup.\",\n      \"transition_class\": \"recovery\",\n      \"causal_link\": \"The v1-to-v2 prompt addition about count questions coincided with the v2 SQL changing from a name lookup to COUNT(*) and matching the reference.\",\n      \"causal_confidence\": 0.7,\n      \"preservation_constraint\": \"Future edits must preserve the directive that count questions are answered with COUNT/SUM(boolean) aggregates, not with queries that look up filter values.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Wrong source for frequency and specific debit total\",\n      \"supporting_case_ids\": [85],\n      \"evidence\": \"v1 answered a frequency question by counting transaction occurrences and matched a debit total by transaction type/amount, causing mismatch; v2 used the account frequency attribute and matched the total from payment-instruction amount/purpose, matching. The v2 prompt added rules about using account frequency and preferring matching column names.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"For 'how often' questions about an account or customer, use the stated frequency attribute from the account record rather than counting event occurrences. When a question asks about a specific payment/debit total and its purpose, match the total against the payment-instruction amount and obtain the purpose from its purpose field, rather than filtering transactions by direction/type.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.75,\n      \"likely_benefit\": \"Correctly pairs frequency with the account attribute and matches payment totals to purpose, avoiding incorrect transaction-table filters.\",\n      \"regression_risk\": \"If these behaviors are not preserved, frequency questions may revert to counting events, and specific debit totals may be looked up in the wrong table or filtered by transaction type.\",\n      \"preserve_behavior\": \"Frequency uses the account frequency attribute; specific debit totals use payment-instruction amount and purpose field.\",\n      \"transition_class\": \"recovery\",\n      \"causal_link\": \"The v1-to-v2 prompt additions about frequency and column-name matching coincided with the v2 SQL switching to the account frequency attribute and payment-instruction amount/purpose and matching the reference.\",\n      \"causal_confidence\": 0.7,\n      \"preservation_constraint\": \"Future edits must keep the rule that account-frequency questions read the account's frequency attribute, and that specific payment totals are matched to payment-instruction amount/purpose rather than transaction type/amount.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Adding transaction-direction filter for 'all transactions' and using string-prefix year filter\",\n      \"supporting_case_ids\": [91],\n      \"evidence\": \"v1 summed only a transaction-direction type for 'all transactions in a year', causing mismatch; v2 summed all rows without direction filter and used a date range for the year, matching. The v2 prompt added that 'all transactions' means all rows and not to add a direction filter unless explicitly asked.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When a question asks for 'all transactions' (or a total over all transactions) in a period, do not add a transaction-direction/type filter unless the question explicitly mentions withdrawals, payments, expenses, or another direction; filter the period using date range comparisons appropriate to the database, not string-prefix matching on a date column.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.8,\n      \"likely_benefit\": \"Prevents undercounting/overcounting totals by erroneously filtering transaction directions and avoids locale-format issues in date filtering.\",\n      \"regression_risk\": \"Removing this rule could cause the agent to filter 'all transactions' by a specific direction or use a fragile string-prefix year filter, producing wrong totals.\",\n      \"preserve_behavior\": \"'All transactions' totals include all rows matching time/account filters without direction filters; year filtering uses date range comparison.\",\n      \"transition_class\": \"recovery\",\n      \"causal_link\": \"The v1-to-v2 prompt addition explicitly saying 'All transactions' means all rows and not to add a direction filter coincided with the v2 SQL dropping the direction filter and using a date range, matching the reference.\",\n      \"causal_confidence\": 0.75,\n      \"preservation_constraint\": \"Future edits must preserve the definition of 'all transactions' as unfiltered by transaction direction, and require range-based year filtering.\"\n    }\n  ]\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 23519,
+        "output_tokens": 9091,
+        "total_tokens": 32610,
+        "model_calls": 1,
+        "latency_seconds": 65.075009,
+        "prompt_characters": 96348,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 29931
+      },
+      "status": "valid"
+    }
+  ]
+}

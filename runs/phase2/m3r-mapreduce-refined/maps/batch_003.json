@@ -1,0 +1,199 @@
+{
+  "batch_id": "batch_003",
+  "findings": [
+    {
+      "normalized_failure_mode": "extra SELECT columns not requested by the question",
+      "supporting_case_ids": [
+        76,
+        89,
+        81,
+        16,
+        85,
+        17,
+        58
+      ],
+      "evidence": "Final queries select diagnostic identifiers, dates, counts, or helper aggregates in addition to the asked-for value: e.g. order_id/client_id/gender/birth_date for 'who placed the order'; trans_id/account_id alongside balance; account_id alongside account-open date; count alongside frequency/k_symbol; client list includes gender and account_id when only client_id was asked.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Project exactly the attributes named or clearly implied by the user question in the final SELECT. Do not include lookup identifiers, relationship keys, dates, counts, or intermediate aggregate values that were only useful during exploration; result comparison treats extra columns as a mismatch.",
+      "generality": "high",
+      "confidence": 0.95,
+      "likely_benefit": "Fixes the majority of observed mismatches across simple lookup and join questions.",
+      "regression_risk": "Low; may suppress intentionally verbose answers, but text-to-SQL benchmarks expect minimal projections.",
+      "preserve_behavior": "Only requested columns; do not return debug/context fields.",
+      "finding_id": "batch_003-F001",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "hardcoding identifier discovered by exploratory query instead of filtering on original natural attributes",
+      "supporting_case_ids": [
+        16
+      ],
+      "evidence": "After discovering account_id=496 from a transaction amount/date lookup, the final SQL used WHERE account_id=496 rather than joining trans to account on amount='840' and date='1998-10-14'.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When the question specifies natural attributes such as amount/date/type, write the final query using those attributes and the necessary joins. Do not substitute a concrete identifier obtained from an exploratory SELECT unless that identifier was explicitly given in the question.",
+      "generality": "medium",
+      "confidence": 0.9,
+      "likely_benefit": "Prevents brittle queries that fail on other data and aligns with reference joins.",
+      "regression_risk": "Low; hardcoded IDs are rarely desired in generated SQL.",
+      "preserve_behavior": "Use original user-provided filters/joins; IDs only if literal in the question.",
+      "finding_id": "batch_003-F002",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "using value as per-row filter when question asks for a total/sum",
+      "supporting_case_ids": [
+        85
+      ],
+      "evidence": "Question says 'debiting 3539 in total', but final SQL filters t.amount = 3539 and returns count 13, instead of grouping by purpose and using HAVING SUM(amount) = 3539.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When wording includes 'in total', 'sum', or 'total amount', aggregate the amount column and filter the grouped total with HAVING; never equate the total to a single row's amount.",
+      "generality": "high",
+      "confidence": 0.9,
+      "likely_benefit": "Fixes aggregate-vs-row-value confusion on total-amount questions.",
+      "regression_risk": "Low for correct aggregate questions; could change queries where total is genuinely not aggregate, but wording disambiguates.",
+      "preserve_behavior": "Use SUM/GROUP BY/HAVING for totals.",
+      "finding_id": "batch_003-F003",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "missing account-ownership disposition filter when attributing account-level objects to a client",
+      "supporting_case_ids": [
+        81
+      ],
+      "evidence": "For 'loans across all accounts for a male client' the final query joined loan->disp->client without filtering disp.type='OWNER', thereby including DISPONENT-linked loans; reference restricts to OWNER.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question attributes an account-level object (loan, order, statement) to a specific person and the disposition table has OWNER/DISPONENT meanings, restrict the disposition to the ownership type unless the question explicitly includes all linked persons.",
+      "generality": "medium",
+      "confidence": 0.65,
+      "likely_benefit": "Fixes numeric aggregates that otherwise include non-owner linked accounts.",
+      "regression_risk": "Moderate; some reference queries intentionally include all disposition links. Apply only when ownership semantics are explicit or implied.",
+      "preserve_behavior": "Respect disposition-type semantics for account ownership.",
+      "finding_id": "batch_003-F004",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "over-joining through account when a direct client-district attribute exists",
+      "supporting_case_ids": [
+        19
+      ],
+      "evidence": "Question asks for client who opened account in highest-average-salary branch; final query routed client->disp->account->district, while reference used client.district_id directly; this changes which clients are eligible and produced a different gender.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Prefer the shortest, direct foreign-key path available for the entity whose attribute is requested. If a person table already stores the district/branch attribute, use it directly; do not introduce account or disposition joins unless the question explicitly asks for the account's own branch.",
+      "generality": "medium",
+      "confidence": 0.6,
+      "likely_benefit": "Avoids wrong populations and row mismatches in district/branch ranking questions.",
+      "regression_risk": "Moderate; some schemas intend account district over client home district. The rule conditions on a direct person-district attribute being available.",
+      "preserve_behavior": "Use direct FK relationships; reduce unnecessary joins.",
+      "finding_id": "batch_003-F005",
+      "batch_id": "batch_003"
+    }
+  ],
+  "case_dispositions": [
+    {
+      "question_id": 76,
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 1,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 89,
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 4,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 81,
+      "finding_ids": [
+        "batch_003-F001",
+        "batch_003-F004"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 4,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 16,
+      "finding_ids": [
+        "batch_003-F001",
+        "batch_003-F002"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 2,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 85,
+      "finding_ids": [
+        "batch_003-F001",
+        "batch_003-F003"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 3,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 19,
+      "finding_ids": [
+        "batch_003-F005"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 7,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 17,
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 1,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 58,
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 1,
+      "regression_execute_sql_index": null
+    }
+  ],
+  "attempts": [
+    {
+      "batch_id": "batch_003",
+      "attempt": 1,
+      "raw_content": "{\n  \"batch_id\": \"batch_003\",\n  \"findings\": [\n    {\n      \"normalized_failure_mode\": \"extra SELECT columns not requested by the question\",\n      \"supporting_case_ids\": [76, 89, 81, 16, 85, 17, 58],\n      \"evidence\": \"Final queries select diagnostic identifiers, dates, counts, or helper aggregates in addition to the asked-for value: e.g. order_id/client_id/gender/birth_date for 'who placed the order'; trans_id/account_id alongside balance; account_id alongside account-open date; count alongside frequency/k_symbol; client list includes gender and account_id when only client_id was asked.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Project exactly the attributes named or clearly implied by the user question in the final SELECT. Do not include lookup identifiers, relationship keys, dates, counts, or intermediate aggregate values that were only useful during exploration; result comparison treats extra columns as a mismatch.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.95,\n      \"likely_benefit\": \"Fixes the majority of observed mismatches across simple lookup and join questions.\",\n      \"regression_risk\": \"Low; may suppress intentionally verbose answers, but text-to-SQL benchmarks expect minimal projections.\",\n      \"preserve_behavior\": \"Only requested columns; do not return debug/context fields.\"\n    },\n    {\n      \"normalized_failure_mode\": \"hardcoding identifier discovered by exploratory query instead of filtering on original natural attributes\",\n      \"supporting_case_ids\": [16],\n      \"evidence\": \"After discovering account_id=496 from a transaction amount/date lookup, the final SQL used WHERE account_id=496 rather than joining trans to account on amount='840' and date='1998-10-14'.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When the question specifies natural attributes such as amount/date/type, write the final query using those attributes and the necessary joins. Do not substitute a concrete identifier obtained from an exploratory SELECT unless that identifier was explicitly given in the question.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.9,\n      \"likely_benefit\": \"Prevents brittle queries that fail on other data and aligns with reference joins.\",\n      \"regression_risk\": \"Low; hardcoded IDs are rarely desired in generated SQL.\",\n      \"preserve_behavior\": \"Use original user-provided filters/joins; IDs only if literal in the question.\"\n    },\n    {\n      \"normalized_failure_mode\": \"using value as per-row filter when question asks for a total/sum\",\n      \"supporting_case_ids\": [85],\n      \"evidence\": \"Question says 'debiting 3539 in total', but final SQL filters t.amount = 3539 and returns count 13, instead of grouping by purpose and using HAVING SUM(amount) = 3539.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When wording includes 'in total', 'sum', or 'total amount', aggregate the amount column and filter the grouped total with HAVING; never equate the total to a single row's amount.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.9,\n      \"likely_benefit\": \"Fixes aggregate-vs-row-value confusion on total-amount questions.\",\n      \"regression_risk\": \"Low for correct aggregate questions; could change queries where total is genuinely not aggregate, but wording disambiguates.\",\n      \"preserve_behavior\": \"Use SUM/GROUP BY/HAVING for totals.\"\n    },\n    {\n      \"normalized_failure_mode\": \"missing account-ownership disposition filter when attributing account-level objects to a client\",\n      \"supporting_case_ids\": [81],\n      \"evidence\": \"For 'loans across all accounts for a male client' the final query joined loan->disp->client without filtering disp.type='OWNER', thereby including DISPONENT-linked loans; reference restricts to OWNER.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When a question attributes an account-level object (loan, order, statement) to a specific person and the disposition table has OWNER/DISPONENT meanings, restrict the disposition to the ownership type unless the question explicitly includes all linked persons.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.65,\n      \"likely_benefit\": \"Fixes numeric aggregates that otherwise include non-owner linked accounts.\",\n      \"regression_risk\": \"Moderate; some reference queries intentionally include all disposition links. Apply only when ownership semantics are explicit or implied.\",\n      \"preserve_behavior\": \"Respect disposition-type semantics for account ownership.\"\n    },\n    {\n      \"normalized_failure_mode\": \"over-joining through account when a direct client-district attribute exists\",\n      \"supporting_case_ids\": [19],\n      \"evidence\": \"Question asks for client who opened account in highest-average-salary branch; final query routed client->disp->account->district, while reference used client.district_id directly; this changes which clients are eligible and produced a different gender.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Prefer the shortest, direct foreign-key path available for the entity whose attribute is requested. If a person table already stores the district/branch attribute, use it directly; do not introduce account or disposition joins unless the question explicitly asks for the account's own branch.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.6,\n      \"likely_benefit\": \"Avoids wrong populations and row mismatches in district/branch ranking questions.\",\n      \"regression_risk\": \"Moderate; some schemas intend account district over client home district. The rule conditions on a direct person-district attribute being available.\",\n      \"preserve_behavior\": \"Use direct FK relationships; reduce unnecessary joins.\"\n    }\n  ],\n  \"case_dispositions\": [\n    {\n      \"question_id\": 76,\n      \"finding_numbers\": [1],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": 1,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 89,\n      \"finding_numbers\": [1],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": 4,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 81,\n      \"finding_numbers\": [1, 4],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": 4,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 16,\n      \"finding_numbers\": [1, 2],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": 2,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 85,\n      \"finding_numbers\": [1, 3],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": 3,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 19,\n      \"finding_numbers\": [5],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": 7,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 17,\n      \"finding_numbers\": [1],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": 1,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 58,\n      \"finding_numbers\": [1],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": 1,\n      \"regression_execute_sql_index\": null\n    }\n  ]\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 21580,
+        "output_tokens": 12522,
+        "total_tokens": 34102,
+        "model_calls": 1,
+        "latency_seconds": 128.488912,
+        "prompt_characters": 63934,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 47403
+      },
+      "status": "failed",
+      "error": "ValueError: Non-regression dispositions must use null execute_sql indices"
+    }
+  ]
+}

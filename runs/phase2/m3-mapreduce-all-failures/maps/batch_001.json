@@ -1,0 +1,143 @@
+{
+  "batch_id": "batch_001",
+  "findings": [
+    {
+      "normalized_failure_mode": "Final SQL regresses to an earlier exploratory query instead of the validated answer query",
+      "supporting_case_ids": [
+        91,
+        10
+      ],
+      "evidence": "Case 91 ran a correct SUM query for 1998 payments but the final SQL was 'SELECT * FROM disp WHERE client_id = 617'. Case 10 validated a weekly-filtered minimum-loan query but final SQL was a broad listing of all 1997 loans ordered by amount.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "After validating a candidate query with execute_sql, the final SQL block must contain exactly that validated query (or a semantically identical refactor). Do not restore an earlier exploratory query or a broader listing used only for inspection.",
+      "generality": "high",
+      "confidence": 0.9,
+      "likely_benefit": "Prevents correct intermediate results being abandoned at the final step.",
+      "regression_risk": "Low; only constrains the final submitted query, not the number or style of earlier tool calls.",
+      "preserve_behavior": "Multiple exploratory execute_sql calls and iterative repair remain allowed.",
+      "finding_id": "batch_001-F001",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Over-projection: final SELECT includes unrequested identifier/helper columns instead of the requested scalar",
+      "supporting_case_ids": [
+        28,
+        20,
+        38
+      ],
+      "evidence": "Case 28 asks for an increase rate but final SQL projects client_id, account_id, balance_start, balance_end, and rate. Case 20 asks for one amount but projects client_id, gender, trans_id, date, amount. Case 38 asks for a percentage but projects total_1993, decin_1993, percentage.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Project only the fields the user requested. When the answer is a single number, percentage, or aggregate, the final outer SELECT should contain only that expression; intermediate identifiers may appear in subqueries or CTEs but not in the final projection.",
+      "generality": "high",
+      "confidence": 0.95,
+      "likely_benefit": "Fixes scalar-answer questions that fail only because the result shape has extra columns.",
+      "regression_risk": "Minimal for exact-result evaluation; if a user explicitly wants a row, the rule still permits all requested columns.",
+      "preserve_behavior": "Exploratory queries may continue to select extra columns during debugging.",
+      "finding_id": "batch_001-F002",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Unnecessary rounding/formatting of final computed values",
+      "supporting_case_ids": [
+        28,
+        38
+      ],
+      "evidence": "Case 28 wraps the rate in ROUND(...,2) and case 38 wraps the percentage in ROUND(...,2); the expected results are the unrounded real values from the same arithmetic.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Do not round, truncate, or cast final computed values to a fixed decimal precision unless the question explicitly requests that precision. Return the natural result of the arithmetic expression.",
+      "generality": "high",
+      "confidence": 0.85,
+      "likely_benefit": "Avoids numeric mismatches on percentage/rate questions due to altered precision.",
+      "regression_risk": "If a future question explicitly asks for a rounded value, the model would need to honor that; this rule only prohibits unrequested rounding.",
+      "preserve_behavior": "Arithmetic expressions and validated execution remain unchanged.",
+      "finding_id": "batch_001-F003",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Substituting an aggregate count for requested row attributes",
+      "supporting_case_ids": [
+        88
+      ],
+      "evidence": "Case 88 asks for the amount of debt and payment status; the predicted SQL returns COUNT(loan_id) grouped by client/account/type and omits loan.amount and loan.status.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Use aggregate functions only when the question explicitly asks for a total, count, sum, or average. Otherwise return the underlying column values with ordinary joins and filters.",
+      "generality": "high",
+      "confidence": 0.9,
+      "likely_benefit": "Fixes questions about specific attributes being answered with a summary count.",
+      "regression_risk": "Low; genuinely aggregate questions still allow SUM/COUNT/AVG when requested.",
+      "preserve_behavior": "Valid use of aggregate functions for explicitly aggregate questions is preserved.",
+      "finding_id": "batch_001-F004",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Choosing a semantically adjacent column over the column literally named in the question",
+      "supporting_case_ids": [
+        14
+      ],
+      "evidence": "The question filters on 'amount of money'; the predicted SQL uses trans.balance > 3000 while the expected query uses trans.amount > 3000. Both columns have USD unit, but the column name and description match the question's noun.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When multiple candidate columns share a unit or domain, prefer the column whose name (or documented description) exactly matches the noun used in the question, e.g., 'amount' for amount. Do not decide based on unit alone.",
+      "generality": "medium",
+      "confidence": 0.75,
+      "likely_benefit": "Reduces ambiguity errors in monetary filters.",
+      "regression_risk": "If a gold query uses a synonym instead of the literal column name, strict lexical matching could mislead; the rule should be used as a tie-breaker after consulting column meanings.",
+      "preserve_behavior": "get_column_meaning remains the tool for coded values and unfamiliar terminology.",
+      "finding_id": "batch_001-F005",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Indirect join through ownership/account tables changes the counted entity",
+      "supporting_case_ids": [
+        59
+      ],
+      "evidence": "The question asks to count female clients in a region; the predicted SQL routes client->disp->account->district and counts distinct accounts, while the expected query counts clients directly via client.district_id joined to district.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Identify the entity whose rows are being counted or listed, then use the most direct foreign-key path from that entity to the lookup table. Do not route through intermediate relationship tables (e.g., disp/account) unless the question explicitly asks about the related entity.",
+      "generality": "medium",
+      "confidence": 0.7,
+      "likely_benefit": "Prevents entity-count mismatches when questions mention clients and regions.",
+      "regression_risk": "Could discourage legitimate joins for account-centric questions; the rule guards against this by requiring explicit ask about the related entity.",
+      "preserve_behavior": "Schema discovery and column-meaning lookup still determine where each attribute lives.",
+      "finding_id": "batch_001-F006",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Superlative questions missing LIMIT/top-N selection and required filters",
+      "supporting_case_ids": [
+        10
+      ],
+      "evidence": "Case 10 asks for the single account with the lowest approved amount among weekly-issuance accounts; the final SQL returns all 196 accounts with 1997 loans sorted by amount, omitting the weekly-issuance filter and LIMIT 1.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "For superlative or ordinal questions (lowest, highest, biggest, first, earliest, latest), the final query must select only the top-ranked row(s): apply all attribute filters, order by the stated attribute, and use LIMIT 1 or a correlated MIN/MAX subquery.",
+      "generality": "high",
+      "confidence": 0.85,
+      "likely_benefit": "Fixes top-N questions that return full sorted listings or omit constraints.",
+      "regression_risk": "If the question is plural or intentionally asks for all tied rows, LIMIT 1 could truncate results; rule should apply to singular superlative wording only.",
+      "preserve_behavior": "Queries for list-type questions that are not superlative remain unaffected.",
+      "finding_id": "batch_001-F007",
+      "batch_id": "batch_001"
+    }
+  ],
+  "attempts": [
+    {
+      "batch_id": "batch_001",
+      "attempt": 1,
+      "status": "valid",
+      "raw_content": "{\n  \"batch_id\": \"batch_001\",\n  \"findings\": [\n    {\n      \"normalized_failure_mode\": \"Final SQL regresses to an earlier exploratory query instead of the validated answer query\",\n      \"supporting_case_ids\": [91, 10],\n      \"evidence\": \"Case 91 ran a correct SUM query for 1998 payments but the final SQL was 'SELECT * FROM disp WHERE client_id = 617'. Case 10 validated a weekly-filtered minimum-loan query but final SQL was a broad listing of all 1997 loans ordered by amount.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"After validating a candidate query with execute_sql, the final SQL block must contain exactly that validated query (or a semantically identical refactor). Do not restore an earlier exploratory query or a broader listing used only for inspection.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.9,\n      \"likely_benefit\": \"Prevents correct intermediate results being abandoned at the final step.\",\n      \"regression_risk\": \"Low; only constrains the final submitted query, not the number or style of earlier tool calls.\",\n      \"preserve_behavior\": \"Multiple exploratory execute_sql calls and iterative repair remain allowed.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Over-projection: final SELECT includes unrequested identifier/helper columns instead of the requested scalar\",\n      \"supporting_case_ids\": [28, 20, 38],\n      \"evidence\": \"Case 28 asks for an increase rate but final SQL projects client_id, account_id, balance_start, balance_end, and rate. Case 20 asks for one amount but projects client_id, gender, trans_id, date, amount. Case 38 asks for a percentage but projects total_1993, decin_1993, percentage.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Project only the fields the user requested. When the answer is a single number, percentage, or aggregate, the final outer SELECT should contain only that expression; intermediate identifiers may appear in subqueries or CTEs but not in the final projection.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.95,\n      \"likely_benefit\": \"Fixes scalar-answer questions that fail only because the result shape has extra columns.\",\n      \"regression_risk\": \"Minimal for exact-result evaluation; if a user explicitly wants a row, the rule still permits all requested columns.\",\n      \"preserve_behavior\": \"Exploratory queries may continue to select extra columns during debugging.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Unnecessary rounding/formatting of final computed values\",\n      \"supporting_case_ids\": [28, 38],\n      \"evidence\": \"Case 28 wraps the rate in ROUND(...,2) and case 38 wraps the percentage in ROUND(...,2); the expected results are the unrounded real values from the same arithmetic.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Do not round, truncate, or cast final computed values to a fixed decimal precision unless the question explicitly requests that precision. Return the natural result of the arithmetic expression.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Avoids numeric mismatches on percentage/rate questions due to altered precision.\",\n      \"regression_risk\": \"If a future question explicitly asks for a rounded value, the model would need to honor that; this rule only prohibits unrequested rounding.\",\n      \"preserve_behavior\": \"Arithmetic expressions and validated execution remain unchanged.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Substituting an aggregate count for requested row attributes\",\n      \"supporting_case_ids\": [88],\n      \"evidence\": \"Case 88 asks for the amount of debt and payment status; the predicted SQL returns COUNT(loan_id) grouped by client/account/type and omits loan.amount and loan.status.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Use aggregate functions only when the question explicitly asks for a total, count, sum, or average. Otherwise return the underlying column values with ordinary joins and filters.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.9,\n      \"likely_benefit\": \"Fixes questions about specific attributes being answered with a summary count.\",\n      \"regression_risk\": \"Low; genuinely aggregate questions still allow SUM/COUNT/AVG when requested.\",\n      \"preserve_behavior\": \"Valid use of aggregate functions for explicitly aggregate questions is preserved.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Choosing a semantically adjacent column over the column literally named in the question\",\n      \"supporting_case_ids\": [14],\n      \"evidence\": \"The question filters on 'amount of money'; the predicted SQL uses trans.balance > 3000 while the expected query uses trans.amount > 3000. Both columns have USD unit, but the column name and description match the question's noun.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When multiple candidate columns share a unit or domain, prefer the column whose name (or documented description) exactly matches the noun used in the question, e.g., 'amount' for amount. Do not decide based on unit alone.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.75,\n      \"likely_benefit\": \"Reduces ambiguity errors in monetary filters.\",\n      \"regression_risk\": \"If a gold query uses a synonym instead of the literal column name, strict lexical matching could mislead; the rule should be used as a tie-breaker after consulting column meanings.\",\n      \"preserve_behavior\": \"get_column_meaning remains the tool for coded values and unfamiliar terminology.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Indirect join through ownership/account tables changes the counted entity\",\n      \"supporting_case_ids\": [59],\n      \"evidence\": \"The question asks to count female clients in a region; the predicted SQL routes client->disp->account->district and counts distinct accounts, while the expected query counts clients directly via client.district_id joined to district.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Identify the entity whose rows are being counted or listed, then use the most direct foreign-key path from that entity to the lookup table. Do not route through intermediate relationship tables (e.g., disp/account) unless the question explicitly asks about the related entity.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.7,\n      \"likely_benefit\": \"Prevents entity-count mismatches when questions mention clients and regions.\",\n      \"regression_risk\": \"Could discourage legitimate joins for account-centric questions; the rule guards against this by requiring explicit ask about the related entity.\",\n      \"preserve_behavior\": \"Schema discovery and column-meaning lookup still determine where each attribute lives.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Superlative questions missing LIMIT/top-N selection and required filters\",\n      \"supporting_case_ids\": [10],\n      \"evidence\": \"Case 10 asks for the single account with the lowest approved amount among weekly-issuance accounts; the final SQL returns all 196 accounts with 1997 loans sorted by amount, omitting the weekly-issuance filter and LIMIT 1.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"For superlative or ordinal questions (lowest, highest, biggest, first, earliest, latest), the final query must select only the top-ranked row(s): apply all attribute filters, order by the stated attribute, and use LIMIT 1 or a correlated MIN/MAX subquery.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Fixes top-N questions that return full sorted listings or omit constraints.\",\n      \"regression_risk\": \"If the question is plural or intentionally asks for all tied rows, LIMIT 1 could truncate results; rule should apply to singular superlative wording only.\",\n      \"preserve_behavior\": \"Queries for list-type questions that are not superlative remain unaffected.\"\n    }\n  ]\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 27068,
+        "output_tokens": 16247,
+        "total_tokens": 43315,
+        "model_calls": 1,
+        "latency_seconds": 147.057935,
+        "prompt_characters": 80457,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 64936
+      }
+    }
+  ]
+}

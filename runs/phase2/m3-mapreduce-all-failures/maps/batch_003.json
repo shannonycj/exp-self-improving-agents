@@ -1,0 +1,97 @@
+{
+  "batch_id": "batch_003",
+  "findings": [
+    {
+      "normalized_failure_mode": "extra_projected_columns",
+      "supporting_case_ids": [
+        76,
+        89,
+        81,
+        16,
+        17,
+        85,
+        58
+      ],
+      "evidence": "Final SELECT lists contain auxiliary columns (order_id, trans_id, account_id, gender, birth_date, disposition, count) not asked for by the question; reference SQL selects only the requested answer column(s). Row counts often match, so the mismatch is driven by the extra projected columns.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Before finalizing, ensure the SELECT list contains exactly the columns or expressions required by the question. Drop primary keys, foreign keys, dates, and descriptive fields unless explicitly requested. If the question asks for a single identifier or attribute, return one column; if it asks for two attributes, return two columns.",
+      "generality": "high",
+      "confidence": 0.95,
+      "likely_benefit": "Fixes most result_mismatch failures in this batch and prevents identical mismatches in future projections.",
+      "regression_risk": "If an evaluation schema ever expects extra context columns, this rule could omit them; current exact-match evaluation penalizes extra columns, so the rule is safe here.",
+      "preserve_behavior": "Exploratory execute_sql calls may still return wide result sets; only the final submitted SQL must be minimal.",
+      "finding_id": "batch_003-F001",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "total_amount_used_as_literal",
+      "supporting_case_ids": [
+        85
+      ],
+      "evidence": "Question says 'debiting 3539 in total'; predicted SQL filters `t.amount = 3539` on individual trans rows, while reference groups order rows and uses `HAVING SUM(amount) = 3539`.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When the question describes a total, sum, or aggregate amount ('in total', 'total amount', 'sum of'), model it as GROUP BY ... HAVING SUM(<amount_column>) = <value> (or a ratio of SUMs). Do not compare a single row's amount column to the stated total.",
+      "generality": "medium",
+      "confidence": 0.85,
+      "likely_benefit": "Correctly handles aggregate-condition questions where a stated total must be matched over grouped rows.",
+      "regression_risk": "Could over-aggregate if the number is intended as a per-item amount; apply only when wording clearly denotes a total over multiple rows.",
+      "preserve_behavior": "For questions about a specific single transaction amount, keep using equality on the amount column.",
+      "finding_id": "batch_003-F002",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "hardcoded_intermediate_literals",
+      "supporting_case_ids": [
+        16
+      ],
+      "evidence": "After an exploratory query revealed account_id=496, the final SQL used `WHERE account_id = 496` instead of joining trans/account with the original conditions (amount=840, date='1998-10-14').",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Final SQL must be a single self-contained query whose constants come only from the user question. Never copy IDs or values returned by exploratory execute_sql calls into the final query; express all filters through JOINs and conditions derived from the question.",
+      "generality": "medium",
+      "confidence": 0.8,
+      "likely_benefit": "Prevents fragile, data-dependent queries and ensures the final query remains valid independently of exploration order.",
+      "regression_risk": "Might discourage legitimate use of question-provided constants; the rule should permit literals that appear verbatim in the question.",
+      "preserve_behavior": "Literals explicitly given in the question (e.g., order id 32423) remain allowed.",
+      "finding_id": "batch_003-F003",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "ambiguous_k_symbol_table_selection",
+      "supporting_case_ids": [
+        85
+      ],
+      "evidence": "Prediction used trans for a question about the purpose of a total debit; reference used order, which is the table for recurring payment orders. Both tables expose k_symbol, so column meaning alone is ambiguous.",
+      "affected_path": "tools/get_column_meaning.md",
+      "recommended_rule": "When a column name (e.g., k_symbol) exists in multiple tables, call get_column_meaning for that column in each candidate table and choose the table whose documented semantics match the question (recurring/scheduled payment orders vs individual ledger transactions).",
+      "generality": "medium",
+      "confidence": 0.8,
+      "likely_benefit": "Resolves table-selection ambiguity for payment-purpose questions and similar multi-table coded columns.",
+      "regression_risk": "Could lead to the wrong table if the question's wording is not clearly recurring; rely on cues like 'total', 'order', 'debit' and compare returned meanings.",
+      "preserve_behavior": "Existing use of get_column_meaning for coded values, dates, and business terms remains.",
+      "finding_id": "batch_003-F004",
+      "batch_id": "batch_003"
+    }
+  ],
+  "attempts": [
+    {
+      "batch_id": "batch_003",
+      "attempt": 1,
+      "status": "valid",
+      "raw_content": "{\n  \"batch_id\": \"batch_003\",\n  \"findings\": [\n    {\n      \"normalized_failure_mode\": \"extra_projected_columns\",\n      \"supporting_case_ids\": [76, 89, 81, 16, 17, 85, 58],\n      \"evidence\": \"Final SELECT lists contain auxiliary columns (order_id, trans_id, account_id, gender, birth_date, disposition, count) not asked for by the question; reference SQL selects only the requested answer column(s). Row counts often match, so the mismatch is driven by the extra projected columns.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Before finalizing, ensure the SELECT list contains exactly the columns or expressions required by the question. Drop primary keys, foreign keys, dates, and descriptive fields unless explicitly requested. If the question asks for a single identifier or attribute, return one column; if it asks for two attributes, return two columns.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.95,\n      \"likely_benefit\": \"Fixes most result_mismatch failures in this batch and prevents identical mismatches in future projections.\",\n      \"regression_risk\": \"If an evaluation schema ever expects extra context columns, this rule could omit them; current exact-match evaluation penalizes extra columns, so the rule is safe here.\",\n      \"preserve_behavior\": \"Exploratory execute_sql calls may still return wide result sets; only the final submitted SQL must be minimal.\"\n    },\n    {\n      \"normalized_failure_mode\": \"total_amount_used_as_literal\",\n      \"supporting_case_ids\": [85],\n      \"evidence\": \"Question says 'debiting 3539 in total'; predicted SQL filters `t.amount = 3539` on individual trans rows, while reference groups order rows and uses `HAVING SUM(amount) = 3539`.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When the question describes a total, sum, or aggregate amount ('in total', 'total amount', 'sum of'), model it as GROUP BY ... HAVING SUM(<amount_column>) = <value> (or a ratio of SUMs). Do not compare a single row's amount column to the stated total.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Correctly handles aggregate-condition questions where a stated total must be matched over grouped rows.\",\n      \"regression_risk\": \"Could over-aggregate if the number is intended as a per-item amount; apply only when wording clearly denotes a total over multiple rows.\",\n      \"preserve_behavior\": \"For questions about a specific single transaction amount, keep using equality on the amount column.\"\n    },\n    {\n      \"normalized_failure_mode\": \"hardcoded_intermediate_literals\",\n      \"supporting_case_ids\": [16],\n      \"evidence\": \"After an exploratory query revealed account_id=496, the final SQL used `WHERE account_id = 496` instead of joining trans/account with the original conditions (amount=840, date='1998-10-14').\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Final SQL must be a single self-contained query whose constants come only from the user question. Never copy IDs or values returned by exploratory execute_sql calls into the final query; express all filters through JOINs and conditions derived from the question.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.8,\n      \"likely_benefit\": \"Prevents fragile, data-dependent queries and ensures the final query remains valid independently of exploration order.\",\n      \"regression_risk\": \"Might discourage legitimate use of question-provided constants; the rule should permit literals that appear verbatim in the question.\",\n      \"preserve_behavior\": \"Literals explicitly given in the question (e.g., order id 32423) remain allowed.\"\n    },\n    {\n      \"normalized_failure_mode\": \"ambiguous_k_symbol_table_selection\",\n      \"supporting_case_ids\": [85],\n      \"evidence\": \"Prediction used trans for a question about the purpose of a total debit; reference used order, which is the table for recurring payment orders. Both tables expose k_symbol, so column meaning alone is ambiguous.\",\n      \"affected_path\": \"tools/get_column_meaning.md\",\n      \"recommended_rule\": \"When a column name (e.g., k_symbol) exists in multiple tables, call get_column_meaning for that column in each candidate table and choose the table whose documented semantics match the question (recurring/scheduled payment orders vs individual ledger transactions).\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.8,\n      \"likely_benefit\": \"Resolves table-selection ambiguity for payment-purpose questions and similar multi-table coded columns.\",\n      \"regression_risk\": \"Could lead to the wrong table if the question's wording is not clearly recurring; rely on cues like 'total', 'order', 'debit' and compare returned meanings.\",\n      \"preserve_behavior\": \"Existing use of get_column_meaning for coded values, dates, and business terms remains.\"\n    }\n  ]\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 21505,
+        "output_tokens": 11926,
+        "total_tokens": 33431,
+        "model_calls": 1,
+        "latency_seconds": 108.830358,
+        "prompt_characters": 63934,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 47707
+      }
+    }
+  ]
+}

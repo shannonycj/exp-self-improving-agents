@@ -1,0 +1,155 @@
+{
+  "schema_version": "phase3-treatment-v1",
+  "protocol_version": "phase3-retrospective-v1",
+  "treatment_id": "h2",
+  "evidence_classes": [
+    "current_failure",
+    "regression",
+    "recovery"
+  ],
+  "config": {
+    "batch_size": 8,
+    "stable_correct_sample_size": 8,
+    "stable_correct_seed": 29,
+    "max_concurrency": 4,
+    "max_findings_per_batch": 8,
+    "map_max_output_tokens": 32000,
+    "reducer_max_output_tokens": 32000,
+    "map_max_prompt_characters": 140000,
+    "reducer_max_prompt_characters": 220000,
+    "thinking": true,
+    "json_mode": true,
+    "retries": 0
+  },
+  "model": {
+    "identity": "deepseek-v4-flash",
+    "temperature": 0
+  },
+  "incumbent": {
+    "tag": "phase3-bsl77-v2-source",
+    "version": 0,
+    "sha256": "72507a13d458bcec2d47282d94934d87004093b6921ba78b7482f4d87aeccbfe",
+    "historical_identity": "reconstructed_bsl77_v2"
+  },
+  "source_traces": {
+    "previous_sha256": "aeef64e0d6ff201c44d5941c2898a7b5cf06a2259b40bb01ac6f7cd1166362b3",
+    "current_sha256": "ad1b067062b93aa2c72069e61623eec9549ca61301634ec6dd9efd927d9725d4"
+  },
+  "population_counts": {
+    "current_failure": 6,
+    "regression": 2,
+    "recovery": 8,
+    "persistent_failure": 4,
+    "stable_correct": 8
+  },
+  "batches": [
+    {
+      "batch_id": "batch_001",
+      "evidence_class": "current_failure",
+      "question_ids": [
+        2,
+        14,
+        32,
+        45,
+        81,
+        84
+      ]
+    },
+    {
+      "batch_id": "batch_002",
+      "evidence_class": "regression",
+      "question_ids": [
+        32,
+        45
+      ]
+    },
+    {
+      "batch_id": "batch_003",
+      "evidence_class": "recovery",
+      "question_ids": [
+        30,
+        40,
+        44,
+        68,
+        75,
+        78,
+        85,
+        91
+      ]
+    }
+  ],
+  "prompt_hashes": {
+    "map": "e3e6628f6be1bb9dc8fe7bfd4e81398393cbab74e0bfdf50afe7a52ca71aed0e",
+    "reducer": "aebd2dde063bbf9dda499311449e5c31e2c4440855755b9af9049d37a7af5541"
+  },
+  "usage": {
+    "map": {
+      "input_tokens": 51197,
+      "output_tokens": 29293,
+      "total_tokens": 80490,
+      "model_calls": 3,
+      "latency_seconds": 226.875505,
+      "calls_with_missing_usage": 0,
+      "status": "measured"
+    },
+    "reducer": {
+      "input_tokens": 8480,
+      "output_tokens": 10833,
+      "total_tokens": 19313,
+      "model_calls": 1,
+      "latency_seconds": 76.245446,
+      "calls_with_missing_usage": 0,
+      "status": "measured"
+    },
+    "total": {
+      "status": "measured",
+      "input_tokens": 59677,
+      "output_tokens": 40126,
+      "total_tokens": 99803,
+      "model_calls": 4,
+      "latency_seconds": 303.120951,
+      "calls_with_missing_usage": 0
+    }
+  },
+  "status": "evaluated",
+  "finding_count": 15,
+  "proposal_sha256": "2080b5d4bef8b51e9f004b27c987feec2629267d0fc18283d18a92798bd53f81",
+  "reducer_decision_sha256": "12e36e72d14bac11790b09013995eb7800e63dfedcb97fca6de8e5798502da13",
+  "challenger_evaluation": {
+    "trace_sha256": "8aebfe45d731c53016e717bb38087e8a29a31c5e6404bd710b325cb27029b309",
+    "harness": {
+      "tag": "phase3-h2-recoveries",
+      "version": 1,
+      "sha256": "e8995f5cb684188c87e78cf6f9c65096c18034f05eb3c1e6c1d9e0a5a4ee2455"
+    },
+    "usage": {
+      "input_tokens": 1585029,
+      "output_tokens": 154120,
+      "total_tokens": 1739149,
+      "model_calls": 469,
+      "calls_missing_usage": 0,
+      "status": "measured",
+      "latency_seconds": 1296.187931,
+      "examples_evaluated_this_invocation": 77
+    },
+    "paired_report_sha256": "a638a17a93b747aaf19f1f9419b5be2a837e19a494f3c822bb680fa4fc1f4c24",
+    "accuracy": {
+      "incumbent_correct": 71,
+      "challenger_correct": 65,
+      "incumbent": 0.922077922077922,
+      "challenger": 0.8441558441558441,
+      "net_change": -0.07792207792207792
+    },
+    "paired_counts": {
+      "stable_correct": 63,
+      "regression": 8,
+      "recovery": 2,
+      "stable_wrong": 4
+    },
+    "rates": {
+      "regression_among_incumbent_correct": 0.11267605633802817,
+      "recovery_among_incumbent_wrong": 0.3333333333333333
+    },
+    "exact_mcnemar_p_value": 0.109375
+  }
+}

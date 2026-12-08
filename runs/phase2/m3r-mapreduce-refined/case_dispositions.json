@@ -1,0 +1,329 @@
+{
+  "case_dispositions": [
+    {
+      "question_id": 14,
+      "finding_ids": [
+        "batch_001-F004"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 28,
+      "finding_ids": [
+        "batch_001-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 59,
+      "finding_ids": [
+        "batch_001-F005"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 88,
+      "finding_ids": [
+        "batch_001-F002"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": true,
+      "best_execute_sql_index": 1,
+      "regression_execute_sql_index": 2
+    },
+    {
+      "question_id": 91,
+      "finding_ids": [
+        "batch_001-F006"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": true,
+      "best_execute_sql_index": 2,
+      "regression_execute_sql_index": 3
+    },
+    {
+      "question_id": 20,
+      "finding_ids": [
+        "batch_001-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 10,
+      "finding_ids": [
+        "batch_001-F003"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": true,
+      "best_execute_sql_index": 4,
+      "regression_execute_sql_index": 5
+    },
+    {
+      "question_id": 38,
+      "finding_ids": [
+        "batch_001-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 100,
+      "finding_ids": [
+        "batch_002-F005"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 29,
+      "finding_ids": [
+        "batch_002-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 30,
+      "finding_ids": [
+        "batch_002-F002"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 2,
+      "finding_ids": [
+        "batch_002-F003"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": true,
+      "best_execute_sql_index": 5,
+      "regression_execute_sql_index": 8
+    },
+    {
+      "question_id": 3,
+      "finding_ids": [
+        "batch_002-F004"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 11,
+      "finding_ids": [
+        "batch_002-F005"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 32,
+      "finding_ids": [
+        "batch_002-F006",
+        "batch_002-F008"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": true,
+      "best_execute_sql_index": 3,
+      "regression_execute_sql_index": 4
+    },
+    {
+      "question_id": 18,
+      "finding_ids": [
+        "batch_002-F007",
+        "batch_002-F008"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": true,
+      "best_execute_sql_index": 4,
+      "regression_execute_sql_index": 5
+    },
+    {
+      "question_id": 76,
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 1,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 89,
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 4,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 81,
+      "finding_ids": [
+        "batch_003-F001",
+        "batch_003-F004"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 4,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 16,
+      "finding_ids": [
+        "batch_003-F001",
+        "batch_003-F002"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 2,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 85,
+      "finding_ids": [
+        "batch_003-F001",
+        "batch_003-F003"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 3,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 19,
+      "finding_ids": [
+        "batch_003-F005"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 7,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 17,
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 1,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 58,
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": 1,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 68,
+      "finding_ids": [
+        "batch_004-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 45,
+      "finding_ids": [
+        "batch_004-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 36,
+      "finding_ids": [
+        "batch_004-F002"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 25,
+      "finding_ids": [
+        "batch_004-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 101,
+      "finding_ids": [
+        "batch_004-F003"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 84,
+      "finding_ids": [
+        "batch_004-F004"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 60,
+      "finding_ids": [
+        "batch_004-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 75,
+      "finding_ids": [
+        "batch_004-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    }
+  ]
+}

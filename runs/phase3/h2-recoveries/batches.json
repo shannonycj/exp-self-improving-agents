@@ -1,0 +1,38 @@
+{
+  "batches": [
+    {
+      "batch_id": "batch_001",
+      "evidence_class": "current_failure",
+      "question_ids": [
+        2,
+        14,
+        32,
+        45,
+        81,
+        84
+      ]
+    },
+    {
+      "batch_id": "batch_002",
+      "evidence_class": "regression",
+      "question_ids": [
+        32,
+        45
+      ]
+    },
+    {
+      "batch_id": "batch_003",
+      "evidence_class": "recovery",
+      "question_ids": [
+        30,
+        40,
+        44,
+        68,
+        75,
+        78,
+        85,
+        91
+      ]
+    }
+  ]
+}

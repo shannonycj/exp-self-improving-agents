@@ -1,0 +1,313 @@
+db_id: financial
+tables:
+  - table_name: account
+    columns:
+      - name: account_id
+        type: INTEGER
+        primary_key: true
+        description: account id
+        examples: [1, 2, 3]
+      - name: district_id
+        type: INTEGER
+        primary_key: false
+        description: location of branch
+        examples: [18, 1, 5]
+      - name: frequency
+        type: TEXT
+        primary_key: false
+        description: frequency of statements
+        value_description: '"POPLATEK MESICNE" stands for monthly issuance; "POPLATEK TYDNE" stands for weekly issuance; "POPLATEK PO OBRATU" stands for issuance after transaction'
+        examples: [POPLATEK MESICNE, POPLATEK TYDNE, POPLATEK PO OBRATU]
+      - name: date
+        type: DATE
+        primary_key: false
+        description: date of account creation
+        value_description: in the form YYMMDD
+        examples: [1995-03-24]
+
+  - table_name: loan
+    columns:
+      - name: loan_id
+        type: INTEGER
+        primary_key: true
+        description: loan id
+        examples: [4959, 4961, 4962]
+      - name: account_id
+        type: INTEGER
+        primary_key: false
+        description: account id
+        examples: [2, 19, 25]
+      - name: date
+        type: DATE
+        primary_key: false
+        description: date of loan
+        examples: [1994-01-05]
+      - name: amount
+        type: INTEGER
+        primary_key: false
+        description: amount of loan
+        value_description: unit：US dollar
+        examples: [80952, 30276, 318480]
+      - name: duration
+        type: INTEGER
+        primary_key: false
+        description: duration of loan
+        value_description: unit：month
+        examples: [24, 12, 60]
+      - name: payments
+        type: REAL
+        primary_key: false
+        description: monthly payments
+        value_description: unit：month
+        examples: [3373.0, 2523.0, 5308.0]
+      - name: status
+        type: TEXT
+        primary_key: false
+        description: status of loan
+        value_description: "'A' stands for contract finished, no problems; 'B' stands for contract finished, loan not paid; 'C' stands for running contract, OK so far; 'D' stands for running contract, client in debt"
+        examples: [A, B, D]
+
+  - table_name: card
+    columns:
+      - name: card_id
+        type: INTEGER
+        primary_key: true
+        description: credit card id
+        examples: [1, 2, 3]
+      - name: disp_id
+        type: INTEGER
+        primary_key: false
+        description: disposition id
+        examples: [9, 19, 41]
+      - name: type
+        type: TEXT
+        primary_key: false
+        description: type of card
+        value_description: '"junior": junior class of credit card; "classic": standard class of credit card; "gold": high-level credit card'
+        examples: [gold, classic, junior]
+      - name: issued
+        type: DATE
+        primary_key: false
+        description: date of issue
+        value_description: in the form YYMMDD
+        examples: [1998-10-16]
+
+  - table_name: order
+    columns:
+      - name: order_id
+        type: INTEGER
+        primary_key: true
+        description: order id
+        examples: [29401, 29402, 29403]
+      - name: account_id
+        type: INTEGER
+        primary_key: false
+        description: account id
+        examples: [1, 2, 3]
+      - name: bank_to
+        type: TEXT
+        primary_key: false
+        description: bank of the recipient
+        examples: [YZ, ST, QR]
+      - name: account_to
+        type: INTEGER
+        primary_key: false
+        description: account of the recipient
+        value_description: each bank has unique two-letter code
+        examples: [87144583, 89597016, 13943797]
+      - name: amount
+        type: REAL
+        primary_key: false
+        description: debited amount
+        examples: [2452.0, 3372.7, 7266.0]
+      - name: k_symbol
+        type: TEXT
+        primary_key: false
+        description: characterization of the payment
+        value_description: '"POJISTNE" stands for insurance payment; "SIPO" stands for household payment; "LEASING" stands for leasing; "UVER" stands for loan payment'
+        examples: [SIPO, UVER, POJISTNE]
+
+  - table_name: client
+    columns:
+      - name: client_id
+        type: INTEGER
+        primary_key: true
+        description: client id
+        examples: [1, 2, 3]
+      - name: gender
+        type: TEXT
+        primary_key: false
+        description: gender
+        value_description: "F：female; M：male"
+        examples: [F, M]
+      - name: birth_date
+        type: DATE
+        primary_key: false
+        description: birth date
+        examples: [1970-12-13]
+      - name: district_id
+        type: INTEGER
+        primary_key: false
+        description: location of branch
+        examples: [18, 1, 5]
+
+  - table_name: disp
+    columns:
+      - name: disp_id
+        type: INTEGER
+        primary_key: true
+        description: disposition id
+        examples: [1, 2, 3]
+      - name: client_id
+        type: INTEGER
+        primary_key: false
+        description: client id
+        examples: [1, 2, 3]
+      - name: account_id
+        type: INTEGER
+        primary_key: false
+        description: account id
+        examples: [1, 2, 3]
+      - name: type
+        type: TEXT
+        primary_key: false
+        description: type of disposition (OWNER/DISPONENT)
+        value_description: '"OWNER", "USER", "DISPONENT"; the account can only have the right to issue permanent orders or apply for loans'
+        examples: [OWNER, DISPONENT]
+
+  - table_name: district
+    columns:
+      - name: district_id
+        type: INTEGER
+        primary_key: true
+        description: location of branch
+        examples: [1, 2, 3]
+      - name: A2
+        type: TEXT
+        description: district name
+        examples: [Hl.m. Praha, Benesov, Beroun]
+      - name: A3
+        type: TEXT
+        description: region
+        examples: [Prague, central Bohemia, south Bohemia]
+      - name: A4
+        type: TEXT
+        description: number of inhabitants
+        examples: [1204953, 88884, 75232]
+      - name: A5
+        type: TEXT
+        description: no. of municipalities with inhabitants < 499
+        examples: [0, 80, 55]
+      - name: A6
+        type: TEXT
+        description: no. of municipalities with inhabitants 500-1999
+        examples: [0, 26, 29]
+      - name: A7
+        type: TEXT
+        description: no. of municipalities with inhabitants 2000-9999
+        examples: [0, 6, 4]
+      - name: A8
+        type: INTEGER
+        description: no. of municipalities with inhabitants > 10000
+        examples: [1, 2, 3]
+      - name: A9
+        type: INTEGER
+        description: A9 (code)
+        value_description: not useful
+        examples: [1, 5, 6]
+      - name: A10
+        type: REAL
+        description: ratio of urban inhabitants
+        examples: [100.0, 46.7, 41.7]
+      - name: A11
+        type: INTEGER
+        description: average salary
+        examples: [12541, 8507, 8980]
+      - name: A12
+        type: REAL
+        description: unemployment rate 1995
+        examples: [0.2, 1.6, 1.9]
+      - name: A13
+        type: REAL
+        description: unemployment rate 1996
+        examples: [0.43, 1.85, 2.21]
+      - name: A14
+        type: INTEGER
+        description: no. of entrepreneurs per 1000 inhabitants
+        examples: [167, 132, 111]
+      - name: A15
+        type: INTEGER
+        description: no. of committed crimes 1995
+        examples: [85677, 2159, 2824]
+      - name: A16
+        type: INTEGER
+        description: no. of committed crimes 1996
+        examples: [99107, 2674, 2813]
+
+  - table_name: trans
+    columns:
+      - name: trans_id
+        type: INTEGER
+        primary_key: true
+        description: transaction id
+        examples: [1, 5, 6]
+      - name: account_id
+        type: INTEGER
+        description: account id
+        examples: [1, 2, 3]
+      - name: date
+        type: DATE
+        description: date of transaction
+        examples: [1995-03-24]
+      - name: type
+        type: TEXT
+        description: +/- transaction (PRIJEM/VYDAJ)
+        value_description: '"PRIJEM" stands for credit; "VYDAJ" stands for withdrawal'
+        examples: [PRIJEM, VYDAJ, VYBER]
+      - name: operation
+        type: TEXT
+        description: mode of transaction
+        value_description: '"VYBER KARTOU": credit card withdrawal; "VKLAD": credit in cash; "PREVOD Z UCTU": collection from another bank; "VYBER": withdrawal in cash; "PREVOD NA UCET": remittance to another bank'
+        examples: [VKLAD, PREVOD Z UCTU, PREVOD NA UCET]
+      - name: amount
+        type: INTEGER
+        description: amount of money
+        value_description: Unit：USD
+        examples: [1000, 3679, 2452]
+      - name: balance
+        type: INTEGER
+        description: balance after transaction
+        value_description: Unit：USD
+        examples: [1000, 4679, 20977]
+      - name: k_symbol
+        type: TEXT
+        description: characterization of the transaction
+        value_description: '"POJISTNE": stands for insurance payment; "SLUZBY": stands for payment for statement; "UROK": stands for interest credited; "SANKC. UROK": sanction interest if negative balance; "SIPO": stands for household; "DUCHOD": stands for old-age pension; "UVER": stands for loan payment'
+        examples: [SIPO, SLUZBY, UVER]
+      - name: bank
+        type: TEXT
+        description: bank of the partner
+        value_description: each bank has unique two-letter code
+        examples: [AB, YZ, ST]
+      - name: account
+        type: INTEGER
+        description: account of the partner
+        examples: [41403269, 87144583, 66487163]
+
+foreign_keys:
+  - from: account.district_id
+    to: district.district_id
+  - from: loan.account_id
+    to: account.account_id
+  - from: card.disp_id
+    to: disp.disp_id
+  - from: order.account_id
+    to: account.account_id
+  - from: client.district_id
+    to: district.district_id
+  - from: disp.account_id
+    to: account.account_id
+  - from: disp.client_id
+    to: client.client_id
+  - from: trans.account_id
+    to: account.account_id

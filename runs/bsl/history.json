@@ -1,0 +1,42 @@
+[
+  {
+    "tag": "bsl",
+    "version": 0,
+    "correct": 44,
+    "total": 106,
+    "accuracy": 0.41509433962264153,
+    "proposal": "D:\\projects\\research\\recursive-self-improvement\\runs\\bsl\\v0\\proposal.json"
+  },
+  {
+    "tag": "bsl",
+    "version": 1,
+    "correct": 69,
+    "total": 106,
+    "accuracy": 0.6509433962264151,
+    "proposal": "D:\\projects\\research\\recursive-self-improvement\\runs\\bsl\\v1\\proposal.json"
+  },
+  {
+    "tag": "bsl",
+    "version": 2,
+    "correct": 70,
+    "total": 106,
+    "accuracy": 0.660377358490566,
+    "proposal": "D:\\projects\\research\\recursive-self-improvement\\runs\\bsl\\v2\\proposal.json"
+  },
+  {
+    "tag": "bsl",
+    "version": 3,
+    "correct": 71,
+    "total": 106,
+    "accuracy": 0.6698113207547169,
+    "proposal": "D:\\projects\\research\\recursive-self-improvement\\runs\\bsl\\v3\\proposal.json"
+  },
+  {
+    "tag": "bsl",
+    "version": 4,
+    "correct": 71,
+    "total": 106,
+    "accuracy": 0.6698113207547169,
+    "proposal": "D:\\projects\\research\\recursive-self-improvement\\runs\\bsl\\v4\\proposal.json"
+  }
+]

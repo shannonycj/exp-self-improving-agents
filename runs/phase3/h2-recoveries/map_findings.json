@@ -1,0 +1,306 @@
+{
+  "findings": [
+    {
+      "preserve_behavior": "Counting all accounts meeting the geographic filter when no eligibility mapping is documented.",
+      "supporting_case_ids": [
+        2
+      ],
+      "confidence": 0.9,
+      "normalized_failure_mode": "Adding unsanctioned eligibility filter based on domain assumption",
+      "regression_risk": "Could under-filter when 'eligible' truly corresponds to a status code but the evidence is absent; the evidence-gathering requirement mitigates this.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question uses an undefined qualification such as 'eligible', do not map it to coded status values unless the schema evidence or column meaning explicitly provides that mapping; apply only filters directly supported by the question and evidence.",
+      "evidence": "Question asks for accounts in Prague eligible for loans; evidence only defines A3 as region. Predicted query added l.status IN ('A','C') without any evidence mapping 'eligible' to loan status, changing the result from the reference count of all Prague accounts with loans (84) to 77.",
+      "likely_benefit": "Avoids spurious filters that exclude rows the question intended to count.",
+      "generality": "high",
+      "finding_id": "batch_001-F001",
+      "batch_id": "batch_001",
+      "causal_link": "The current prompt prohibits inferring eligibility from domain assumptions, yet the model still introduced a status filter; strengthening the instruction should reduce this recurring failure.",
+      "preservation_constraint": "Continue requiring evidence-backed interpretation of undefined eligibility terms.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.8
+    },
+    {
+      "preserve_behavior": "Using amount when wording says amount; using balance only when explicitly requested.",
+      "supporting_case_ids": [
+        14
+      ],
+      "confidence": 0.9,
+      "normalized_failure_mode": "Using balance as a proxy for amount when the question states amount",
+      "regression_risk": "Some questions may intend current balance for 'own'; the rule should defer to explicit evidence about column meaning.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When the question uses the word 'amount' (or 'money') and an amount column exists, filter or aggregate on the amount column; do not substitute a balance column unless the question explicitly asks for balance/current balance.",
+      "evidence": "Question: 'own an amount of money greater than 3000USD'; predicted selected the latest trans.balance > 3000, while reference selected rows where trans.amount > 3000. Predicted returned 3556 accounts vs reference 3591.",
+      "likely_benefit": "Aligns money filters with the literal column named amount, avoiding result drift.",
+      "generality": "high",
+      "finding_id": "batch_001-F002",
+      "batch_id": "batch_001",
+      "causal_link": "Predicted chose balance even though get_column_meaning showed both amount and balance; the existing amount-vs-balance prompt rule was not applied.",
+      "preservation_constraint": "Keep the amount/balance distinction tied to wording and documented column meanings.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.85
+    },
+    {
+      "preserve_behavior": "Returning exactly the requested account fields while using client tables only when client-level filters or outputs are required.",
+      "supporting_case_ids": [
+        32
+      ],
+      "confidence": 0.85,
+      "normalized_failure_mode": "Adding unrequested client identity/output columns when the question asks for account attributes",
+      "regression_risk": "If a question truly asks 'who are the account holders', it may need client IDs; the rule should parse requested output fields to decide.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Return only the fields named in the question; do not add identity columns or join tables whose attributes are not requested, even when the natural-language subject suggests a person.",
+      "evidence": "Question asks for account ID and frequency for account holders in east Bohemia; predicted joined client/disp and returned client_id, account_id, frequency, while reference returned only account_id and frequency. Same row count (364) but result shape mismatched.",
+      "likely_benefit": "Prevents extra columns and unnecessary joins that change result shape.",
+      "generality": "high",
+      "finding_id": "batch_001-F003",
+      "batch_id": "batch_001",
+      "causal_link": "The model over-applied the 'account holder' evidence by adding client_id output and an owner join, while the requested output stayed account-level.",
+      "preservation_constraint": "Keep exact output-shape matching as a hard requirement.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.8
+    },
+    {
+      "preserve_behavior": "Using documented column meanings and question wording to pick the exact requested field.",
+      "supporting_case_ids": [
+        45
+      ],
+      "confidence": 0.75,
+      "normalized_failure_mode": "Misinterpreting a requested output attribute as a different semantic level",
+      "regression_risk": "Could make the model too conservative about aliases; some questions intentionally ask for a region. The rule should rely on evidence, not reference schema.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Map requested output attributes to columns using column meanings; if a requested term like 'branch location' is ambiguous, prefer the identifier/location column documented for that entity over a broader category column.",
+      "evidence": "Question asks for branch location and district name; predicted returned A3 (region) aliased as branch_location and A2, while reference returned district_id and A2. Row count matched but output columns mismatched.",
+      "likely_benefit": "Avoids returning region/aggregate labels where an entity identifier is expected.",
+      "generality": "medium",
+      "finding_id": "batch_001-F004",
+      "batch_id": "batch_001",
+      "causal_link": "The model selected A3 because its meaning was 'region', but the requested 'branch location' corresponded to the district identifier/name in the reference; output column mismatch followed.",
+      "preservation_constraint": "Always confirm the semantic level of requested output attributes with column meanings.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.7
+    },
+    {
+      "preserve_behavior": "Using the disposition grain implied by the client-account relationship rather than a blanket prohibition or requirement.",
+      "supporting_case_ids": [
+        81
+      ],
+      "confidence": 0.8,
+      "normalized_failure_mode": "Omitting disposition-type grain needed for client-linked loan aggregation",
+      "regression_risk": "Could over-restrict if the question intends all clients with any disposition; evidence and the requested output grain should decide.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When filtering or aggregating by a person linked to an account, use the relationship-type grain that the schema defines for ownership of the account, and do not omit it solely because the word 'owner' is absent.",
+      "evidence": "Question asks for growth rate of loan amounts for a male client; reference restricts the client-account relationship to the ownership type, while predicted omitted that filter and produced 25.36% vs the reference value. The prompt's blanket rule against adding an ownership filter unless 'owner' is explicit suppressed the necessary grain.",
+      "likely_benefit": "Avoids attributing loans to non-owner disposents and reduces fan-out for client-linked aggregates.",
+      "generality": "medium",
+      "finding_id": "batch_001-F005",
+      "batch_id": "batch_001",
+      "causal_link": "The current prompt explicitly says not to add an ownership disposition filter unless the question mentions owner, and the predicted query followed that rule by omitting it, causing a mismatch against the reference that includes it.",
+      "preservation_constraint": "Allow relationship-type filters when the question links a person to an account for person-level aggregation.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.85
+    },
+    {
+      "preserve_behavior": "Returning one value per requested category when categories are enumerated.",
+      "supporting_case_ids": [
+        84
+      ],
+      "confidence": 0.9,
+      "normalized_failure_mode": "Collapsing multiple requested per-category counts into one total",
+      "regression_risk": "If the question says 'how many X and Y in total', a single total is correct; the rule should honor explicit total wording.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question asks for counts of multiple named categories (X and Y), return one scalar per category (separate columns or clearly per-category values), not a single total across categories.",
+      "evidence": "Question: 'How many owner and disponent dispositions are there' expects one count per disposition type; predicted returned a single COUNT(*) for both types (13), while reference returned two sums (10 OWNER, 3 DISPONENT).",
+      "likely_benefit": "Produces the multi-value answer shape that question wording requires.",
+      "generality": "high",
+      "finding_id": "batch_001-F006",
+      "batch_id": "batch_001",
+      "causal_link": "Predicted aggregated both categories into one count despite the prompt's multi-count rule; reinforcement is needed.",
+      "preservation_constraint": "Keep multi-count questions as one column per requested value unless the question explicitly asks for a grand total.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.85
+    },
+    {
+      "preserve_behavior": "Previous behavior selected only the two attributes explicitly requested by the question, avoiding extra identifiers.",
+      "supporting_case_ids": [
+        32
+      ],
+      "confidence": 0.7,
+      "normalized_failure_mode": "extra related-entity identifier added to a list-style output",
+      "regression_risk": "May under-report if a question truly wants both the entity identifier and the listed attributes, but explicit wording should determine that case.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question explicitly lists the attributes to output, those attributes are the sole required columns; a who/what phrase alone does not add the identifier of a related entity unless the question explicitly asks for it. Resolve conflicts between entity-label rules and explicit list requests in favor of the explicit list.",
+      "evidence": "After the prompt revision, the same question that previously returned only the requested account identifier and frequency now also returns the client identifier because the model interpreted 'accounts holders' as a who-entity. The row count remained identical, but the extra output column caused result_mismatch.",
+      "likely_benefit": "Prevents extra-column mismatches in list-style questions that mention people or entities while also naming concrete output fields.",
+      "generality": "high",
+      "finding_id": "batch_002-F001",
+      "batch_id": "batch_002",
+      "causal_link": "The new instruction emphasizing that who/what questions return an entity label/id is associated with the model adding a related-entity identifier despite the explicit request for specific output attributes.",
+      "preservation_constraint": "Future edits must preserve the requirement that explicitly listed output attributes override any default entity-label behavior.",
+      "transition_class": "regression",
+      "causal_confidence": 0.6
+    },
+    {
+      "preserve_behavior": "Previous behavior returned the entity identifier for the ambiguous 'branch location' output in this question.",
+      "supporting_case_ids": [
+        45
+      ],
+      "confidence": 0.65,
+      "normalized_failure_mode": "semantic substitution of a category attribute for an entity identifier in output",
+      "regression_risk": "Could prevent legitimate use of a category column when the reference actually expects one, so the rule must yield to explicit evidence.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When an output label is ambiguous, prefer the entity's own identifier or name over broader category or region attributes unless the question or evidence explicitly maps the label to that category. Use column meanings to guide filters and coded-value interpretation, not to change the entity level of the requested output.",
+      "evidence": "After the prompt revision, the model selected a regional/location column as 'branch location' instead of the district identifier used by the reference. The model had explored column meanings and chose a semantically plausible category column, while the previous version returned the entity identifier; the row count matched but the column values differed.",
+      "likely_benefit": "Prevents selecting semantically plausible but reference-incompatible output columns for ambiguous labels.",
+      "generality": "high",
+      "finding_id": "batch_002-F002",
+      "batch_id": "batch_002",
+      "causal_link": "The new instruction to let column meanings and question wording determine semantics is associated with the model substituting a location/region column for the district identifier.",
+      "preservation_constraint": "Future edits must keep the entity identifier as the default for ambiguous output labels unless evidence explicitly names another column.",
+      "transition_class": "regression",
+      "causal_confidence": 0.55
+    },
+    {
+      "preserve_behavior": "Count questions always end with an aggregate expression, never a bare lookup.",
+      "supporting_case_ids": [
+        78
+      ],
+      "confidence": 0.95,
+      "normalized_failure_mode": "Count question answered with a filter lookup instead of an aggregate",
+      "regression_risk": "Low: the rule is scoped to count questions and does not affect list/entity questions.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question asks for a count or quantity, the final SQL must be an aggregate such as COUNT(*) or SUM(boolean); queries that only retrieve a filter value or label are invalid final answers.",
+      "evidence": "Under v1, the agent answered 'How many accounts are from Jesenik district?' with a SELECT DISTINCT district name (a lookup during exploration) and failed; under v2 it produced a COUNT query and matched. The v2 prompt added the rule that count questions must return COUNT/SUM(boolean) directly and never a filter-value lookup.",
+      "likely_benefit": "Prevents a common failure where the agent returns a discovered lookup value instead of computing the requested count.",
+      "generality": "high",
+      "finding_id": "batch_003-F001",
+      "batch_id": "batch_003",
+      "causal_link": "Observed association: after v2 added the 'never return a filter lookup' rule, case 78 flipped from incorrect lookup to correct COUNT; causality is not proven by a single case.",
+      "preservation_constraint": "Future prompt edits must keep the instruction that count questions require aggregate queries and must not accept filter-value-only output.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.6
+    },
+    {
+      "preserve_behavior": "Non-amount percentage questions use row-count denominators/numerators.",
+      "supporting_case_ids": [
+        30
+      ],
+      "confidence": 0.95,
+      "normalized_failure_mode": "Row-percentage computed with amount-weighted sums",
+      "regression_risk": "Low: the rule explicitly permits amount-based shares when the question asks for them.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "For percentages of accounts/customers/rows, compute the share from row counts (or boolean sums); do not use SUM(amount) unless the question explicitly asks for an amount-based share, regardless of evidence wording about totals.",
+      "evidence": "In v1, a percentage-of-accounts question produced SUM(CASE ... THEN amount)/SUM(amount), an amount-weighted share, and failed; v2 produced SUM(boolean)/COUNT(*), a row share, and matched. The v2 prompt added the rule to count rows for account/row percentages even when evidence mentions amount totals.",
+      "likely_benefit": "Avoids systematic wrong answers on percentage-of-entities questions, especially when evidence text is misleading.",
+      "generality": "high",
+      "finding_id": "batch_003-F002",
+      "batch_id": "batch_003",
+      "causal_link": "Observed association: v2's explicit row-count rule coincided with case 30 changing from amount-weighted to row-count; not a controlled experiment.",
+      "preservation_constraint": "Future edits must preserve row-count computation for account/row percentages, regardless of evidence text about amounts.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.6
+    },
+    {
+      "preserve_behavior": "Client-account links use any disposition type unless owner is explicitly stated.",
+      "supporting_case_ids": [
+        40,
+        44
+      ],
+      "confidence": 0.9,
+      "normalized_failure_mode": "Adding ownership/disposition filter when not explicitly requested",
+      "regression_risk": "Medium: if a question explicitly asks for owners, the model must still apply the owner filter; the rule's exception must be preserved. Also, some datasets may define account holders differently; but in this schema the reference uses all dispositions.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When joining clients to accounts, do not restrict to an ownership disposition unless the question explicitly mentions the owner role; words like client, borrower, and account holder do not imply owner.",
+      "evidence": "In v1, queries for female account holders and male borrowers added an 'owner' disposition filter and failed; v2 removed the filter (and used all dispositions) and matched. The v2 prompt added the guide that client, borrower, and account holder are not synonyms for owner and that owner filters should be added only when the question explicitly mentions owner.",
+      "likely_benefit": "Prevents under-counting due to overly restrictive ownership filters in client-account questions.",
+      "generality": "high",
+      "finding_id": "batch_003-F003",
+      "batch_id": "batch_003",
+      "causal_link": "Observed association: both cases 40 and 44 flipped from incorrect (with owner filter) to correct (without) after v2 added the ownership wording rule; causality inferred from alignment of prompt change and behavior change, not proven.",
+      "preservation_constraint": "Future edits must keep the 'do not filter owner unless explicitly mentioned' rule and the list of non-synonyms (client/borrower/account-holder).",
+      "transition_class": "recovery",
+      "causal_confidence": 0.65
+    },
+    {
+      "preserve_behavior": "Entity-only output for identification questions.",
+      "supporting_case_ids": [
+        68,
+        75
+      ],
+      "confidence": 0.95,
+      "normalized_failure_mode": "Entity-identification query outputs extra columns beyond the requested entity",
+      "regression_risk": "Low if scoped to entity-identification questions; list questions can still output multiple attributes.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "For which/who/what questions, the SELECT list must contain only the entity label/ID the question asks for; computed values used for ordering (e.g., counts, amounts) must stay out of the output.",
+      "evidence": "In v1, 'Who is the owner...' returned multiple columns and 'Which district...' returned the district plus its count; both failed on result shape. In v2, both returned only the requested entity (client_id, district name) and matched. The v2 prompt added that which/who/what answers must return exactly the entity label/id with no counts or join columns.",
+      "likely_benefit": "Reduces result-shape mismatches where the model includes helper columns.",
+      "generality": "high",
+      "finding_id": "batch_003-F004",
+      "batch_id": "batch_003",
+      "causal_link": "Observed association: cases 68 and 75 changed from extra-column failures to entity-only successes after v2 added the entity-only selection rule.",
+      "preservation_constraint": "Future edits must preserve the requirement that which/who/what queries output only the requested entity, with no accompanying count/ID/ranking columns.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.6
+    },
+    {
+      "preserve_behavior": "Use stored frequency for 'how often' phrasing; explicit event-count requests use COUNT.",
+      "supporting_case_ids": [
+        85
+      ],
+      "confidence": 0.9,
+      "normalized_failure_mode": "Frequency question answered by counting events instead of using stored frequency",
+      "regression_risk": "Medium: if a question actually asks 'how many times', the model should count events; the exception in the rule must be retained.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question asks how often something occurs for an account, prefer the account's stored frequency attribute over counting event rows, unless the question explicitly asks for a count of events.",
+      "evidence": "In v1, for 'How often does account 3 request an account statement...' the agent tried to count transaction rows; in v2 it used the account's frequency attribute and matched. The v2 prompt added the guide to check account frequency for how-often questions unless a count of events is explicitly requested.",
+      "likely_benefit": "Maps 'how often' to the schema's frequency field and avoids wrong event-count queries.",
+      "generality": "medium",
+      "finding_id": "batch_003-F005",
+      "batch_id": "batch_003",
+      "causal_link": "Observed association: case 85 moved from trans-count to account-frequency after v2 added the frequency rule; single-case evidence, not causal proof.",
+      "preservation_constraint": "Future edits must keep the guidance that 'how often' maps to the stored frequency attribute, with an explicit-count exception.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.55
+    },
+    {
+      "preserve_behavior": "All-transactions/total questions sum all matching rows without implicit type filters.",
+      "supporting_case_ids": [
+        91
+      ],
+      "confidence": 0.95,
+      "normalized_failure_mode": "Total/all-transactions query filtered by an implicit transaction type",
+      "regression_risk": "Medium: if the question explicitly says 'withdrawals' or 'payments', the model should apply the type filter; the exception must be preserved. Also, the meaning of 'pay' may be ambiguous, but the reference treats it as all transactions.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question refers to all transactions or asks for a total amount, include every row matching the account/time filters; do not add a transaction-type restriction unless the question explicitly asks for a specific type (e.g., withdrawals or payments).",
+      "evidence": "In v1, 'how much did client 617 pay for all transactions in 1998' was answered with a type filter (withdrawals only) and failed; v2 summed all transaction rows for the client/year and matched. The v2 prompt added that 'all transactions' means all rows matching account/time filters and forbade adding a type filter unless explicitly asked.",
+      "likely_benefit": "Prevents dropping valid transactions and getting wrong totals.",
+      "generality": "high",
+      "finding_id": "batch_003-F006",
+      "batch_id": "batch_003",
+      "causal_link": "Observed association: case 91 changed from type-filtered incorrect sum to all-rows correct sum after v2 added the 'all transactions' rule.",
+      "preservation_constraint": "Future edits must preserve the definition of 'all transactions' as all rows satisfying the filters, with type filters only when explicitly requested.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.6
+    },
+    {
+      "preserve_behavior": "Entity counts over one-to-many joins use COUNT(DISTINCT entity_id).",
+      "supporting_case_ids": [
+        40
+      ],
+      "confidence": 0.7,
+      "normalized_failure_mode": "Entity counts inflated by one-to-many join fan-out",
+      "regression_risk": "Medium: for event/transaction counts, each row is an event and DISTINCT would undercount; the rule is for entity counts only.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When aggregating a count of entities over a join that can produce multiple rows per entity (one-to-many), use COUNT(DISTINCT entity identifier) to avoid inflating the count.",
+      "evidence": "In v1, counting female account holders joined client to disp and used COUNT(*), risking duplicates; v2 used COUNT(DISTINCT client_id) and matched. The v2 prompt added guidance to avoid fan-out when aggregating client-linked data.",
+      "likely_benefit": "Prevents double-counting in many-to-many client/account relationships.",
+      "generality": "medium",
+      "finding_id": "batch_003-F007",
+      "batch_id": "batch_003",
+      "causal_link": "Observed association: case 40's correct v2 query uses COUNT(DISTINCT client_id) after v2 discussed fan-out, but the case also involved removing an owner filter; association is weaker.",
+      "preservation_constraint": "Future edits must retain the fan-out avoidance principle for entity counts (e.g., COUNT(DISTINCT entity_id)) when joins can duplicate entities.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.45
+    }
+  ]
+}

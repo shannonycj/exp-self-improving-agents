@@ -1,0 +1,67 @@
+{
+  "schema_version": "candidate-regression-report-v1",
+  "trace_count": 77,
+  "erroneous_final_count": 22,
+  "candidate_regression_count": 7,
+  "candidate_regression_question_ids": [
+    2,
+    11,
+    18,
+    19,
+    23,
+    44,
+    59
+  ],
+  "cases": [
+    {
+      "question_id": 2,
+      "correct_execute_sql_indices": [
+        5
+      ],
+      "execute_sql_call_count": 10
+    },
+    {
+      "question_id": 11,
+      "correct_execute_sql_indices": [
+        3
+      ],
+      "execute_sql_call_count": 4
+    },
+    {
+      "question_id": 18,
+      "correct_execute_sql_indices": [
+        5
+      ],
+      "execute_sql_call_count": 6
+    },
+    {
+      "question_id": 19,
+      "correct_execute_sql_indices": [
+        3
+      ],
+      "execute_sql_call_count": 4
+    },
+    {
+      "question_id": 23,
+      "correct_execute_sql_indices": [
+        2
+      ],
+      "execute_sql_call_count": 3
+    },
+    {
+      "question_id": 44,
+      "correct_execute_sql_indices": [
+        1
+      ],
+      "execute_sql_call_count": 2
+    },
+    {
+      "question_id": 59,
+      "correct_execute_sql_indices": [
+        5
+      ],
+      "execute_sql_call_count": 6
+    }
+  ],
+  "trace_sha256": "1ce6c775f467feb01843633f7648de0b30298238dff4ecf4520d67cd766efd8c"
+}

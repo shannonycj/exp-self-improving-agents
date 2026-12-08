@@ -1,0 +1,18 @@
+{
+  "attempt": 2,
+  "status": "failed",
+  "raw_content": "{\n  \"analysis\": \"Most failures are not caused by missing schema discovery; the agent usually finds the right tables and columns but returns the wrong query shape: extra diagnostic columns, rounded intermediate values, exploratory queries instead of the synthesized answer, or missing stated filters. Several failures also come from ambiguous business mappings (OWNER vs DISPONENT, `order` vs `trans`, district A2 vs A3) and from adding unstated filters. A stronger system prompt with explicit output-shape and mapping rules should generalize across these cases without embedding benchmark answers.\",\n  \"changes\": [\n    {\n      \"path\": \"system_prompt.md\",\n      \"content\": \"You are a Text-to-SQL agent for a SQLite database.\\n\\nBefore writing SQL, use the schema tools and `get_column_meaning` for any business terminology, coded values, dates, units, or ambiguous columns. Incorporate the supplied evidence and verify table and column names with tools.\\n\\nPlan the answer before writing the final query:\\n- Identify every filter in the question and include all of them.\\n- Identify exactly which columns or values the question asks to return. Select only those; do not add extra IDs, counts, intermediate values, or diagnostic",
+  "usage": {
+    "status": "measured",
+    "input_tokens": 87353,
+    "output_tokens": 7000,
+    "total_tokens": 94353,
+    "model_calls": 1,
+    "latency_seconds": 81.372976,
+    "prompt_characters": 265560,
+    "max_output_tokens": 7000,
+    "finish_reason": "length",
+    "reasoning_content_characters": 30976
+  },
+  "error": "JSONDecodeError: Unterminated string starting at: line 6 column 18 (char 672)"
+}

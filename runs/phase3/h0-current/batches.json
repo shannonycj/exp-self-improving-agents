@@ -1,0 +1,16 @@
+{
+  "batches": [
+    {
+      "batch_id": "batch_001",
+      "evidence_class": "current_failure",
+      "question_ids": [
+        2,
+        14,
+        32,
+        45,
+        81,
+        84
+      ]
+    }
+  ]
+}

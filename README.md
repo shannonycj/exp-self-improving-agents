@@ -10,10 +10,11 @@ of four fixed database tools. The model weights, tool implementations, and SQL
 evaluator stay fixed. The improvement procedure is implemented by the experiment
 code; the agent does not rewrite that procedure itself.
 
-Code, tests, prompts, immutable harness snapshots, protocols, aggregate reports,
-and research notes are versioned here. Raw benchmark data, databases, execution
-traces, model responses, and credentials are local only. See the
-[migration record](docs/migration.md) for provenance and exclusions.
+Code, tests, prompts, immutable harness snapshots, protocols, reports, research
+notes, benchmark data, the SQLite database, and complete experiment evidence
+are versioned here. This includes agent traces, model responses, proposals, and
+run logs. Credentials remain local only. See the [asset inventory](docs/assets.md)
+for sizes and the [migration record](docs/migration.md) for provenance.
 
 ## Recorded findings and current status
 
@@ -61,11 +62,10 @@ Copy-Item config/.env.example config/.env
 `config/.env`. Never put a real key in the example file. Model-backed commands
 consume API credits.
 
-## Local benchmark prerequisites
+## Included benchmark and experiment evidence
 
-Obtain authorized BIRD inputs separately and restore the exact curated corpus
-from your local research archive. This repository does not distribute it or a
-script that recreates its original byte formatting.
+The exact curated corpus, database, and schema metadata are included in the
+repository, preserving their original bytes:
 
 ```text
 data/
@@ -79,11 +79,11 @@ only the corpus hash, ordered IDs, count, and database ID. Evaluation checks all
 of these before applying `--limit` or making a model call. A download of the full
 BIRD development set is not a replacement for the frozen curated file.
 
-Historical comparisons and Phase 1–3 commands additionally require their local
-`runs/<tag>/...` artifacts. Those paths in protocols identify private artifacts;
-they are not missing GitHub downloads. The [migration record](docs/migration.md)
-explains which original artifacts are needed and why harness snapshots alone
-cannot reconstruct the original trace history.
+The historical `runs/<tag>/...` artifacts are also included, along with selection
+records, reflection proposals, map/reducer responses, treatment manifests, and
+paired reports. A normal Git clone retrieves these files and the database; Git
+LFS is not required. See the [asset inventory](docs/assets.md) for sizes, hashes,
+and the reproduction boundary. Model-backed reruns still require your own key.
 
 ## Run, reflect, and compare
 
@@ -148,14 +148,16 @@ character, and cannot be version names such as `v2` or filesystem paths.
 | [docs/](docs/migration.md) | Migration provenance and the original research plan |
 | [study/](study/README.md) | Literature notes and the living textbook |
 | `tests/` | Offline regression tests |
-| `data/`, `runs/`, `config/.env` | Ignored local inputs, generated evidence, and secrets |
+| `data/`, `runs/` | Versioned benchmark inputs, database, and complete experiment evidence |
+| `config/.env` | Ignored local credentials |
 
 ## Publication rules
 
-- Publish code, generic prompts, protocols, synthetic test fixtures, and curated
-  summaries with counts, IDs, hashes, and measured usage.
-- Keep questions, reference answers, database contents, schema data, raw model
-  messages, traces, and credentials out of Git.
+- Publish experiment inputs and evidence alongside the code: benchmark questions,
+  reference SQL, schema metadata, database, agent traces, raw model responses,
+  proposals, reports, and logs. Keep archived evidence immutable.
+- Keep credentials out of Git. Scan new traces and logs for secrets before
+  publishing them; `config/.env` and real keys remain excluded.
 - Inspect staged changes before every push. Ignore rules do not remove files
   that are already tracked, and notebooks must have empty outputs.
 - Treat historical harnesses as experiment artifacts, not approved defaults.

@@ -1,0 +1,483 @@
+{
+  "findings": [
+    {
+      "recommended_rule": "When a natural-language predicate such as 'eligible' is not explicitly mapped to coded values by the column meaning or evidence, do not translate it into a filter on a status column; derive the predicate solely from the joins and entities named in the question and the supplied evidence.",
+      "preserve_behavior": "Use column meanings to resolve business terms, but do not invent eligibility mappings.",
+      "evidence": "The model looked up the coded loan-status column and filtered to statuses it judged as eligible, while the reference treats the eligibility question as requiring no status filter and counts all matching accounts with loans; result mismatch.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        2
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "May under-filter when a predicate is genuinely encoded by status; mitigate by requiring explicit mapping.",
+      "likely_benefit": "Prevents spurious domain-assumption filters that change count results.",
+      "normalized_failure_mode": "Status-code filter inserted for non-mapped eligibility predicate",
+      "finding_id": "batch_001-F001",
+      "batch_id": "batch_001",
+      "causal_link": "The system prompt already discourages domain-assumption filters, yet the model still used the status lookup to infer eligibility; reinforcing the need for explicit mappings is associated with avoiding this error.",
+      "preservation_constraint": "Keep the existing prohibition on adding filters not derivable from evidence or column meanings.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.7
+    },
+    {
+      "recommended_rule": "When the question phrases a predicate as an 'amount of money', apply it to the transaction amount column that matches that wording; use a running or latest-value balance column only if the question explicitly says balance/current balance or the column meaning identifies it as the intended quantity.",
+      "preserve_behavior": "Prefer the column whose name and semantics match the question wording.",
+      "evidence": "The question asks for accounts owning an amount of money greater than 3000; the model used each account's latest transaction balance, while the reference uses the transaction amount column directly; row sets differ.",
+      "confidence": 0.9,
+      "generality": "high",
+      "supporting_case_ids": [
+        14
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If a question genuinely asks for current balance, this rule could point to the wrong column; mitigate with explicit balance wording in the question.",
+      "likely_benefit": "Aligns monetary predicates with question wording and avoids latest-record derivations.",
+      "normalized_failure_mode": "Using running balance instead of transaction amount for money-amount predicate",
+      "finding_id": "batch_001-F002",
+      "batch_id": "batch_001",
+      "causal_link": "The prompt already says to prefer the amount column for money-moved/owned totals, but the model used a derived latest balance; the failure is associated with insufficiently enforced wording-to-column matching.",
+      "preservation_constraint": "Continue to prefer exact wording matches and only use derived/latest balance when explicitly requested.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.8
+    },
+    {
+      "recommended_rule": "Output exactly the attributes the question names. When the requested output is an account-level attribute, do not append person identifiers or join client/disposition tables unless the question asks for a person-level attribute or filter; resolve 'who' to the entity whose ID is explicitly requested.",
+      "preserve_behavior": "Return exactly the fields asked for; 'which/who/what' returns the requested entity label or id only.",
+      "evidence": "The question asks for account ID and statement frequency; the model added client_id and joined through disposition to client, causing an extra output column and result mismatch even though the row count matched.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        32
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Could omit required client joins for genuine holder questions; mitigate by distinguishing account-attribute output from person-attribute output.",
+      "likely_benefit": "Prevents extra columns and unnecessary joins that fail result-shape validation.",
+      "normalized_failure_mode": "Extra person identifier and disposition join for account-level list question",
+      "finding_id": "batch_001-F003",
+      "batch_id": "batch_001",
+      "causal_link": "The model interpreted 'accounts holders' as requiring a person entity despite the question requesting account_id and frequency; this is associated with the prompt's loose 'who' guidance.",
+      "preservation_constraint": "Keep, but clarify, the rule that account-list outputs should not include client identifiers unless explicitly requested.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.75
+    },
+    {
+      "recommended_rule": "Map requested output labels to the lowest-level entity identifier that the schema uses, such as a location or district id, rather than a higher-level grouping column, unless column meanings explicitly define the requested label as the grouping value.",
+      "preserve_behavior": "Use get_column_meaning and schema structure to resolve output terms; choose the entity-level identifier, not the grouping label.",
+      "evidence": "The question asks for branch location and district name; the model used the region grouping column as branch location, while the reference uses the district identifier plus district name.",
+      "confidence": 0.8,
+      "generality": "medium",
+      "supporting_case_ids": [
+        45
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "May require evidence to resolve ambiguous labels; if no id is requested, over-literal mapping could omit legitimate aliases.",
+      "likely_benefit": "Reduces substitution of region or grouping attributes for requested location identifiers.",
+      "normalized_failure_mode": "Higher-level grouping column used for branch location",
+      "finding_id": "batch_001-F004",
+      "batch_id": "batch_001",
+      "causal_link": "After exploring column meanings, the model selected a region grouping column instead of the district identifier for 'branch location'; this is associated with insufficient guidance on resolving location labels.",
+      "preservation_constraint": "When a requested label is ambiguous, validate the chosen output column against the entity level implied by the question.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.7
+    },
+    {
+      "recommended_rule": "When a client is related to loans through a disposition relationship, apply the disposition role that reflects the relationship the question implies, such as ownership for loan aggregates, even if the word 'owner' is absent; do not treat the absence of the word as a blanket prohibition on role filters.",
+      "preserve_behavior": "Pick the disposition grain the question implies and avoid fan-out when aggregating client-linked data.",
+      "evidence": "The reference aggregates loans for a male client and restricts to the ownership disposition role; the model omitted that role filter because the word owner was absent, yielding a different growth rate.",
+      "confidence": 0.8,
+      "generality": "high",
+      "supporting_case_ids": [
+        81
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "May reintroduce unsupported owner assumptions; mitigate by requiring the disposition column's documented roles to establish the relationship.",
+      "likely_benefit": "Prevents under-filtering or fan-out in client-linked aggregate queries.",
+      "normalized_failure_mode": "Absence of disposition role filter for client-linked loan aggregation",
+      "finding_id": "batch_001-F005",
+      "batch_id": "batch_001",
+      "causal_link": "The current prompt explicitly says 'client' is not a synonym for owner, and the model's omission of the ownership role is associated with that rule.",
+      "preservation_constraint": "Keep the general caution against assumed owner filters, but allow role filters when the question's client-to-loan relationship is established by disposition semantics.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.75
+    },
+    {
+      "recommended_rule": "If a single sentence asks for counts of multiple named categories, return one column per category, or one row with multiple values; do not collapse them into a single filtered count unless the question asks for the combined total.",
+      "preserve_behavior": "Return one value per requested category or count, not one row per category unless listing categories is requested.",
+      "evidence": "The question asks how many owner and disponent dispositions exist; the model returned one total count for either category, while the reference returns one column per category; result shape differs.",
+      "confidence": 0.9,
+      "generality": "high",
+      "supporting_case_ids": [
+        84
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If a question says 'X and Y' but intends a union total, this rule could over-split; mitigate by checking conjunction meaning and evidence.",
+      "likely_benefit": "Directly matches the prompt's existing multi-value rule and avoids result-shape mismatches.",
+      "normalized_failure_mode": "Combined count instead of separate counts for multi-category question",
+      "finding_id": "batch_001-F006",
+      "batch_id": "batch_001",
+      "causal_link": "The prompt already contains a one-column-per-requested-value rule, but the model returned a combined count; this is associated with insufficient enforcement or example coverage.",
+      "preservation_constraint": "Preserve and reinforce the one-column-per-requested-value behavior for multi-count questions.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.7
+    },
+    {
+      "recommended_rule": "When a question explicitly enumerates the output attributes (e.g., 'state X and Y'), the SELECT list must contain exactly those attributes; do not prepend or append an identifier for an entity mentioned only by role words such as 'holder', 'owner', or 'client' unless the question or evidence explicitly asks for that entity's identifier. Interpret 'who' as requesting the listed entity or label, not as license to introduce another id column.",
+      "preserve_behavior": "The v1 behavior of returning exactly the attributes named in the question when the question says to state those attributes, even when the question also uses role language.",
+      "evidence": "In v1 the model returned only the listed outputs (account_id and frequency) and matched the reference; in v2 the model added client_id, producing a result_mismatch even with the same row count. The v2 prompt introduced an explicit rule that which/who/what questions return exactly the entity label/id, and the model then inserted an extra client identifier alongside the listed attributes.",
+      "confidence": 0.75,
+      "generality": "high",
+      "supporting_case_ids": [
+        32
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "May under-answer questions that genuinely ask for a person/client identifier; evidence and column meaning must still be allowed to disambiguate.",
+      "likely_benefit": "Prevents extra identifier columns in list/state queries caused by over-interpreting who/what role words.",
+      "normalized_failure_mode": "Unrequested entity identifier added to explicitly listed output columns",
+      "finding_id": "batch_002-F001",
+      "batch_id": "batch_002",
+      "causal_link": "V2's added instruction to return exactly the entity label/id for which/who/what questions is associated with the model adding client_id to a query whose listed outputs were account_id and frequency; v1 without that instruction returned only the listed outputs.",
+      "preservation_constraint": "Future edits must keep the rule that explicitly listed output attributes are exhaustive; additions of entity IDs require explicit question support.",
+      "transition_class": "regression",
+      "causal_confidence": 0.6
+    },
+    {
+      "recommended_rule": "When an output attribute is an entity's 'location' or 'branch location', prefer the entity's own identifier/name unless column meaning or evidence explicitly identifies another column as the location to report. Do not treat a geographical/region column as the requested location solely because its meaning includes location; use column meanings to confirm, and when ambiguous default to the entity identifier.",
+      "preserve_behavior": "The v1 behavior of mapping an ambiguous 'branch location' request to the queried entity's identifier while still returning the requested name column.",
+      "evidence": "In v1 the model used the district identifier as branch_location and matched the reference; in v2 the same question produced a region-named column as branch_location, causing a result_mismatch. V2 changed guidance from preferring the column whose name matches the wording to letting column meanings and question wording determine semantics, and the model then chose a column whose meaning was location-related rather than the entity identifier.",
+      "confidence": 0.7,
+      "generality": "high",
+      "supporting_case_ids": [
+        45
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If the question genuinely asks for a region or location name, this default may select the wrong identifier; evidence/column meaning must remain an explicit override.",
+      "likely_benefit": "Avoids substituting a descriptive location/region column for the entity identifier that the reference semantics expect.",
+      "normalized_failure_mode": "Ambiguous location output resolved to a region column instead of the entity identifier",
+      "finding_id": "batch_002-F002",
+      "batch_id": "batch_002",
+      "causal_link": "The v2 shift from column-name matching to 'let column meanings determine semantics' is associated with selecting a region/location column after reading its meaning, whereas v1 selected the entity identifier for the same wording.",
+      "preservation_constraint": "Future edits must require that ambiguous location wording is resolved using evidence/reference semantics (entity identifier) rather than any descriptive column whose meaning happens to match the word 'location'.",
+      "transition_class": "regression",
+      "causal_confidence": 0.55
+    },
+    {
+      "recommended_rule": "When a percentage is requested for accounts, customers, or general rows, compute it by counting qualifying rows over the total row count (or SUM of boolean conditions); do not use SUM of an amount column unless the question explicitly asks for an amount-based share, even if the provided evidence mentions a total amount.",
+      "preserve_behavior": "Row-count-based percentage calculation for account/customer/row percentages.",
+      "evidence": "v1 predicted SQL used amount-weighted percentage for a percentage-of-accounts question, causing result mismatch; v2 used row-count percentage and matched. The v2 prompt added the rule to count rows for percentages of accounts/customers/rows rather than SUM(amount) unless an amount-based share is explicitly asked.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        30
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If the rule is removed or relaxed, the model may again use SUM(amount) for account/customer percentages and fail result comparison.",
+      "likely_benefit": "Eliminates a common class of percentage mismatches where amount-weighted shares are returned for row-count questions.",
+      "normalized_failure_mode": "Amount-weighted percentage for row-count percentage questions",
+      "finding_id": "batch_003-F001",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt addition of the row-count percentage rule coincided with the v2 SQL switching from SUM(amount) to COUNT(*) and achieving result_match on the same question.",
+      "preservation_constraint": "Future prompt edits must keep the instruction that percentages of entities/rows are computed by counting rows, not by summing amounts.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.7
+    },
+    {
+      "recommended_rule": "Do not add an owner/primary-account-type filter to client-account relationship links unless the question explicitly says owner. For terms like borrower, account holder, or client, include all relationship types and avoid fan-out by using DISTINCT counts or existence checks.",
+      "preserve_behavior": "Queries for borrowers/account-holders/clients do not add an owner-type filter; use DISTINCT or EXISTS to handle fan-out.",
+      "evidence": "v1 added an owner-type filter for questions about 'account holders' and 'borrowers', causing mismatches; v2 omitted the owner filter and used distinct/existence semantics, matching. The v2 prompt added the rule that owner filter only applies when the question explicitly uses 'owner'.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        40,
+        44
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Removing this rule could reintroduce owner filters on borrower/account-holder queries and break counts and averages.",
+      "likely_benefit": "Prevents spurious owner filters that exclude valid rows and cause count/aggregate mismatches.",
+      "normalized_failure_mode": "Applying owner-type filter to non-owner relationship terms",
+      "finding_id": "batch_003-F002",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt addition explicitly forbidding owner filters for non-owner terms coincided with both v2 queries omitting the filter and matching reference results.",
+      "preservation_constraint": "Future edits must preserve the distinction between explicit owner and other disposition roles; never filter on owner type unless the question says 'owner'.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.75
+    },
+    {
+      "recommended_rule": "For which/what/who questions and highest/lowest/oldest entity questions, select only the entity identifier or label; order and LIMIT as needed for extreme questions, but output no counts, amounts, ranks, join keys, or other secondary columns.",
+      "preserve_behavior": "Entity-identification queries output only the requested entity label/id; extreme-entity queries use ORDER BY ... LIMIT with only the entity column.",
+      "evidence": "v1 queries for 'who is the owner' and 'which district' returned extra columns (amounts, counts, ids) alongside the entity, causing mismatches; v2 queries returned only the requested entity and matched. The v2 prompt added rules that which/what/who and extreme-entity queries select only the requested entity.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        68,
+        75
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If this rule is dropped, the model may revert to returning counts or extra values alongside the entity, failing exact result comparison.",
+      "likely_benefit": "Ensures output shape matches the question for entity-identification queries, avoiding result_mismatch due to extra columns.",
+      "normalized_failure_mode": "Returning extra columns/values for which/who/top-entity questions",
+      "finding_id": "batch_003-F003",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt addition of exact-output rules coincided with v2 queries for these questions selecting only the requested entity and matching reference results.",
+      "preservation_constraint": "Future edits must keep the requirement that which/what/who and extreme-entity questions return only the entity label/id without auxiliary columns.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.75
+    },
+    {
+      "recommended_rule": "For count questions, return a COUNT(...) or SUM(boolean) aggregate of the entities being counted; never return a query that only retrieves a filter/lookup value such as a name or id from a column used for filtering.",
+      "preserve_behavior": "Count questions produce an aggregate COUNT/SUM(boolean), not a filter lookup.",
+      "evidence": "v1 answered a count question with a filter-value lookup (a district name), causing mismatch; v2 answered with COUNT(*), matching. The v2 prompt added the rule that count questions return COUNT/SUM(boolean) directly and never a filter lookup.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        78
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If the rule is removed, the model may again produce lookup queries for count questions, especially when the question mentions a specific filter value.",
+      "likely_benefit": "Prevents the common error of answering a count question with a list/name lookup, which always fails result comparison.",
+      "normalized_failure_mode": "Returning a filter-value lookup instead of a count",
+      "finding_id": "batch_003-F004",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt addition about count questions coincided with the v2 SQL changing from a name lookup to COUNT(*) and matching the reference.",
+      "preservation_constraint": "Future edits must preserve the directive that count questions are answered with COUNT/SUM(boolean) aggregates, not with queries that look up filter values.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.7
+    },
+    {
+      "recommended_rule": "For 'how often' questions about an account or customer, use the stated frequency attribute from the account record rather than counting event occurrences. When a question asks about a specific payment/debit total and its purpose, match the total against the payment-instruction amount and obtain the purpose from its purpose field, rather than filtering transactions by direction/type.",
+      "preserve_behavior": "Frequency uses the account frequency attribute; specific debit totals use payment-instruction amount and purpose field.",
+      "evidence": "v1 answered a frequency question by counting transaction occurrences and matched a debit total by transaction type/amount, causing mismatch; v2 used the account frequency attribute and matched the total from payment-instruction amount/purpose, matching. The v2 prompt added rules about using account frequency and preferring matching column names.",
+      "confidence": 0.75,
+      "generality": "medium",
+      "supporting_case_ids": [
+        85
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If these behaviors are not preserved, frequency questions may revert to counting events, and specific debit totals may be looked up in the wrong table or filtered by transaction type.",
+      "likely_benefit": "Correctly pairs frequency with the account attribute and matches payment totals to purpose, avoiding incorrect transaction-table filters.",
+      "normalized_failure_mode": "Wrong source for frequency and specific debit total",
+      "finding_id": "batch_003-F005",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt additions about frequency and column-name matching coincided with the v2 SQL switching to the account frequency attribute and payment-instruction amount/purpose and matching the reference.",
+      "preservation_constraint": "Future edits must keep the rule that account-frequency questions read the account's frequency attribute, and that specific payment totals are matched to payment-instruction amount/purpose rather than transaction type/amount.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.7
+    },
+    {
+      "recommended_rule": "When a question asks for 'all transactions' (or a total over all transactions) in a period, do not add a transaction-direction/type filter unless the question explicitly mentions withdrawals, payments, expenses, or another direction; filter the period using date range comparisons appropriate to the database, not string-prefix matching on a date column.",
+      "preserve_behavior": "'All transactions' totals include all rows matching time/account filters without direction filters; year filtering uses date range comparison.",
+      "evidence": "v1 summed only a transaction-direction type for 'all transactions in a year', causing mismatch; v2 summed all rows without direction filter and used a date range for the year, matching. The v2 prompt added that 'all transactions' means all rows and not to add a direction filter unless explicitly asked.",
+      "confidence": 0.8,
+      "generality": "medium",
+      "supporting_case_ids": [
+        91
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Removing this rule could cause the agent to filter 'all transactions' by a specific direction or use a fragile string-prefix year filter, producing wrong totals.",
+      "likely_benefit": "Prevents undercounting/overcounting totals by erroneously filtering transaction directions and avoids locale-format issues in date filtering.",
+      "normalized_failure_mode": "Adding transaction-direction filter for 'all transactions' and using string-prefix year filter",
+      "finding_id": "batch_003-F006",
+      "batch_id": "batch_003",
+      "causal_link": "The v1-to-v2 prompt addition explicitly saying 'All transactions' means all rows and not to add a direction filter coincided with the v2 SQL dropping the direction filter and using a date range, matching the reference.",
+      "preservation_constraint": "Future edits must preserve the definition of 'all transactions' as unfiltered by transaction direction, and require range-based year filtering.",
+      "transition_class": "recovery",
+      "causal_confidence": 0.75
+    },
+    {
+      "recommended_rule": "When a question uses an undefined eligibility term, do not map it to any status or category code unless a column meaning or supplied evidence explicitly defines that mapping; apply only the filters literally present in the question.",
+      "preserve_behavior": "Do not add hidden filters from domain assumptions.",
+      "evidence": "Both versions added an ungrounded status-code filter to the phrase 'eligible for loans' even though the reference only filters on region. The v2 prompt explicitly introduced a rule against domain-assumption filters, but the behavior persisted unchanged.",
+      "confidence": 0.7,
+      "generality": "high",
+      "supporting_case_ids": [
+        2
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If a database has a documented eligibility code, refusing to use it could under-filter; the rule must yield when evidence or column meanings explicitly define the mapping.",
+      "likely_benefit": "Prevents over-filtering count queries based on inferred business status and aligns results for eligibility questions without documented code mappings.",
+      "normalized_failure_mode": "Expanding an undefined eligibility predicate with a status-based default filter",
+      "finding_id": "batch_004-F001",
+      "batch_id": "batch_004",
+      "causal_link": "V2 added an explicit anti-domain-assumption instruction, but the agent still emitted the same status filter in both versions; this association indicates the instruction alone does not suppress the default inference under this wording.",
+      "preservation_constraint": "Future edits must keep the system from adding filters not grounded in the question, evidence, or column-meaning documentation.",
+      "transition_class": "persistent_failure",
+      "causal_confidence": 0.6
+    },
+    {
+      "recommended_rule": "When the question refers to money owned or moved by amount without explicitly saying current balance, filter on the documented transaction-amount column rather than a running-balance column; selecting the most recent balance is not a substitute.",
+      "preserve_behavior": "Prefer the column whose documented meaning matches the question's quantity wording.",
+      "evidence": "The reference filters on the transaction-amount column, while both predicted versions used the running-balance column; v1 used it directly and v2 used the latest balance per account. V2 strengthened the column-name matching rule, but the behavior persisted.",
+      "confidence": 0.7,
+      "generality": "high",
+      "supporting_case_ids": [
+        14
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "In schemas where the documented transaction-amount column is absent or semantically different, literal matching may misapply; column meanings should override.",
+      "likely_benefit": "Fixes account-set mismatch caused by applying a threshold to a running balance instead of the transaction-amount column.",
+      "normalized_failure_mode": "Choosing a running-balance column when the question asks for a monetary amount",
+      "finding_id": "batch_004-F002",
+      "batch_id": "batch_004",
+      "causal_link": "V2 strengthened column-name matching guidance, yet the model still substituted the running-balance column in both versions, showing the rule did not override a strong prior that 'own an amount' means balance.",
+      "preservation_constraint": "Future edits must ensure threshold conditions use the column whose documented meaning matches the question's quantity, not a semantically different running balance.",
+      "transition_class": "persistent_failure",
+      "causal_confidence": 0.6
+    },
+    {
+      "recommended_rule": "When aggregating values through a client-to-account relationship and one account can have multiple relationship rows, choose one representative relationship row per account (using the documented primary or ownership relationship) to prevent fan-out; do not treat this grain control as a domain-assumption filter.",
+      "preserve_behavior": "Avoid fan-out when aggregating through many-to-many relationship tables.",
+      "evidence": "The reference restricts to the ownership relationship row when aggregating loan amounts for a male client; both predicted versions omitted that restriction and double-counted because one account can have multiple relationship rows. V2 added guidance against adding ownership filters unless explicitly mentioned, leaving the fan-out unresolved.",
+      "confidence": 0.6,
+      "generality": "medium",
+      "supporting_case_ids": [
+        81
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If a question genuinely concerns all relationship types, restricting to the ownership relationship would undercount; the rule should require a documented basis for the representative row.",
+      "likely_benefit": "Produces numerically correct client-linked aggregates and avoids double counting in schemas with multiple disposition or relationship rows.",
+      "normalized_failure_mode": "Fan-out in client-filtered aggregates due to unresolved client-account relationship grain",
+      "finding_id": "batch_004-F003",
+      "batch_id": "batch_004",
+      "causal_link": "The v2 instruction to avoid ownership filters unless explicitly mentioned may have removed a necessary grain control; both versions over-counted the same way, indicating the unresolved gap is fan-out management, not whether the word owner appears.",
+      "preservation_constraint": "Future edits must preserve deduplication for client-account aggregates while still not adding arbitrary filters from domain assumptions.",
+      "transition_class": "persistent_failure",
+      "causal_confidence": 0.65
+    },
+    {
+      "recommended_rule": "When a question asks how many of each named category in a single sentence, return one row containing one column per named category using conditional counts, not a grouped row per category and not a single combined total, unless the wording explicitly asks for one total.",
+      "preserve_behavior": "One row, one column per requested count value when the question names multiple categories in one sentence.",
+      "evidence": "The reference returns one row with two count columns for 'how many owner and disponent dispositions'; v1 returned two grouped rows and v2 returned one combined total. V2 added a multi-count shape rule, but the model still did not produce the required single-row multi-column shape.",
+      "confidence": 0.75,
+      "generality": "high",
+      "supporting_case_ids": [
+        84
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Some phrasings of 'how many X and Y' may intend a combined total; the rule should respect explicit combined-total wording.",
+      "likely_benefit": "Correctly matches the expected result shape for multi-count questions and avoids ambiguous total-only output.",
+      "normalized_failure_mode": "Collapsing a multi-category count request into a single total or grouped rows",
+      "finding_id": "batch_004-F004",
+      "batch_id": "batch_004",
+      "causal_link": "V2 added a multi-count shape rule, yet predictions in both versions still deviated from the single-row multi-column shape; this association suggests the rule needs more concrete conditional-aggregation guidance.",
+      "preservation_constraint": "Future edits must preserve shape compliance for multi-count queries, requiring one row with separate columns.",
+      "transition_class": "persistent_failure",
+      "causal_confidence": 0.6
+    },
+    {
+      "recommended_rule": "Require the agent to resolve every coded value, date, unit, or ambiguous business term through the column-meaning tool before writing final SQL, and to let documented meanings plus supplied evidence determine filter values rather than domain assumptions.",
+      "preserve_behavior": "Agents always consult column meanings for opaque/coded columns and apply evidence mappings exactly in final filters.",
+      "evidence": "Across both harness versions, every correct query resolved coded or ambiguous terms (region name, gender code, salary column, card type, loan status, account frequency) through the column-meaning tool before finalizing filters, and applied evidence-specified codes exactly. v2 made this lookup more explicit and these cases remained result-match correct.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        1,
+        5,
+        65,
+        79,
+        104
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Removing or softening the lookup requirement may cause the model to infer codes from wording instead of schema evidence.",
+      "likely_benefit": "Prevents wrong code mappings and domain-assumption guesses for coded or ambiguous terms.",
+      "normalized_failure_mode": "coded or ambiguous values filtered without consulting column meanings or evidence",
+      "finding_id": "batch_005-F001",
+      "batch_id": "batch_005",
+      "causal_link": "v2 strengthened the column-meaning requirement and all sampled cases stayed correct; this is an observed association, not a proven cause.",
+      "preservation_constraint": "Future edits must keep the mandatory meaning-lookup step and the authority of documented meanings/evidence over domain assumptions.",
+      "transition_class": "stable_correct",
+      "causal_confidence": 0.65
+    },
+    {
+      "recommended_rule": "For any question asking for a single number (count, average, total), produce a direct aggregate query returning exactly one row and one column per requested value; never return a SELECT that only fetches a filter value or introduces extra grouping dimensions.",
+      "preserve_behavior": "All one-number questions return a single-row, single-column-per-value aggregate as the final answer.",
+      "evidence": "Count and average questions in both versions consistently produced a single aggregate value (COUNT(*) or AVG(amount)); no sampled case returned a filter-value lookup or grouped rows. v2 added explicit scalar-query guidance and the correct shape persisted.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        1,
+        5,
+        65,
+        104
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Without this rule, the model may emit exploratory/filter-value SELECTs or group by extra dimensions, changing row count and failing validation.",
+      "likely_benefit": "Keeps result shape aligned with the question and avoids false matches from lookup-only or over-grouped queries.",
+      "normalized_failure_mode": "one-number questions answered with non-scalar or lookup-only SQL",
+      "finding_id": "batch_005-F002",
+      "batch_id": "batch_005",
+      "causal_link": "v2 added explicit count/aggregate shape guidance; stable-correct cases remained correct, an observed association only.",
+      "preservation_constraint": "Future edits must preserve direct scalar aggregation for one-number questions.",
+      "transition_class": "stable_correct",
+      "causal_confidence": 0.6
+    },
+    {
+      "recommended_rule": "Select exactly the attributes the question asks for; for which/who/what/list questions return only the requested entity labels or ids, omitting counts, ranking values, and join columns; use DISTINCT only to eliminate duplicates introduced by required joins.",
+      "preserve_behavior": "Final SELECT lists contain only requested fields; list queries deduplicate entity ids when necessary.",
+      "evidence": "Entity/list questions selected only requested attributes in both versions: a district id, district and region, client ids, and an account id. v2's rule to select only requested fields and use DISTINCT to remove duplicates matched this behavior.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        17,
+        34,
+        79,
+        100
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If relaxed, the model may include extra identifiers or exploratory values, causing validation mismatches.",
+      "likely_benefit": "Prevents column-shape mismatches and duplicate-row false positives during strict result matching.",
+      "normalized_failure_mode": "extra output columns or join keys for entity/list questions",
+      "finding_id": "batch_005-F003",
+      "batch_id": "batch_005",
+      "causal_link": "v2 made field-selection rules more explicit; all sampled entity/list cases remained result-match, an observed association only.",
+      "preservation_constraint": "Future edits must retain exact-output projection and DISTINCT-for-duplicates behavior.",
+      "transition_class": "stable_correct",
+      "causal_confidence": 0.6
+    },
+    {
+      "recommended_rule": "Join only tables required by the question's filters or output fields; when a client-account relationship is needed, use the schema's relationship table, and select a relationship subtype only when evidence or column meanings explicitly define it.",
+      "preserve_behavior": "Final SQL uses a minimal join set and applies relationship filters only when evidence/column meaning defines them.",
+      "evidence": "Every correct query joined only tables required by filters/outputs. Client-card relationship was routed through the client-account relationship table, and a relationship-subtype filter was applied only when evidence explicitly mapped eligibility to that subtype (case 65), not from generic wording.",
+      "confidence": 0.75,
+      "generality": "high",
+      "supporting_case_ids": [
+        1,
+        5,
+        17,
+        34,
+        65,
+        79,
+        100,
+        104
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Over-joining or adding relationship-subtype filters without evidence can duplicate rows or drop valid rows.",
+      "likely_benefit": "Avoids fan-out and row-count inflation while still supporting correct many-to-many paths.",
+      "normalized_failure_mode": "unnecessary joins or wrong relationship subtype filters",
+      "finding_id": "batch_005-F004",
+      "batch_id": "batch_005",
+      "causal_link": "v2 added join-minimization and relationship-grain guidance; sampled cases remained correct, an observed association not proof.",
+      "preservation_constraint": "Future edits must keep the minimal-join principle and evidence-driven relationship filtering.",
+      "transition_class": "stable_correct",
+      "causal_confidence": 0.55
+    },
+    {
+      "recommended_rule": "When selecting an entity by an extreme value (min/max/earliest/latest), apply the complete population filters both in the outer query and in any extreme-value subquery, or use ORDER BY on the fully filtered population with LIMIT 1(n); return only the requested entity.",
+      "preserve_behavior": "The extreme entity is always computed within exactly the same filtered population as the question.",
+      "evidence": "Case 100 selected the lowest loan amount among loans with duration greater than 24 months and accounts opened before 1997. Both versions returned the correct single account_id, but the current SQL's MIN subquery omitted the account-date filter and still matched only because data was unique, which is fragile.",
+      "confidence": 0.7,
+      "generality": "high",
+      "supporting_case_ids": [
+        100
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "A subquery that omits outer filters can select an extreme from a broader set and become wrong if data changes.",
+      "likely_benefit": "Makes extreme-value queries robust across data distributions instead of correct by coincidence.",
+      "normalized_failure_mode": "extreme-entity selection with incomplete filter scope",
+      "finding_id": "batch_005-F005",
+      "batch_id": "batch_005",
+      "causal_link": "v2 added ORDER BY/LIMIT guidance for extreme questions; the case remained correct although v2 used a non-equivalent subquery, so the outcome is an observed association, not proof the rule caused it.",
+      "preservation_constraint": "Future edits must require extreme-value selection to be scoped to all question filters.",
+      "transition_class": "stable_correct",
+      "causal_confidence": 0.5
+    }
+  ]
+}

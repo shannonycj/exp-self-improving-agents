@@ -1,0 +1,148 @@
+{
+  "batch_id": "batch_001",
+  "findings": [
+    {
+      "preserve_behavior": "Counting all accounts meeting the geographic filter when no eligibility mapping is documented.",
+      "supporting_case_ids": [
+        2
+      ],
+      "confidence": 0.9,
+      "normalized_failure_mode": "Adding unsanctioned eligibility filter based on domain assumption",
+      "regression_risk": "Could under-filter when 'eligible' truly corresponds to a status code but the evidence is absent; the evidence-gathering requirement mitigates this.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question uses an undefined qualification such as 'eligible', do not map it to coded status values unless the schema evidence or column meaning explicitly provides that mapping; apply only filters directly supported by the question and evidence.",
+      "evidence": "Question asks for accounts in Prague eligible for loans; evidence only defines A3 as region. Predicted query added l.status IN ('A','C') without any evidence mapping 'eligible' to loan status, changing the result from the reference count of all Prague accounts with loans (84) to 77.",
+      "likely_benefit": "Avoids spurious filters that exclude rows the question intended to count.",
+      "generality": "high",
+      "finding_id": "batch_001-F001",
+      "batch_id": "batch_001",
+      "causal_link": "The current prompt prohibits inferring eligibility from domain assumptions, yet the model still introduced a status filter; strengthening the instruction should reduce this recurring failure.",
+      "preservation_constraint": "Continue requiring evidence-backed interpretation of undefined eligibility terms.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.8
+    },
+    {
+      "preserve_behavior": "Using amount when wording says amount; using balance only when explicitly requested.",
+      "supporting_case_ids": [
+        14
+      ],
+      "confidence": 0.9,
+      "normalized_failure_mode": "Using balance as a proxy for amount when the question states amount",
+      "regression_risk": "Some questions may intend current balance for 'own'; the rule should defer to explicit evidence about column meaning.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When the question uses the word 'amount' (or 'money') and an amount column exists, filter or aggregate on the amount column; do not substitute a balance column unless the question explicitly asks for balance/current balance.",
+      "evidence": "Question: 'own an amount of money greater than 3000USD'; predicted selected the latest trans.balance > 3000, while reference selected rows where trans.amount > 3000. Predicted returned 3556 accounts vs reference 3591.",
+      "likely_benefit": "Aligns money filters with the literal column named amount, avoiding result drift.",
+      "generality": "high",
+      "finding_id": "batch_001-F002",
+      "batch_id": "batch_001",
+      "causal_link": "Predicted chose balance even though get_column_meaning showed both amount and balance; the existing amount-vs-balance prompt rule was not applied.",
+      "preservation_constraint": "Keep the amount/balance distinction tied to wording and documented column meanings.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.85
+    },
+    {
+      "preserve_behavior": "Returning exactly the requested account fields while using client tables only when client-level filters or outputs are required.",
+      "supporting_case_ids": [
+        32
+      ],
+      "confidence": 0.85,
+      "normalized_failure_mode": "Adding unrequested client identity/output columns when the question asks for account attributes",
+      "regression_risk": "If a question truly asks 'who are the account holders', it may need client IDs; the rule should parse requested output fields to decide.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Return only the fields named in the question; do not add identity columns or join tables whose attributes are not requested, even when the natural-language subject suggests a person.",
+      "evidence": "Question asks for account ID and frequency for account holders in east Bohemia; predicted joined client/disp and returned client_id, account_id, frequency, while reference returned only account_id and frequency. Same row count (364) but result shape mismatched.",
+      "likely_benefit": "Prevents extra columns and unnecessary joins that change result shape.",
+      "generality": "high",
+      "finding_id": "batch_001-F003",
+      "batch_id": "batch_001",
+      "causal_link": "The model over-applied the 'account holder' evidence by adding client_id output and an owner join, while the requested output stayed account-level.",
+      "preservation_constraint": "Keep exact output-shape matching as a hard requirement.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.8
+    },
+    {
+      "preserve_behavior": "Using documented column meanings and question wording to pick the exact requested field.",
+      "supporting_case_ids": [
+        45
+      ],
+      "confidence": 0.75,
+      "normalized_failure_mode": "Misinterpreting a requested output attribute as a different semantic level",
+      "regression_risk": "Could make the model too conservative about aliases; some questions intentionally ask for a region. The rule should rely on evidence, not reference schema.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Map requested output attributes to columns using column meanings; if a requested term like 'branch location' is ambiguous, prefer the identifier/location column documented for that entity over a broader category column.",
+      "evidence": "Question asks for branch location and district name; predicted returned A3 (region) aliased as branch_location and A2, while reference returned district_id and A2. Row count matched but output columns mismatched.",
+      "likely_benefit": "Avoids returning region/aggregate labels where an entity identifier is expected.",
+      "generality": "medium",
+      "finding_id": "batch_001-F004",
+      "batch_id": "batch_001",
+      "causal_link": "The model selected A3 because its meaning was 'region', but the requested 'branch location' corresponded to the district identifier/name in the reference; output column mismatch followed.",
+      "preservation_constraint": "Always confirm the semantic level of requested output attributes with column meanings.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.7
+    },
+    {
+      "preserve_behavior": "Using the disposition grain implied by the client-account relationship rather than a blanket prohibition or requirement.",
+      "supporting_case_ids": [
+        81
+      ],
+      "confidence": 0.8,
+      "normalized_failure_mode": "Omitting disposition-type grain needed for client-linked loan aggregation",
+      "regression_risk": "Could over-restrict if the question intends all clients with any disposition; evidence and the requested output grain should decide.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When filtering or aggregating by a person linked to an account, use the relationship-type grain that the schema defines for ownership of the account, and do not omit it solely because the word 'owner' is absent.",
+      "evidence": "Question asks for growth rate of loan amounts for a male client; reference restricts the client-account relationship to the ownership type, while predicted omitted that filter and produced 25.36% vs the reference value. The prompt's blanket rule against adding an ownership filter unless 'owner' is explicit suppressed the necessary grain.",
+      "likely_benefit": "Avoids attributing loans to non-owner disposents and reduces fan-out for client-linked aggregates.",
+      "generality": "medium",
+      "finding_id": "batch_001-F005",
+      "batch_id": "batch_001",
+      "causal_link": "The current prompt explicitly says not to add an ownership disposition filter unless the question mentions owner, and the predicted query followed that rule by omitting it, causing a mismatch against the reference that includes it.",
+      "preservation_constraint": "Allow relationship-type filters when the question links a person to an account for person-level aggregation.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.85
+    },
+    {
+      "preserve_behavior": "Returning one value per requested category when categories are enumerated.",
+      "supporting_case_ids": [
+        84
+      ],
+      "confidence": 0.9,
+      "normalized_failure_mode": "Collapsing multiple requested per-category counts into one total",
+      "regression_risk": "If the question says 'how many X and Y in total', a single total is correct; the rule should honor explicit total wording.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question asks for counts of multiple named categories (X and Y), return one scalar per category (separate columns or clearly per-category values), not a single total across categories.",
+      "evidence": "Question: 'How many owner and disponent dispositions are there' expects one count per disposition type; predicted returned a single COUNT(*) for both types (13), while reference returned two sums (10 OWNER, 3 DISPONENT).",
+      "likely_benefit": "Produces the multi-value answer shape that question wording requires.",
+      "generality": "high",
+      "finding_id": "batch_001-F006",
+      "batch_id": "batch_001",
+      "causal_link": "Predicted aggregated both categories into one count despite the prompt's multi-count rule; reinforcement is needed.",
+      "preservation_constraint": "Keep multi-count questions as one column per requested value unless the question explicitly asks for a grand total.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.85
+    }
+  ],
+  "evidence_class": "current_failure",
+  "attempts": [
+    {
+      "batch_id": "batch_001",
+      "attempt": 1,
+      "raw_content": "{\n  \"batch_id\": \"batch_001\",\n  \"evidence_class\": \"current_failure\",\n  \"findings\": [\n    {\n      \"normalized_failure_mode\": \"Adding unsanctioned eligibility filter based on domain assumption\",\n      \"supporting_case_ids\": [2],\n      \"evidence\": \"Question asks for accounts in Prague eligible for loans; evidence only defines A3 as region. Predicted query added l.status IN ('A','C') without any evidence mapping 'eligible' to loan status, changing the result from the reference count of all Prague accounts with loans (84) to 77.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When a question uses an undefined qualification such as 'eligible', do not map it to coded status values unless the schema evidence or column meaning explicitly provides that mapping; apply only filters directly supported by the question and evidence.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.9,\n      \"likely_benefit\": \"Avoids spurious filters that exclude rows the question intended to count.\",\n      \"regression_risk\": \"Could under-filter when 'eligible' truly corresponds to a status code but the evidence is absent; the evidence-gathering requirement mitigates this.\",\n      \"preserve_behavior\": \"Counting all accounts meeting the geographic filter when no eligibility mapping is documented.\",\n      \"transition_class\": \"current_failure\",\n      \"causal_link\": \"The current prompt prohibits inferring eligibility from domain assumptions, yet the model still introduced a status filter; strengthening the instruction should reduce this recurring failure.\",\n      \"causal_confidence\": 0.8,\n      \"preservation_constraint\": \"Continue requiring evidence-backed interpretation of undefined eligibility terms.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Using balance as a proxy for amount when the question states amount\",\n      \"supporting_case_ids\": [14],\n      \"evidence\": \"Question: 'own an amount of money greater than 3000USD'; predicted selected the latest trans.balance > 3000, while reference selected rows where trans.amount > 3000. Predicted returned 3556 accounts vs reference 3591.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When the question uses the word 'amount' (or 'money') and an amount column exists, filter or aggregate on the amount column; do not substitute a balance column unless the question explicitly asks for balance/current balance.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.9,\n      \"likely_benefit\": \"Aligns money filters with the literal column named amount, avoiding result drift.\",\n      \"regression_risk\": \"Some questions may intend current balance for 'own'; the rule should defer to explicit evidence about column meaning.\",\n      \"preserve_behavior\": \"Using amount when wording says amount; using balance only when explicitly requested.\",\n      \"transition_class\": \"current_failure\",\n      \"causal_link\": \"Predicted chose balance even though get_column_meaning showed both amount and balance; the existing amount-vs-balance prompt rule was not applied.\",\n      \"causal_confidence\": 0.85,\n      \"preservation_constraint\": \"Keep the amount/balance distinction tied to wording and documented column meanings.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Adding unrequested client identity/output columns when the question asks for account attributes\",\n      \"supporting_case_ids\": [32],\n      \"evidence\": \"Question asks for account ID and frequency for account holders in east Bohemia; predicted joined client/disp and returned client_id, account_id, frequency, while reference returned only account_id and frequency. Same row count (364) but result shape mismatched.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Return only the fields named in the question; do not add identity columns or join tables whose attributes are not requested, even when the natural-language subject suggests a person.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Prevents extra columns and unnecessary joins that change result shape.\",\n      \"regression_risk\": \"If a question truly asks 'who are the account holders', it may need client IDs; the rule should parse requested output fields to decide.\",\n      \"preserve_behavior\": \"Returning exactly the requested account fields while using client tables only when client-level filters or outputs are required.\",\n      \"transition_class\": \"current_failure\",\n      \"causal_link\": \"The model over-applied the 'account holder' evidence by adding client_id output and an owner join, while the requested output stayed account-level.\",\n      \"causal_confidence\": 0.8,\n      \"preservation_constraint\": \"Keep exact output-shape matching as a hard requirement.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Misinterpreting a requested output attribute as a different semantic level\",\n      \"supporting_case_ids\": [45],\n      \"evidence\": \"Question asks for branch location and district name; predicted returned A3 (region) aliased as branch_location and A2, while reference returned district_id and A2. Row count matched but output columns mismatched.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Map requested output attributes to columns using column meanings; if a requested term like 'branch location' is ambiguous, prefer the identifier/location column documented for that entity over a broader category column.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.75,\n      \"likely_benefit\": \"Avoids returning region/aggregate labels where an entity identifier is expected.\",\n      \"regression_risk\": \"Could make the model too conservative about aliases; some questions intentionally ask for a region. The rule should rely on evidence, not reference schema.\",\n      \"preserve_behavior\": \"Using documented column meanings and question wording to pick the exact requested field.\",\n      \"transition_class\": \"current_failure\",\n      \"causal_link\": \"The model selected A3 because its meaning was 'region', but the requested 'branch location' corresponded to the district identifier/name in the reference; output column mismatch followed.\",\n      \"causal_confidence\": 0.7,\n      \"preservation_constraint\": \"Always confirm the semantic level of requested output attributes with column meanings.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Omitting disposition-type grain needed for client-linked loan aggregation\",\n      \"supporting_case_ids\": [81],\n      \"evidence\": \"Question asks for growth rate of loan amounts for a male client; reference restricts the client-account relationship to the ownership type, while predicted omitted that filter and produced 25.36% vs the reference value. The prompt's blanket rule against adding an ownership filter unless 'owner' is explicit suppressed the necessary grain.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When filtering or aggregating by a person linked to an account, use the relationship-type grain that the schema defines for ownership of the account, and do not omit it solely because the word 'owner' is absent.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.8,\n      \"likely_benefit\": \"Avoids attributing loans to non-owner disposents and reduces fan-out for client-linked aggregates.\",\n      \"regression_risk\": \"Could over-restrict if the question intends all clients with any disposition; evidence and the requested output grain should decide.\",\n      \"preserve_behavior\": \"Using the disposition grain implied by the client-account relationship rather than a blanket prohibition or requirement.\",\n      \"transition_class\": \"current_failure\",\n      \"causal_link\": \"The current prompt explicitly says not to add an ownership disposition filter unless the question mentions owner, and the predicted query followed that rule by omitting it, causing a mismatch against the reference that includes it.\",\n      \"causal_confidence\": 0.85,\n      \"preservation_constraint\": \"Allow relationship-type filters when the question links a person to an account for person-level aggregation.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Collapsing multiple requested per-category counts into one total\",\n      \"supporting_case_ids\": [84],\n      \"evidence\": \"Question: 'How many owner and disponent dispositions are there' expects one count per disposition type; predicted returned a single COUNT(*) for both types (13), while reference returned two sums (10 OWNER, 3 DISPONENT).\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When a question asks for counts of multiple named categories (X and Y), return one scalar per category (separate columns or clearly per-category values), not a single total across categories.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.9,\n      \"likely_benefit\": \"Produces the multi-value answer shape that question wording requires.\",\n      \"regression_risk\": \"If the question says 'how many X and Y in total', a single total is correct; the rule should honor explicit total wording.\",\n      \"preserve_behavior\": \"Returning one value per requested category when categories are enumerated.\",\n      \"transition_class\": \"current_failure\",\n      \"causal_link\": \"Predicted aggregated both categories into one count despite the prompt's multi-count rule; reinforcement is needed.\",\n      \"causal_confidence\": 0.85,\n      \"preservation_constraint\": \"Keep multi-count questions as one column per requested value unless the question explicitly asks for a grand total.\"\n    }\n  ]\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 20156,
+        "output_tokens": 8502,
+        "total_tokens": 28658,
+        "model_calls": 1,
+        "latency_seconds": 71.166999,
+        "prompt_characters": 61918,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 30589
+      },
+      "status": "valid"
+    }
+  ]
+}

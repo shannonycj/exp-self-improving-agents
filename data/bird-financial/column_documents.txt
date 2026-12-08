@@ -1,0 +1,54 @@
+account.account_id | account id | unique identifier of account | primary key for account | integer id | examples 1 2 3 | find account, account id lookup | joins loan disp order trans via account_id | related district_id date frequency
+account.district_id | account district | location of branch | district where account is registered | integer id | examples 18 1 5 | accounts by region, branch location | joins district via district_id | related account_id client.district_id
+account.frequency | statement frequency | frequency of statements | "POPLATEK MESICNE" stands for monthly issuance, "POPLATEK TYDNE" for weekly, "POPLATEK PO OBRATU" after transaction | categorical text | examples POPLATEK MESICNE, POPLATEK TYDNE | statement frequency, monthly accounts | none | related account_id
+account.date | account creation date | date of account creation | when account was opened, in the form YYMMDD | date | examples 1995-03-24 | account opening date, new accounts over time | none | related account_id
+
+loan.loan_id | loan id | unique identifier of loan | primary key for loan | integer id | examples 4959 4961 | find loan, loan id lookup | none | related account_id amount duration payments status
+loan.account_id | loan account | account linked to loan | account that owns the loan | integer id | examples 2 19 25 | loans per account, customer loans | joins account via account_id | related loan_id amount duration
+loan.date | loan issue date | date of loan | when loan was granted | date | examples 1994-01-05 | loans by date, recent loans | none | related amount duration status
+loan.amount | loan amount | amount of loan | principal borrowed, unit: US dollar | numeric currency | examples 80952 30276 318480 | loan size, high value loans, loans in USD | none | related duration payments status
+loan.duration | loan duration | duration of loan | length of loan in months | integer months | examples 12 24 60 | loan term, long term loans | none | related amount payments
+loan.payments | monthly payment | monthly payments | installment amount per month, unit: month | numeric currency | examples 3373 2523 5308 | monthly installment, payment size | none | related amount duration
+loan.status | loan status | status of loan | A (finished, no problems), B (finished, not paid), C (running, OK), D (running, debt) | categorical text | examples A B C D | loan status, defaulted loans, contract status | none | related amount duration payments
+
+card.card_id | card id | unique identifier of card | primary key for card | integer id | examples 1 2 3 | find card, card id lookup | none | related disp_id type issued
+card.disp_id | card disposition | disposition linked to card | ownership relation to account | integer id | examples 9 19 41 | card owner, cards per client | joins disp via disp_id | related card_id type
+card.type | card type | type of card | card class: junior (junior class), classic (standard), gold (high-level) | categorical text | examples gold classic junior | gold cards, premium cards, card levels | none | related card_id
+card.issued | card issued date | date of issue | when card was issued, in the form YYMMDD | date | examples 1998-10-16 | cards issued over time | none | related type
+
+order.order_id | order id | unique identifier of order | primary key for payment order | integer id | examples 29401 29402 | find order, order id lookup | none | related account_id amount
+order.account_id | order account | account making payment | source account of transfer | integer id | examples 1 2 3 | payments per account | joins account via account_id | related amount account_to
+order.bank_to | recipient bank | bank of the recipient | destination bank of transfer | text | examples YZ ST QR | transfers by bank | none | related account_to
+order.account_to | recipient account | account of the recipient | destination account number, each bank has unique two-letter code | integer | examples 87144583 | transfer destination account | none | related bank_to
+order.amount | order amount | debited amount | payment amount transferred | numeric currency | examples 2452 3372 7266 | payment size, transfer amount | none | related account_id
+order.k_symbol | payment type | characterization of payment | purpose: POJISTNE (insurance), SIPO (household), LEASING (leasing), UVER (loan payment) | categorical text | examples SIPO UVER POJISTNE | bill payment, loan payment, insurance | none | related amount
+
+client.client_id | client id | unique identifier of client | primary key for customer | integer id | examples 1 2 3 | find client, customer id | joins disp via client_id | related gender birth_date
+client.gender | client gender | gender | gender of customer: F (female), M (male) | categorical text | examples M F | male female customers | none | related client_id
+client.birth_date | birth date | birth date | age of customer | date | examples 1970-12-13 | customer age, age groups | none | related gender
+client.district_id | client district | location of branch | district of client | integer id | examples 18 1 5 | customers by region | joins district via district_id | related account.district_id
+
+disp.disp_id | disposition id | unique identifier of disposition | link between client and account | integer id | examples 1 2 3 | find ownership relation | none | related client_id account_id
+disp.client_id | disposition client | client linked to account | customer owning or using account | integer id | examples 1 2 3 | accounts per client | joins client via client_id | related account_id
+disp.account_id | disposition account | account linked to client | account associated with client | integer id | examples 1 2 3 | clients per account | joins account via account_id | related client_id
+disp.type | disposition type | type of disposition | role: OWNER, USER, DISPONENT; owner can issue orders or apply for loans | categorical text | examples OWNER DISPONENT | account owner, authorized user | none | related client_id account_id
+
+district.district_id | district id | unique identifier of district | primary key for region | integer id | examples 1 2 3 | find district | joins account client via district_id | related A2 A3
+district.A2 | district name | district name | name of region | text | examples Prague Benesov | region name, district lookup | none | related A3
+district.A3 | region | region name | higher level region classification | text | examples Prague central Bohemia | region grouping | none | related A2
+district.A4 | population | number of inhabitants | population size | numeric | examples 1204953 88884 | population size, large regions | none | related A10
+district.A10 | urban ratio | ratio of urban inhabitants | urbanization level percentage | numeric | examples 100 46.7 | urban vs rural regions | none | related A4
+district.A11 | average salary | average salary | economic indicator income level | numeric | examples 12541 8507 | high income regions | none | related A12 A13
+district.A12 | unemployment 1995 | unemployment rate 1995 | economic condition | numeric percentage | examples 0.2 1.6 | unemployment rate | none | related A13
+district.A13 | unemployment 1996 | unemployment rate 1996 | economic condition | numeric percentage | examples 0.43 1.85 | unemployment trend | none | related A12
+
+trans.trans_id | transaction id | unique identifier of transaction | primary key for transaction | integer id | examples 1 5 6 | find transaction | none | related account_id amount
+trans.account_id | transaction account | account of transaction | account performing transaction | integer id | examples 1 2 3 | transactions per account | joins account via account_id | related amount balance
+trans.date | transaction date | date of transaction | when transaction occurred | date | examples 1995-03-24 | transactions over time | none | related amount
+trans.type | transaction type | credit or debit | PRIJEM (credit), VYDAJ (withdrawal) | categorical text | examples PRIJEM VYDAJ | income vs expense, credit vs withdrawal | none | related amount
+trans.operation | transaction method | mode of transaction | VYBER KARTOU (card), VKLAD (cash), PREVOD Z UCTU (bank collection), VYBER (cash), PREVOD NA UCET (remittance) | categorical text | examples VKLAD PREVOD | transaction method, deposit, transfer | none | related type
+trans.amount | transaction amount | amount of money | value of transaction, Unit: USD | numeric currency | examples 1000 3679 | transaction size, spending in USD | none | related balance
+trans.balance | account balance | balance after transaction | running account balance, Unit: USD | numeric currency | examples 1000 4679 | account balance, remaining money in USD | none | related amount
+trans.k_symbol | transaction purpose | characterization of transaction | purpose: POJISTNE (insurance), SLUZBY (statement), UROK (interest), SANKC. UROK (sanction), SIPO (household), DUCHOD (pension), UVER (loan) | categorical text | examples SIPO SLUZBY UVER | payment category, interest credited | none | related amount
+trans.bank | partner bank | bank of partner | counterparty bank, unique two-letter code | text | examples AB YZ | transfers by bank | none | related account
+trans.account | partner account | account of partner | counterparty account number | integer | examples 41403269 | transfer counterpart | none | related bank

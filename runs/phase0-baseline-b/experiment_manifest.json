@@ -1,0 +1,17 @@
+{
+  "schema_version": "experiment-manifest-v1",
+  "protocol_version": "phase0-v1",
+  "tag": "phase0-baseline-b",
+  "dataset_hash": "5572c7c7b2229684612d716194f16e135e8d4dc9e74102da224748574c0c24c1",
+  "evaluation_population": "all_77_fixed_questions",
+  "baseline_repeatability": {
+    "status": "measured_with_two_runs",
+    "report": "experiment_protocol/baseline_report.json",
+    "paired_report_sha256": "237cbb4195833b2be0cb44f11858f669bf6834c19f441c60421102a69733da4e"
+  },
+  "resource_regimes": {
+    "equal_budget": "matched call and approximate input/output token budgets",
+    "operational": "intended real method budget"
+  },
+  "artifact_naming": "runs/<tag>/v<N>/<artifact>; treatment_id=<tag>/v<N>"
+}

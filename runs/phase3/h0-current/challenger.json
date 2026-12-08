@@ -1,0 +1,8 @@
+{
+  "tag": "phase3-h0-current",
+  "incumbent": "phase3-bsl77-v2-source/v0",
+  "incumbent_harness_sha256": "72507a13d458bcec2d47282d94934d87004093b6921ba78b7482f4d87aeccbfe",
+  "proposal_sha256": "fed89f316a8035230579fd269d6df3f0b65e5e7122a351132219b43ec45f0a02",
+  "version": 1,
+  "effective_changes": true
+}

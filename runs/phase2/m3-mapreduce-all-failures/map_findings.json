@@ -1,0 +1,393 @@
+{
+  "findings": [
+    {
+      "normalized_failure_mode": "Final SQL regresses to an earlier exploratory query instead of the validated answer query",
+      "supporting_case_ids": [
+        91,
+        10
+      ],
+      "evidence": "Case 91 ran a correct SUM query for 1998 payments but the final SQL was 'SELECT * FROM disp WHERE client_id = 617'. Case 10 validated a weekly-filtered minimum-loan query but final SQL was a broad listing of all 1997 loans ordered by amount.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "After validating a candidate query with execute_sql, the final SQL block must contain exactly that validated query (or a semantically identical refactor). Do not restore an earlier exploratory query or a broader listing used only for inspection.",
+      "generality": "high",
+      "confidence": 0.9,
+      "likely_benefit": "Prevents correct intermediate results being abandoned at the final step.",
+      "regression_risk": "Low; only constrains the final submitted query, not the number or style of earlier tool calls.",
+      "preserve_behavior": "Multiple exploratory execute_sql calls and iterative repair remain allowed.",
+      "finding_id": "batch_001-F001",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Over-projection: final SELECT includes unrequested identifier/helper columns instead of the requested scalar",
+      "supporting_case_ids": [
+        28,
+        20,
+        38
+      ],
+      "evidence": "Case 28 asks for an increase rate but final SQL projects client_id, account_id, balance_start, balance_end, and rate. Case 20 asks for one amount but projects client_id, gender, trans_id, date, amount. Case 38 asks for a percentage but projects total_1993, decin_1993, percentage.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Project only the fields the user requested. When the answer is a single number, percentage, or aggregate, the final outer SELECT should contain only that expression; intermediate identifiers may appear in subqueries or CTEs but not in the final projection.",
+      "generality": "high",
+      "confidence": 0.95,
+      "likely_benefit": "Fixes scalar-answer questions that fail only because the result shape has extra columns.",
+      "regression_risk": "Minimal for exact-result evaluation; if a user explicitly wants a row, the rule still permits all requested columns.",
+      "preserve_behavior": "Exploratory queries may continue to select extra columns during debugging.",
+      "finding_id": "batch_001-F002",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Unnecessary rounding/formatting of final computed values",
+      "supporting_case_ids": [
+        28,
+        38
+      ],
+      "evidence": "Case 28 wraps the rate in ROUND(...,2) and case 38 wraps the percentage in ROUND(...,2); the expected results are the unrounded real values from the same arithmetic.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Do not round, truncate, or cast final computed values to a fixed decimal precision unless the question explicitly requests that precision. Return the natural result of the arithmetic expression.",
+      "generality": "high",
+      "confidence": 0.85,
+      "likely_benefit": "Avoids numeric mismatches on percentage/rate questions due to altered precision.",
+      "regression_risk": "If a future question explicitly asks for a rounded value, the model would need to honor that; this rule only prohibits unrequested rounding.",
+      "preserve_behavior": "Arithmetic expressions and validated execution remain unchanged.",
+      "finding_id": "batch_001-F003",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Substituting an aggregate count for requested row attributes",
+      "supporting_case_ids": [
+        88
+      ],
+      "evidence": "Case 88 asks for the amount of debt and payment status; the predicted SQL returns COUNT(loan_id) grouped by client/account/type and omits loan.amount and loan.status.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Use aggregate functions only when the question explicitly asks for a total, count, sum, or average. Otherwise return the underlying column values with ordinary joins and filters.",
+      "generality": "high",
+      "confidence": 0.9,
+      "likely_benefit": "Fixes questions about specific attributes being answered with a summary count.",
+      "regression_risk": "Low; genuinely aggregate questions still allow SUM/COUNT/AVG when requested.",
+      "preserve_behavior": "Valid use of aggregate functions for explicitly aggregate questions is preserved.",
+      "finding_id": "batch_001-F004",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Choosing a semantically adjacent column over the column literally named in the question",
+      "supporting_case_ids": [
+        14
+      ],
+      "evidence": "The question filters on 'amount of money'; the predicted SQL uses trans.balance > 3000 while the expected query uses trans.amount > 3000. Both columns have USD unit, but the column name and description match the question's noun.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When multiple candidate columns share a unit or domain, prefer the column whose name (or documented description) exactly matches the noun used in the question, e.g., 'amount' for amount. Do not decide based on unit alone.",
+      "generality": "medium",
+      "confidence": 0.75,
+      "likely_benefit": "Reduces ambiguity errors in monetary filters.",
+      "regression_risk": "If a gold query uses a synonym instead of the literal column name, strict lexical matching could mislead; the rule should be used as a tie-breaker after consulting column meanings.",
+      "preserve_behavior": "get_column_meaning remains the tool for coded values and unfamiliar terminology.",
+      "finding_id": "batch_001-F005",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Indirect join through ownership/account tables changes the counted entity",
+      "supporting_case_ids": [
+        59
+      ],
+      "evidence": "The question asks to count female clients in a region; the predicted SQL routes client->disp->account->district and counts distinct accounts, while the expected query counts clients directly via client.district_id joined to district.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Identify the entity whose rows are being counted or listed, then use the most direct foreign-key path from that entity to the lookup table. Do not route through intermediate relationship tables (e.g., disp/account) unless the question explicitly asks about the related entity.",
+      "generality": "medium",
+      "confidence": 0.7,
+      "likely_benefit": "Prevents entity-count mismatches when questions mention clients and regions.",
+      "regression_risk": "Could discourage legitimate joins for account-centric questions; the rule guards against this by requiring explicit ask about the related entity.",
+      "preserve_behavior": "Schema discovery and column-meaning lookup still determine where each attribute lives.",
+      "finding_id": "batch_001-F006",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Superlative questions missing LIMIT/top-N selection and required filters",
+      "supporting_case_ids": [
+        10
+      ],
+      "evidence": "Case 10 asks for the single account with the lowest approved amount among weekly-issuance accounts; the final SQL returns all 196 accounts with 1997 loans sorted by amount, omitting the weekly-issuance filter and LIMIT 1.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "For superlative or ordinal questions (lowest, highest, biggest, first, earliest, latest), the final query must select only the top-ranked row(s): apply all attribute filters, order by the stated attribute, and use LIMIT 1 or a correlated MIN/MAX subquery.",
+      "generality": "high",
+      "confidence": 0.85,
+      "likely_benefit": "Fixes top-N questions that return full sorted listings or omit constraints.",
+      "regression_risk": "If the question is plural or intentionally asks for all tied rows, LIMIT 1 could truncate results; rule should apply to singular superlative wording only.",
+      "preserve_behavior": "Queries for list-type questions that are not superlative remain unaffected.",
+      "finding_id": "batch_001-F007",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Final query not self-contained; hard-codes discovered literals",
+      "supporting_case_ids": [
+        18
+      ],
+      "evidence": "The final SQL used an account_id literal discovered during exploratory card/disp lookups instead of joining card → disp → account → trans, and returned five full rows instead of the single maximum amount.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "The final SQL must be fully self-contained: derive every filter and join from the schema and the question, and never embed literal key values observed in earlier exploratory results. When the question asks for the largest/smallest value of an attribute, return the single attribute value for the qualifying row, not all top rows.",
+      "generality": "high",
+      "confidence": 0.95,
+      "likely_benefit": "Prevents answers that are only valid for the current database snapshot and cannot be validated independently.",
+      "regression_risk": "Could discourage legitimate use of constants that appear directly in the question, such as date strings; the rule should apply only to values discovered from prior query results.",
+      "preserve_behavior": "Allow constants explicitly stated in the natural-language question and continue to allow exploratory tool calls for schema discovery.",
+      "finding_id": "batch_002-F001",
+      "batch_id": "batch_002"
+    },
+    {
+      "normalized_failure_mode": "Output projection exceeds requested attributes",
+      "supporting_case_ids": [
+        100,
+        11
+      ],
+      "evidence": "In both cases the predicted query identified the correct account but also returned joined columns such as account date, loan date, loan amount, and duration, while the question only asked to list the accounts; result comparison failed due to the extra columns.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question asks to list or identify entities, select only the requested identifier(s) and explicitly named attributes; do not add extra columns from joined tables.",
+      "generality": "high",
+      "confidence": 0.85,
+      "likely_benefit": "Reduces result-mismatch failures caused by result-shape differences even when the underlying row set is correct.",
+      "regression_risk": "Some evaluators or users may tolerate extra columns; strict projection could omit useful context if the request is ambiguous.",
+      "preserve_behavior": "Still allow selecting multiple columns when the question explicitly asks for them or when needed for a validated aggregate/group-by.",
+      "finding_id": "batch_002-F002",
+      "batch_id": "batch_002"
+    },
+    {
+      "normalized_failure_mode": "Aggregate COUNT used where row listing was requested",
+      "supporting_case_ids": [
+        32
+      ],
+      "evidence": "The question asked to state account IDs and statement frequencies, but the predicted query returned a single COUNT(*) row instead of the requested list of account rows.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "If the question asks to state, list, or return entities and their attributes, produce one result row per entity; do not wrap the query in COUNT(*) merely because exploration showed a count.",
+      "generality": "high",
+      "confidence": 0.95,
+      "likely_benefit": "Fixes a whole class of shape errors where the model confuses 'how many' with 'list'.",
+      "regression_risk": "Could discourage legitimate COUNT queries when 'how many' or 'number of' is explicitly asked.",
+      "preserve_behavior": "Keep using COUNT(*) for questions that explicitly ask 'how many' or 'number of'.",
+      "finding_id": "batch_002-F003",
+      "batch_id": "batch_002"
+    },
+    {
+      "normalized_failure_mode": "Comparison answered with compared values instead of selected label",
+      "supporting_case_ids": [
+        3
+      ],
+      "evidence": "The question asked which year has the higher average unemployment, but the predicted SQL returned both average values; the expected answer is the label of the winning year.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "For 'which ... has higher/larger' questions, return the label or name of the winning category, not the two compared raw values.",
+      "generality": "high",
+      "confidence": 0.9,
+      "likely_benefit": "Aligns the output with the question's requested answer and avoids label-versus-value mismatches.",
+      "regression_risk": "Could be wrong if the user actually wants the numeric values, but that is not the phrasing covered by the rule.",
+      "preserve_behavior": "Continue returning numeric values when the question asks for the value or amount itself.",
+      "finding_id": "batch_002-F004",
+      "batch_id": "batch_002"
+    },
+    {
+      "normalized_failure_mode": "Unrequested semantic filtering based on inferred domain meaning",
+      "supporting_case_ids": [
+        2
+      ],
+      "evidence": "The question asked how many accounts in a region are eligible for loans; the predicted query added a loan-status filter and counted accounts without loans, while the expected semantics simply counted accounts having a loan in that region.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Do not add predicates based on inferred business semantics such as eligibility or risk unless the question or provided evidence explicitly defines them; model requested relationships as joins and keep filters limited to conditions stated in the question.",
+      "generality": "high",
+      "confidence": 0.8,
+      "likely_benefit": "Prevents over-filtering and under-joining caused by domain assumptions not present in the question.",
+      "regression_risk": "Could suppress useful interpretation of coded statuses when evidence explicitly explains them; the rule only applies to inferred filters not stated or evidenced.",
+      "preserve_behavior": "Allow filters that come from the question, evidence, or get_column_meaning descriptions.",
+      "finding_id": "batch_002-F005",
+      "batch_id": "batch_002"
+    },
+    {
+      "normalized_failure_mode": "Unnecessary ROUND on final numeric answer",
+      "supporting_case_ids": [
+        29
+      ],
+      "evidence": "The predicted percentage used ROUND(...,2) while the expected numeric result preserved full precision, causing an exact value mismatch.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Do not apply ROUND to a final numeric result unless the question specifies a precision or output format; return the raw computed value by default.",
+      "generality": "medium",
+      "confidence": 0.8,
+      "likely_benefit": "Avoids precision mismatches in exact numeric comparisons.",
+      "regression_risk": "Some expected answers may intentionally be rounded; the rule should be conditional and preserve rounding when explicitly requested.",
+      "preserve_behavior": "Keep using ROUND when the question requests a specific number of decimal places or a formatted result.",
+      "finding_id": "batch_002-F006",
+      "batch_id": "batch_002"
+    },
+    {
+      "normalized_failure_mode": "Percentage computed over amount sum instead of entity count",
+      "supporting_case_ids": [
+        30
+      ],
+      "evidence": "The question asked for the percentage of accounts still running, but the predicted SQL used a SUM(amount) ratio; the expected answer used a COUNT of accounts satisfying the condition divided by total accounts.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When the question says 'percentage of X' where X is an entity such as accounts, divide the COUNT of X rows satisfying the condition by the total COUNT of X rows. When the question says 'percentage of amount/value', divide SUM of that amount. Match the noun following 'percentage of'.",
+      "generality": "high",
+      "confidence": 0.85,
+      "likely_benefit": "Fixes a common aggregation-type mismatch for percentage questions and makes the aggregation unit match the question wording.",
+      "regression_risk": "If evidence explicitly defines an amount-based formula that conflicts with the entity wording, the rule could override explicit evidence; it should defer to explicit evidence only when the evidence clearly redefines the requested metric.",
+      "preserve_behavior": "For phrases like 'percentage of loan amount', continue using SUM(amount)-based ratios.",
+      "finding_id": "batch_002-F007",
+      "batch_id": "batch_002"
+    },
+    {
+      "normalized_failure_mode": "extra_projected_columns",
+      "supporting_case_ids": [
+        76,
+        89,
+        81,
+        16,
+        17,
+        85,
+        58
+      ],
+      "evidence": "Final SELECT lists contain auxiliary columns (order_id, trans_id, account_id, gender, birth_date, disposition, count) not asked for by the question; reference SQL selects only the requested answer column(s). Row counts often match, so the mismatch is driven by the extra projected columns.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Before finalizing, ensure the SELECT list contains exactly the columns or expressions required by the question. Drop primary keys, foreign keys, dates, and descriptive fields unless explicitly requested. If the question asks for a single identifier or attribute, return one column; if it asks for two attributes, return two columns.",
+      "generality": "high",
+      "confidence": 0.95,
+      "likely_benefit": "Fixes most result_mismatch failures in this batch and prevents identical mismatches in future projections.",
+      "regression_risk": "If an evaluation schema ever expects extra context columns, this rule could omit them; current exact-match evaluation penalizes extra columns, so the rule is safe here.",
+      "preserve_behavior": "Exploratory execute_sql calls may still return wide result sets; only the final submitted SQL must be minimal.",
+      "finding_id": "batch_003-F001",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "total_amount_used_as_literal",
+      "supporting_case_ids": [
+        85
+      ],
+      "evidence": "Question says 'debiting 3539 in total'; predicted SQL filters `t.amount = 3539` on individual trans rows, while reference groups order rows and uses `HAVING SUM(amount) = 3539`.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When the question describes a total, sum, or aggregate amount ('in total', 'total amount', 'sum of'), model it as GROUP BY ... HAVING SUM(<amount_column>) = <value> (or a ratio of SUMs). Do not compare a single row's amount column to the stated total.",
+      "generality": "medium",
+      "confidence": 0.85,
+      "likely_benefit": "Correctly handles aggregate-condition questions where a stated total must be matched over grouped rows.",
+      "regression_risk": "Could over-aggregate if the number is intended as a per-item amount; apply only when wording clearly denotes a total over multiple rows.",
+      "preserve_behavior": "For questions about a specific single transaction amount, keep using equality on the amount column.",
+      "finding_id": "batch_003-F002",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "hardcoded_intermediate_literals",
+      "supporting_case_ids": [
+        16
+      ],
+      "evidence": "After an exploratory query revealed account_id=496, the final SQL used `WHERE account_id = 496` instead of joining trans/account with the original conditions (amount=840, date='1998-10-14').",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Final SQL must be a single self-contained query whose constants come only from the user question. Never copy IDs or values returned by exploratory execute_sql calls into the final query; express all filters through JOINs and conditions derived from the question.",
+      "generality": "medium",
+      "confidence": 0.8,
+      "likely_benefit": "Prevents fragile, data-dependent queries and ensures the final query remains valid independently of exploration order.",
+      "regression_risk": "Might discourage legitimate use of question-provided constants; the rule should permit literals that appear verbatim in the question.",
+      "preserve_behavior": "Literals explicitly given in the question (e.g., order id 32423) remain allowed.",
+      "finding_id": "batch_003-F003",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "ambiguous_k_symbol_table_selection",
+      "supporting_case_ids": [
+        85
+      ],
+      "evidence": "Prediction used trans for a question about the purpose of a total debit; reference used order, which is the table for recurring payment orders. Both tables expose k_symbol, so column meaning alone is ambiguous.",
+      "affected_path": "tools/get_column_meaning.md",
+      "recommended_rule": "When a column name (e.g., k_symbol) exists in multiple tables, call get_column_meaning for that column in each candidate table and choose the table whose documented semantics match the question (recurring/scheduled payment orders vs individual ledger transactions).",
+      "generality": "medium",
+      "confidence": 0.8,
+      "likely_benefit": "Resolves table-selection ambiguity for payment-purpose questions and similar multi-table coded columns.",
+      "regression_risk": "Could lead to the wrong table if the question's wording is not clearly recurring; rely on cues like 'total', 'order', 'debit' and compare returned meanings.",
+      "preserve_behavior": "Existing use of get_column_meaning for coded values, dates, and business terms remains.",
+      "finding_id": "batch_003-F004",
+      "batch_id": "batch_003"
+    },
+    {
+      "normalized_failure_mode": "extra_unrequested_columns_in_select",
+      "supporting_case_ids": [
+        68,
+        75,
+        60,
+        25,
+        45
+      ],
+      "evidence": "Predicted SQL returns the requested attribute plus extra identifiers, amounts, counts, or rates (e.g., client_id, loan_id, amount, district_id, frequency, date, num_accounts, unemployment_rate), while reference SQL returns only the fields named in the question. Execution succeeds but output columns mismatch, causing result_mismatch.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Return exactly the columns the question asks for. If the question names attributes, select only those attributes; do not append primary keys, foreign keys, amounts, counts, or derived values, and do not rename columns unless the question itself uses that name.",
+      "generality": "high",
+      "confidence": 0.92,
+      "likely_benefit": "Eliminates the most common result_mismatch cause in this batch across many questions.",
+      "regression_risk": "If a downstream evaluator or user expected supplementary identifiers, this could remove them, but the question text is the contract; extra columns can also create ambiguous or duplicate rows.",
+      "preserve_behavior": "Keep the joins, filters, grouping, and validation via execute_sql; only narrow the final SELECT list.",
+      "finding_id": "batch_004-F001",
+      "batch_id": "batch_004"
+    },
+    {
+      "normalized_failure_mode": "ambiguous_attribute_to_column_mapping",
+      "supporting_case_ids": [
+        36
+      ],
+      "evidence": "For a question asking for 'district', the predicted SQL selected the column documented as 'region' instead of the column documented as 'district name', even though get_column_meaning and supplied evidence explicitly distinguished the two concepts.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Map each real-world term in the question to exactly one column whose get_column_meaning description matches that term. When a table has separate columns for similar concepts (e.g., district name vs region), never use a column whose documented meaning is a different concept; rely on the description and examples, not on column position or code.",
+      "generality": "high",
+      "confidence": 0.8,
+      "likely_benefit": "Prevents selecting the wrong sibling column in tables with opaque coded columns.",
+      "regression_risk": "A strict description match may miss valid synonyms; examples in get_column_meaning should be used to confirm intent.",
+      "preserve_behavior": "Continue to call get_column_meaning and use supplied evidence; do not replace this with guessing from column names.",
+      "finding_id": "batch_004-F002",
+      "batch_id": "batch_004"
+    },
+    {
+      "normalized_failure_mode": "multiple_superlatives_as_ordered_top1",
+      "supporting_case_ids": [
+        101
+      ],
+      "evidence": "To find the female client who is oldest and has the lowest average salary, the predicted SQL required birth_date to equal the global min and A11 to equal the global min simultaneously, yielding empty/wrong results; the reference uses ORDER BY birth_date ASC, A11 ASC LIMIT 1.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question names a single entity that must be the most extreme on several attributes, construct one top-1 ordering: ORDER BY each superlative attribute in the order stated (ascending for oldest/least/lowest, descending for newest/most/highest) and LIMIT 1. Do not AND together separate global-extreme subqueries.",
+      "generality": "high",
+      "confidence": 0.9,
+      "likely_benefit": "Correctly answers multi-criterion 'most/oldest/least' questions that otherwise return no rows or the wrong row.",
+      "regression_risk": "If 'and' is intended as independent filtering rather than a combined ranking, this could pick a row that is not extreme in every attribute; the wording 'the client who is A and B' normally implies combined ranking.",
+      "preserve_behavior": "Keep non-extreme filters as WHERE conditions; only the superlative criteria participate in the top-1 ordering.",
+      "finding_id": "batch_004-F003",
+      "batch_id": "batch_004"
+    },
+    {
+      "normalized_failure_mode": "counts_by_category_shape",
+      "supporting_case_ids": [
+        84
+      ],
+      "evidence": "The question asks for the number of owner and disponent dispositions; the predicted query used GROUP BY type, returning two rows, while the reference returns one row with separate count columns. The row-count mismatch is flagged.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question asks 'how many X and Y' for explicitly named categories, return a single row with one column per category using conditional aggregation. Reserve GROUP BY row-per-category output for questions that explicitly ask for a breakdown such as 'per type' or 'by category'.",
+      "generality": "medium",
+      "confidence": 0.8,
+      "likely_benefit": "Matches the expected one-row shape for count questions with named categories.",
+      "regression_risk": "Some questions genuinely expect grouped rows even with named categories (e.g., 'how many per type'); apply this only when the question does not phrase a breakdown.",
+      "preserve_behavior": "Preserve the correctness of the underlying counts; only the result shape is adjusted.",
+      "finding_id": "batch_004-F004",
+      "batch_id": "batch_004"
+    },
+    {
+      "normalized_failure_mode": "failure_to_validate_output_shape_against_question",
+      "supporting_case_ids": [
+        68,
+        75,
+        60,
+        25,
+        45,
+        84,
+        101
+      ],
+      "evidence": "In multiple cases execute_sql reported success and returned rows, but the final SQL still contained extra columns, wrong column semantics, or wrong row layout. The agent treated runtime success as sufficient validation.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Before finalizing a query, map the result's columns and row shape back to the question: every requested attribute should appear once, and only requested attributes or groupings should appear. If the shape does not match the question, revise the SELECT list, ordering, or aggregation and re-execute.",
+      "generality": "high",
+      "confidence": 0.75,
+      "likely_benefit": "Catches shape mismatches that execution success alone does not reveal, reducing result_mismatch across all query types.",
+      "regression_risk": "If over-applied, the agent might discard a valid query because the exact column order differs from an unseen reference; checking semantic equivalence rather than literal naming should mitigate this.",
+      "preserve_behavior": "Continue using execute_sql for runtime validation; add a second check of requested output attributes before finalizing.",
+      "finding_id": "batch_004-F005",
+      "batch_id": "batch_004"
+    }
+  ]
+}

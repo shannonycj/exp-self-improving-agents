@@ -1,0 +1,582 @@
+{
+  "schema_version": "paired-comparison-v1",
+  "dataset_hash": "5572c7c7b2229684612d716194f16e135e8d4dc9e74102da224748574c0c24c1",
+  "question_count": 77,
+  "trace_hashes": {
+    "incumbent": "c782de7b80d87bb94b10e42695937e1f12b44fa30f9497af80076ad7705df6c5",
+    "challenger": "e793ed68a309a4d9c4840455b6f858a94ee1eee094ec2ba8293ad0abb843f19f"
+  },
+  "accuracy": {
+    "incumbent_correct": 45,
+    "challenger_correct": 64,
+    "incumbent": 0.5844155844155844,
+    "challenger": 0.8311688311688312,
+    "net_change": 0.24675324675324675
+  },
+  "paired_counts": {
+    "stable_correct": 41,
+    "regression": 4,
+    "recovery": 23,
+    "stable_wrong": 9
+  },
+  "paired_question_ids": {
+    "stable_correct": [
+      1,
+      4,
+      5,
+      8,
+      9,
+      12,
+      15,
+      23,
+      24,
+      31,
+      33,
+      34,
+      35,
+      39,
+      44,
+      48,
+      49,
+      50,
+      51,
+      52,
+      55,
+      63,
+      65,
+      66,
+      67,
+      69,
+      70,
+      72,
+      73,
+      74,
+      79,
+      82,
+      87,
+      90,
+      93,
+      95,
+      96,
+      99,
+      102,
+      103,
+      104
+    ],
+    "regression": [
+      26,
+      40,
+      46,
+      78
+    ],
+    "recovery": [
+      3,
+      10,
+      11,
+      16,
+      17,
+      18,
+      19,
+      20,
+      25,
+      28,
+      29,
+      32,
+      38,
+      45,
+      58,
+      60,
+      68,
+      75,
+      76,
+      81,
+      88,
+      89,
+      100
+    ],
+    "stable_wrong": [
+      2,
+      14,
+      30,
+      36,
+      59,
+      84,
+      85,
+      91,
+      101
+    ]
+  },
+  "rates": {
+    "regression_among_incumbent_correct": 0.08888888888888889,
+    "recovery_among_incumbent_wrong": 0.71875
+  },
+  "challenger_reason_counts": {
+    "result_match": 64,
+    "result_mismatch": 13
+  },
+  "exact_mcnemar_p_value": 0.000310748815536499,
+  "transitions": [
+    {
+      "question_id": 1,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 2,
+      "outcome": "stable_wrong",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 3,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 4,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 5,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 8,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 9,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 10,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 11,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 12,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 14,
+      "outcome": "stable_wrong",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 15,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 16,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 17,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 18,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 19,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 20,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 23,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 24,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 25,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 26,
+      "outcome": "regression",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 28,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 29,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 30,
+      "outcome": "stable_wrong",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 31,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 32,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 33,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 34,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 35,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 36,
+      "outcome": "stable_wrong",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 38,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 39,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 40,
+      "outcome": "regression",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 44,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 45,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 46,
+      "outcome": "regression",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 48,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 49,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 50,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 51,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 52,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 55,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 58,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 59,
+      "outcome": "stable_wrong",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 60,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 63,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 65,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 66,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 67,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 68,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 69,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 70,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 72,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 73,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 74,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 75,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 76,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 78,
+      "outcome": "regression",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 79,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 81,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 82,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 84,
+      "outcome": "stable_wrong",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 85,
+      "outcome": "stable_wrong",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 87,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 88,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 89,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 90,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 91,
+      "outcome": "stable_wrong",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 93,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 95,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 96,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 99,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 100,
+      "outcome": "recovery",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 101,
+      "outcome": "stable_wrong",
+      "incumbent_reason": "result_mismatch",
+      "challenger_reason": "result_mismatch"
+    },
+    {
+      "question_id": 102,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 103,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    },
+    {
+      "question_id": 104,
+      "outcome": "stable_correct",
+      "incumbent_reason": "result_match",
+      "challenger_reason": "result_match"
+    }
+  ]
+}

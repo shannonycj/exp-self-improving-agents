@@ -1,0 +1,15 @@
+{
+  "schema_version": "experiment-manifest-v1",
+  "protocol_version": "phase0-v1",
+  "tag": "phase1-s2-stratified-11",
+  "dataset_hash": "5572c7c7b2229684612d716194f16e135e8d4dc9e74102da224748574c0c24c1",
+  "evaluation_population": "all_77_fixed_questions",
+  "baseline_repeatability": {
+    "status": "unmeasured"
+  },
+  "resource_regimes": {
+    "equal_budget": "matched call and approximate input/output token budgets",
+    "operational": "intended real method budget"
+  },
+  "artifact_naming": "runs/<tag>/v<N>/<artifact>; treatment_id=<tag>/v<N>"
+}

@@ -1,17 +1,8 @@
-# Local benchmark inputs and generated experiment artifacts
-data/
-runs/
-*.jsonl
-*.sqlite
-*.sqlite3
+# Benchmark inputs, databases, traces, and experiment logs are versioned.
+# Ignore transient database sidecars and unreviewed bulk exports.
 *.sqlite-*
 *.sqlite3-*
-*.db
 *.db-*
-*.csv
-*.tsv
-*.parquet
-*.arrow
 *.zip
 *.tar
 *.gz
@@ -48,7 +39,6 @@ htmlcov/
 build/
 dist/
 .ipynb_checkpoints/
-*.log
 
 # Editor and operating-system state
 .vscode/

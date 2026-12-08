@@ -1,0 +1,181 @@
+{
+  "schema_version": "phase3-treatment-v1",
+  "protocol_version": "phase3-retrospective-v1",
+  "treatment_id": "h3",
+  "evidence_classes": [
+    "current_failure",
+    "regression",
+    "recovery",
+    "persistent_failure",
+    "stable_correct"
+  ],
+  "config": {
+    "batch_size": 8,
+    "stable_correct_sample_size": 8,
+    "stable_correct_seed": 29,
+    "max_concurrency": 4,
+    "max_findings_per_batch": 8,
+    "map_max_output_tokens": 32000,
+    "reducer_max_output_tokens": 32000,
+    "map_max_prompt_characters": 140000,
+    "reducer_max_prompt_characters": 220000,
+    "thinking": true,
+    "json_mode": true,
+    "retries": 0
+  },
+  "model": {
+    "identity": "deepseek-v4-flash",
+    "temperature": 0
+  },
+  "incumbent": {
+    "tag": "phase3-bsl77-v2-source",
+    "version": 0,
+    "sha256": "72507a13d458bcec2d47282d94934d87004093b6921ba78b7482f4d87aeccbfe",
+    "historical_identity": "reconstructed_bsl77_v2"
+  },
+  "source_traces": {
+    "previous_sha256": "aeef64e0d6ff201c44d5941c2898a7b5cf06a2259b40bb01ac6f7cd1166362b3",
+    "current_sha256": "ad1b067062b93aa2c72069e61623eec9549ca61301634ec6dd9efd927d9725d4"
+  },
+  "population_counts": {
+    "current_failure": 6,
+    "regression": 2,
+    "recovery": 8,
+    "persistent_failure": 4,
+    "stable_correct": 8
+  },
+  "batches": [
+    {
+      "batch_id": "batch_001",
+      "evidence_class": "current_failure",
+      "question_ids": [
+        2,
+        14,
+        32,
+        45,
+        81,
+        84
+      ]
+    },
+    {
+      "batch_id": "batch_002",
+      "evidence_class": "regression",
+      "question_ids": [
+        32,
+        45
+      ]
+    },
+    {
+      "batch_id": "batch_003",
+      "evidence_class": "recovery",
+      "question_ids": [
+        30,
+        40,
+        44,
+        68,
+        75,
+        78,
+        85,
+        91
+      ]
+    },
+    {
+      "batch_id": "batch_004",
+      "evidence_class": "persistent_failure",
+      "question_ids": [
+        2,
+        14,
+        81,
+        84
+      ]
+    },
+    {
+      "batch_id": "batch_005",
+      "evidence_class": "stable_correct",
+      "question_ids": [
+        1,
+        5,
+        17,
+        34,
+        65,
+        79,
+        100,
+        104
+      ]
+    }
+  ],
+  "prompt_hashes": {
+    "map": "e3e6628f6be1bb9dc8fe7bfd4e81398393cbab74e0bfdf50afe7a52ca71aed0e",
+    "reducer": "aebd2dde063bbf9dda499311449e5c31e2c4440855755b9af9049d37a7af5541"
+  },
+  "usage": {
+    "map": {
+      "input_tokens": 86060,
+      "output_tokens": 39454,
+      "total_tokens": 125514,
+      "model_calls": 5,
+      "latency_seconds": 320.328769,
+      "calls_with_missing_usage": 0,
+      "status": "measured"
+    },
+    "reducer": {
+      "input_tokens": 12642,
+      "output_tokens": 20134,
+      "total_tokens": 32776,
+      "model_calls": 1,
+      "latency_seconds": 137.053232,
+      "calls_with_missing_usage": 0,
+      "status": "measured"
+    },
+    "total": {
+      "status": "measured",
+      "input_tokens": 98702,
+      "output_tokens": 59588,
+      "total_tokens": 158290,
+      "model_calls": 6,
+      "latency_seconds": 457.382001,
+      "calls_with_missing_usage": 0
+    }
+  },
+  "status": "evaluated",
+  "finding_count": 23,
+  "proposal_sha256": "e2d128acdc816a9f07dfe8279d7d6abe0819db12903e7cf92dc844d3ebd6d644",
+  "reducer_decision_sha256": "37c8eff99d455ab21b2e345dc992effaf73ec44edb54f16ba22674d431107824",
+  "challenger_evaluation": {
+    "trace_sha256": "83eb9c0e48fe852cf8fe3451b46d121ce07e525256b971f81a0b437bfe98b1f4",
+    "harness": {
+      "tag": "phase3-h3-full",
+      "version": 1,
+      "sha256": "96bca14b6722ace0d6cd2423bd3e927d63ea630d62cb2fe2fd60ae3892393758"
+    },
+    "usage": {
+      "input_tokens": 1394386,
+      "output_tokens": 118188,
+      "total_tokens": 1512574,
+      "model_calls": 449,
+      "calls_missing_usage": 0,
+      "status": "measured",
+      "latency_seconds": 1005.243512,
+      "examples_evaluated_this_invocation": 77
+    },
+    "paired_report_sha256": "5c69b079a2b4e63a0fefadcddbfe6cdfcf0e2fec5c2d9bdc3fca58fa109af87f",
+    "accuracy": {
+      "incumbent_correct": 71,
+      "challenger_correct": 69,
+      "incumbent": 0.922077922077922,
+      "challenger": 0.8961038961038961,
+      "net_change": -0.025974025974025976
+    },
+    "paired_counts": {
+      "stable_correct": 67,
+      "regression": 4,
+      "recovery": 2,
+      "stable_wrong": 4
+    },
+    "rates": {
+      "regression_among_incumbent_correct": 0.056338028169014086,
+      "recovery_among_incumbent_wrong": 0.3333333333333333
+    },
+    "exact_mcnemar_p_value": 0.6875
+  }
+}

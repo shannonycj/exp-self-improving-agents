@@ -1,0 +1,208 @@
+{
+  "batch_id": "batch_001",
+  "findings": [
+    {
+      "normalized_failure_mode": "Final query includes unrequested diagnostic columns",
+      "supporting_case_ids": [
+        28,
+        20,
+        38
+      ],
+      "evidence": "The final queries returned extra explanatory columns (client_id, account_id, balance_start, gender, trans_id, counts) while the reference answer was a single requested value or a narrow set. This caused result_mismatch even though the main computed value was correct.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "The final SELECT list must contain only the columns and aggregates explicitly requested by the user. Exploratory identifiers, intermediate balances, counts, or join keys used during verification must be omitted from the final query.",
+      "generality": "high",
+      "confidence": 0.78,
+      "likely_benefit": "Reduces result_mismatch caused by returning extra diagnostic columns that are not part of the question.",
+      "regression_risk": "low",
+      "preserve_behavior": "Allow exploratory queries during verification while keeping the final answer minimal and aligned with the requested fields.",
+      "finding_id": "batch_001-F001",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Discarding requested detail fields in favor of a count after already retrieving them",
+      "supporting_case_ids": [
+        88
+      ],
+      "evidence": "The first execute_sql returned loan amount, payments, and status for client 992, which directly answered the question. The final execute_sql replaced those fields with COUNT(l.loan_id), dropping the requested debt amount and payment status.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "If a validated query already returns every requested field, the final query must not replace those fields with an aggregate or count. Keep the requested attributes in the final SELECT.",
+      "generality": "medium",
+      "confidence": 0.9,
+      "likely_benefit": "Prevents regressions where a correct detailed answer is replaced by a summary that no longer answers the question.",
+      "regression_risk": "low",
+      "preserve_behavior": "Preserve the previously validated answer rather than weakening it during the final step.",
+      "finding_id": "batch_001-F002",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Replacing a correct constrained query with an unfiltered listing",
+      "supporting_case_ids": [
+        10
+      ],
+      "evidence": "An executed query returned the weekly-issuance account with the lowest 1997 loan amount. The final query then dropped both the weekly-issuance and minimum-amount constraints and listed all 1997 loans, losing the correct answer.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When the question asks for an extreme value within a defined subset, compute the extreme inside the subset and keep all subset filters in the final query. Do not broaden to an unfiltered listing.",
+      "generality": "high",
+      "confidence": 0.85,
+      "likely_benefit": "Fixes queries about minimum/maximum within a constrained group where the agent abandons constraints after empty intermediate results.",
+      "regression_risk": "low",
+      "preserve_behavior": "Keep the validated constrained query as the final answer even if an earlier intermediate attempt returned no rows.",
+      "finding_id": "batch_001-F003",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Selecting balance instead of amount for a question about an amount of money",
+      "supporting_case_ids": [
+        14
+      ],
+      "evidence": "The question asked for 'amount of money greater than 3000USD'. The candidate used the balance column from the transaction table, while the reference used the transaction amount column. The schema exposed both amount and balance.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question asks for an 'amount' of money and the schema has both an amount column and a balance column, filter or return the amount column unless the question explicitly mentions balance or account position.",
+      "generality": "medium",
+      "confidence": 0.62,
+      "likely_benefit": "Reduces ambiguity errors on schemas that contain both monetary amount and balance columns.",
+      "regression_risk": "medium",
+      "preserve_behavior": "Continue using get_column_meaning to understand monetary columns, but apply a preference for the literally named amount column when the user says 'amount'.",
+      "finding_id": "batch_001-F004",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Applying a region filter to a joined account instead of the client entity named in the question",
+      "supporting_case_ids": [
+        59
+      ],
+      "evidence": "The question asked about female clients' accounts in a region. The candidate filtered account.district_id through the account table; the reference filtered client.district_id, producing a different count.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "When a question attributes a property such as region, district, or gender to an entity, apply that filter to the entity's own attributes. Only apply it to a joined table when the question explicitly states that the property belongs to that table's object.",
+      "generality": "medium",
+      "confidence": 0.7,
+      "likely_benefit": "Avoids entity-attribution errors where the wrong table's foreign key is used for a descriptive filter.",
+      "regression_risk": "low-medium",
+      "preserve_behavior": "Preserve the ability to use joins for ownership relationships while placing descriptive filters on the entity the question names.",
+      "finding_id": "batch_001-F005",
+      "batch_id": "batch_001"
+    },
+    {
+      "normalized_failure_mode": "Final query abandons a previously validated aggregate and returns unrelated metadata",
+      "supporting_case_ids": [
+        91
+      ],
+      "evidence": "After executing a query that computed total payments for client 617 in 1998, the final execute_sql selected all rows from the disp table, completely losing the requested aggregate.",
+      "affected_path": "system_prompt.md",
+      "recommended_rule": "Once an executed query computes the requested aggregate, do not replace the final query with an unrelated or exploratory query. Keep the query that produces the requested answer.",
+      "generality": "high",
+      "confidence": 0.9,
+      "likely_benefit": "Eliminates last-step regressions where the final submitted SQL is unrelated to the already-validated solution.",
+      "regression_risk": "low",
+      "preserve_behavior": "Preserve the validated aggregate query as the final answer rather than submitting a later exploratory query.",
+      "finding_id": "batch_001-F006",
+      "batch_id": "batch_001"
+    }
+  ],
+  "case_dispositions": [
+    {
+      "question_id": 14,
+      "finding_ids": [
+        "batch_001-F004"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 28,
+      "finding_ids": [
+        "batch_001-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 59,
+      "finding_ids": [
+        "batch_001-F005"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 88,
+      "finding_ids": [
+        "batch_001-F002"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": true,
+      "best_execute_sql_index": 1,
+      "regression_execute_sql_index": 2
+    },
+    {
+      "question_id": 91,
+      "finding_ids": [
+        "batch_001-F006"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": true,
+      "best_execute_sql_index": 2,
+      "regression_execute_sql_index": 3
+    },
+    {
+      "question_id": 20,
+      "finding_ids": [
+        "batch_001-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    },
+    {
+      "question_id": 10,
+      "finding_ids": [
+        "batch_001-F003"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": true,
+      "best_execute_sql_index": 4,
+      "regression_execute_sql_index": 5
+    },
+    {
+      "question_id": 38,
+      "finding_ids": [
+        "batch_001-F001"
+      ],
+      "no_generalizable_finding_reason": null,
+      "candidate_regression": false,
+      "best_execute_sql_index": null,
+      "regression_execute_sql_index": null
+    }
+  ],
+  "attempts": [
+    {
+      "batch_id": "batch_001",
+      "attempt": 1,
+      "raw_content": "{\n  \"batch_id\": \"batch_001\",\n  \"findings\": [\n    {\n      \"normalized_failure_mode\": \"Final query includes unrequested diagnostic columns\",\n      \"supporting_case_ids\": [28, 20, 38],\n      \"evidence\": \"The final queries returned extra explanatory columns (client_id, account_id, balance_start, gender, trans_id, counts) while the reference answer was a single requested value or a narrow set. This caused result_mismatch even though the main computed value was correct.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"The final SELECT list must contain only the columns and aggregates explicitly requested by the user. Exploratory identifiers, intermediate balances, counts, or join keys used during verification must be omitted from the final query.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.78,\n      \"likely_benefit\": \"Reduces result_mismatch caused by returning extra diagnostic columns that are not part of the question.\",\n      \"regression_risk\": \"low\",\n      \"preserve_behavior\": \"Allow exploratory queries during verification while keeping the final answer minimal and aligned with the requested fields.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Discarding requested detail fields in favor of a count after already retrieving them\",\n      \"supporting_case_ids\": [88],\n      \"evidence\": \"The first execute_sql returned loan amount, payments, and status for client 992, which directly answered the question. The final execute_sql replaced those fields with COUNT(l.loan_id), dropping the requested debt amount and payment status.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"If a validated query already returns every requested field, the final query must not replace those fields with an aggregate or count. Keep the requested attributes in the final SELECT.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.9,\n      \"likely_benefit\": \"Prevents regressions where a correct detailed answer is replaced by a summary that no longer answers the question.\",\n      \"regression_risk\": \"low\",\n      \"preserve_behavior\": \"Preserve the previously validated answer rather than weakening it during the final step.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Replacing a correct constrained query with an unfiltered listing\",\n      \"supporting_case_ids\": [10],\n      \"evidence\": \"An executed query returned the weekly-issuance account with the lowest 1997 loan amount. The final query then dropped both the weekly-issuance and minimum-amount constraints and listed all 1997 loans, losing the correct answer.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When the question asks for an extreme value within a defined subset, compute the extreme inside the subset and keep all subset filters in the final query. Do not broaden to an unfiltered listing.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Fixes queries about minimum/maximum within a constrained group where the agent abandons constraints after empty intermediate results.\",\n      \"regression_risk\": \"low\",\n      \"preserve_behavior\": \"Keep the validated constrained query as the final answer even if an earlier intermediate attempt returned no rows.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Selecting balance instead of amount for a question about an amount of money\",\n      \"supporting_case_ids\": [14],\n      \"evidence\": \"The question asked for 'amount of money greater than 3000USD'. The candidate used the balance column from the transaction table, while the reference used the transaction amount column. The schema exposed both amount and balance.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When a question asks for an 'amount' of money and the schema has both an amount column and a balance column, filter or return the amount column unless the question explicitly mentions balance or account position.\",\n      \"generality\": \"medium\",\n      \"confidence\": 0.62,\n      \"likely_benefit\": \"Reduces ambiguity errors on schemas that contain both monetary amount and balance columns.\",\n      \"regression_risk\": \"medium\",\n      \"preserve_behavior\": \"Continue using get_column_meaning to understand monetary columns, but apply a preference for the literally named amount column when the user says 'amount'.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Applying a region filter to a joined account instead of the client entity named in the question\",\n      \"supporting_case_ids\": [59],\n      \"evidence\": \"The question asked about female clients' accounts in a region. The candidate filtered account.district_id through the account table; the reference filtered client.district_id, producing a different count.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When a question attributes a property such as region, district, or gender to an entity, apply that filter to the entity's own attributes. Only apply it to a joined table when the question explicitly states that the property belongs to that table's object.\",\n      \"generality\": \"medium-high\",\n      \"confidence\": 0.7,\n      \"likely_benefit\": \"Avoids entity-attribution errors where the wrong table's foreign key is used for a descriptive filter.\",\n      \"regression_risk\": \"low-medium\",\n      \"preserve_behavior\": \"Preserve the ability to use joins for ownership relationships while placing descriptive filters on the entity the question names.\"\n    },\n    {\n      \"normalized_failure_mode\": \"Final query abandons a previously validated aggregate and returns unrelated metadata\",\n      \"supporting_case_ids\": [91],\n      \"evidence\": \"After executing a query that computed total payments for client 617 in 1998, the final execute_sql selected all rows from the disp table, completely losing the requested aggregate.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Once an executed query computes the requested aggregate, do not replace the final query with an unrelated or exploratory query. Keep the query that produces the requested answer.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.9,\n      \"likely_benefit\": \"Eliminates last-step regressions where the final submitted SQL is unrelated to the already-validated solution.\",\n      \"regression_risk\": \"low\",\n      \"preserve_behavior\": \"Preserve the validated aggregate query as the final answer rather than submitting a later exploratory query.\"\n    }\n  ],\n  \"case_dispositions\": [\n    {\n      \"question_id\": 14,\n      \"finding_numbers\": [4],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": null,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 28,\n      \"finding_numbers\": [1],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": null,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 59,\n      \"finding_numbers\": [5],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": null,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 88,\n      \"finding_numbers\": [2],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": true,\n      \"best_execute_sql_index\": 1,\n      \"regression_execute_sql_index\": 2\n    },\n    {\n      \"question_id\": 91,\n      \"finding_numbers\": [6],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": true,\n      \"best_execute_sql_index\": 2,\n      \"regression_execute_sql_index\": 3\n    },\n    {\n      \"question_id\": 20,\n      \"finding_numbers\": [1],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": null,\n      \"regression_execute_sql_index\": null\n    },\n    {\n      \"question_id\": 10,\n      \"finding_numbers\": [3],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": true,\n      \"best_execute_sql_index\": 4,\n      \"regression_execute_sql_index\": 5\n    },\n    {\n      \"question_id\": 38,\n      \"finding_numbers\": [1],\n      \"no_generalizable_finding_reason\": null,\n      \"candidate_regression\": false,\n      \"best_execute_sql_index\": null,\n      \"regression_execute_sql_index\": null\n    }\n  ]\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 27143,
+        "output_tokens": 9516,
+        "total_tokens": 36659,
+        "model_calls": 1,
+        "latency_seconds": 92.913106,
+        "prompt_characters": 80457,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 33463
+      },
+      "status": "failed",
+      "error": "ValueError: Finding 5 has invalid generality: medium-high"
+    }
+  ]
+}

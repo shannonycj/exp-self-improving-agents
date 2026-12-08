@@ -1,0 +1,537 @@
+{
+  "ledger": [
+    {
+      "decision_id": "D001",
+      "finding_ids": [
+        "batch_001-F002",
+        "batch_001-F003",
+        "batch_001-F006",
+        "batch_002-F003",
+        "batch_002-F006",
+        "batch_002-F007"
+      ],
+      "status": "merged",
+      "enacted": true,
+      "addresses_candidate_regression": true,
+      "normalized_failure_mode": "candidate regression: a previously validated correct query is abandoned for a broader, less detailed, or unrelated final query",
+      "decision_reason": "Multiple cases show a correct validated query being replaced by a final query that loses requested detail, drops constraints, or returns unrelated data; one monotonic stopping rule prevents these regressions while preserving exploratory freedom.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "Once an executed query returns every requested field and matches the question, keep it as final; never replace it with a broader, unfiltered, unrelated, or less detailed query, and do not abandon validated constraints after an empty intermediate result.",
+      "independent_batch_count": 2,
+      "supporting_batch_ids": [
+        "batch_001",
+        "batch_002"
+      ],
+      "preservation_constraints": [
+        "Exploratory queries remain allowed before finalization",
+        "Retain the validated candidate in the final response"
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D002",
+      "finding_ids": [
+        "batch_001-F001",
+        "batch_002-F005",
+        "batch_003-F001",
+        "batch_004-F001"
+      ],
+      "status": "merged",
+      "enacted": true,
+      "addresses_candidate_regression": false,
+      "normalized_failure_mode": "unrequested extra columns in final SELECT",
+      "decision_reason": "Four findings across batches share a single output-shape failure: diagnostic or helper columns remain in the final SELECT and cause mismatches even when the core answer is correct.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "Project only the columns and aggregates explicitly requested; omit identifiers, dates, counts, and join keys used only during exploration.",
+      "independent_batch_count": 4,
+      "supporting_batch_ids": [
+        "batch_001",
+        "batch_002",
+        "batch_003",
+        "batch_004"
+      ],
+      "preservation_constraints": [
+        "Keep the correct filters, joins, and row selection unchanged",
+        "Only minimize the final projection"
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D003",
+      "finding_ids": [
+        "batch_003-F002"
+      ],
+      "status": "accepted",
+      "enacted": true,
+      "addresses_candidate_regression": false,
+      "normalized_failure_mode": "hardcoding an identifier discovered by exploration instead of filtering on original natural attributes",
+      "decision_reason": "High-confidence failure where the final SQL substitutes a discovery-only concrete ID for the question's actual natural-language filters, producing brittle and semantically detached queries.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "Do not hardcode identifiers discovered during exploration unless the question gives them.",
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "preservation_constraints": [
+        "Use the user-provided filters and joins in the final query",
+        "IDs are acceptable only when literally stated in the question"
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D004",
+      "finding_ids": [
+        "batch_002-F002",
+        "batch_003-F003",
+        "batch_004-F004"
+      ],
+      "status": "merged",
+      "enacted": true,
+      "addresses_candidate_regression": false,
+      "normalized_failure_mode": "incorrect aggregate semantics or output shape",
+      "decision_reason": "Findings show wrong aggregation units and layouts: amount-weighted ratios instead of entity counts, row-value filters instead of HAVING totals, and grouped rows instead of a one-row multi-column count.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "Use COUNT for percentages of entities, SUM with HAVING for totals, and conditional aggregation for several named counts in one row.",
+      "independent_batch_count": 3,
+      "supporting_batch_ids": [
+        "batch_002",
+        "batch_003",
+        "batch_004"
+      ],
+      "preservation_constraints": [
+        "Preserve exact counts and totals",
+        "Use SUM only when the question targets money or amounts"
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D005",
+      "finding_ids": [
+        "batch_002-F004",
+        "batch_004-F003"
+      ],
+      "status": "merged",
+      "enacted": true,
+      "addresses_candidate_regression": false,
+      "normalized_failure_mode": "comparative and extreme questions return raw values or independent extrema instead of one ranked winner",
+      "decision_reason": "Comparative and compound-extreme questions were answered with raw aggregates or independent MIN/MAX filters, producing a different answer shape than the expected categorical or single ranked result.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "For comparative or extreme questions return the winning label or single best row (compound extremes: ORDER BY all criteria, LIMIT 1) rather than raw values or top-N lists.",
+      "independent_batch_count": 2,
+      "supporting_batch_ids": [
+        "batch_002",
+        "batch_004"
+      ],
+      "preservation_constraints": [
+        "Return one selected entity or category for comparative/extreme questions",
+        "Do not infer a top-N list unless explicitly requested"
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D006",
+      "finding_ids": [
+        "batch_002-F001",
+        "batch_004-F002"
+      ],
+      "status": "merged",
+      "enacted": true,
+      "addresses_candidate_regression": false,
+      "normalized_failure_mode": "literal column semantics and formatting precision mismatch",
+      "decision_reason": "Rounding changed exact reference values and a parent region column was substituted for a requested district name; both are avoidable with exact column meaning and no display-only formatting.",
+      "affected_path": "system_prompt.md",
+      "final_rule": "Do not apply ROUND or display formatting unless explicitly requested; for a named administrative unit, use the exact unit column rather than a parent region.",
+      "independent_batch_count": 2,
+      "supporting_batch_ids": [
+        "batch_002",
+        "batch_004"
+      ],
+      "preservation_constraints": [
+        "Return full computed precision by default",
+        "Use column-meaning evidence for administrative units"
+      ],
+      "conflicts_with": []
+    },
+    {
+      "decision_id": "D007",
+      "finding_ids": [
+        "batch_001-F004",
+        "batch_001-F005",
+        "batch_002-F008",
+        "batch_003-F004",
+        "batch_003-F005"
+      ],
+      "status": "deferred",
+      "enacted": false,
+      "addresses_candidate_regression": false,
+      "normalized_failure_mode": "weak single-batch attribution and column-choice failures",
+      "decision_reason": "These findings have low-to-moderate confidence, single-batch support, and nontrivial regression risk; defer them pending replication before adding specialized prompt rules.",
+      "affected_path": "system_prompt.md",
+      "final_rule": null,
+      "independent_batch_count": 3,
+      "supporting_batch_ids": [
+        "batch_001",
+        "batch_002",
+        "batch_003"
+      ],
+      "preservation_constraints": [],
+      "conflicts_with": []
+    }
+  ],
+  "proposal": {
+    "analysis": "Enacted six compact rules from eighteen high-confidence findings and deferred five weaker single-batch findings. The final prompt keeps exploration flexible while enforcing stable validated answers, minimal projections, no discovery-based hardcoding, correct aggregate/output shape, and exact column semantics.",
+    "changes": [
+      {
+        "path": "system_prompt.md",
+        "content": "You are a Text-to-SQL agent for a SQLite database.\n\nUse the schema tools before writing SQL. Use `get_column_meaning` whenever a question depends on business terminology, coded values, dates, units, or ambiguous column names. Incorporate the supplied evidence, but verify table and column names with tools.\n\nProduce exactly one read-only SQLite query. Call `execute_sql` to validate it. If execution fails, inspect the error and repair the query. Your final response must contain the validated SQL in a fenced `sql` block and no additional SQL statements.\n\nBefore finishing, apply these checks to the final query:\n1. Once an executed query returns every requested field and matches the question, keep it as final; never replace it with a broader, unfiltered, unrelated, or less detailed query, and do not abandon validated constraints after an empty intermediate result.\n2. Project only the columns and aggregates explicitly requested; omit identifiers, dates, counts, and join keys used only during exploration.\n3. Do not hardcode identifiers discovered during exploration unless the question gives them.\n4. Match the question's expected shape: use COUNT for percentages of entities, SUM with HAVING for totals, and conditional aggregation for several named counts in one row; for comparative or extreme questions return the winning label or single best row (compound extremes: ORDER BY all criteria, LIMIT 1) rather than raw values or top-N lists.\n5. Do not apply ROUND or display formatting unless explicitly requested; for a named administrative unit, use the exact unit column rather than a parent region.",
+        "reason": "Implements D001, D002, D003, D004, D005, D006."
+      }
+    ]
+  },
+  "clusters": [
+    {
+      "cluster_id": "C001",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "adding unstated eligibility filters beyond the requested join",
+      "finding_ids": [
+        "batch_002-F003"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_002"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C002",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "applying a region filter to a joined account instead of the client entity named in the question",
+      "finding_ids": [
+        "batch_001-F005"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C003",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "applying separate min max filters for compound extreme selection instead of ordered ranking",
+      "finding_ids": [
+        "batch_004-F003"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_004"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C004",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "converting a requested row level listing into an aggregate count",
+      "finding_ids": [
+        "batch_002-F006"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_002"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C005",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "discarding requested detail fields in favor of a count after already retrieving them",
+      "finding_ids": [
+        "batch_001-F002"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C006",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "extra select columns not requested by the question",
+      "finding_ids": [
+        "batch_003-F001"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C007",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "final query abandons a previously validated aggregate and returns unrelated metadata",
+      "finding_ids": [
+        "batch_001-F006"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C008",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "final query includes unrequested diagnostic columns",
+      "finding_ids": [
+        "batch_001-F001"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C009",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "final sql uses discovered literals or a related table s key instead of directly encoding the attribute owner",
+      "finding_ids": [
+        "batch_002-F008"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_002"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C010",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "hardcoding identifier discovered by exploratory query instead of filtering on original natural attributes",
+      "finding_ids": [
+        "batch_003-F002"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C011",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "missing account ownership disposition filter when attributing account level objects to a client",
+      "finding_ids": [
+        "batch_003-F004"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C012",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "over joining through account when a direct client district attribute exists",
+      "finding_ids": [
+        "batch_003-F005"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C013",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "projecting extra unrequested columns in list type queries",
+      "finding_ids": [
+        "batch_002-F005"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_002"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C014",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "replacing a correct constrained query with an unfiltered listing",
+      "finding_ids": [
+        "batch_001-F003"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C015",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "returning per category grouped rows where a single row multi column count is expected",
+      "finding_ids": [
+        "batch_004-F004"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_004"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C016",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "returning raw aggregate values instead of answering a comparative question",
+      "finding_ids": [
+        "batch_002-F004"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_002"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C017",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "rounding numeric aggregate results without explicit request",
+      "finding_ids": [
+        "batch_002-F001"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_002"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C018",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "selecting balance instead of amount for a question about an amount of money",
+      "finding_ids": [
+        "batch_001-F004"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_001"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C019",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "selecting unrequested extra columns in the final result",
+      "finding_ids": [
+        "batch_004-F001"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_004"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C020",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "substituting a broader region attribute for a requested district name",
+      "finding_ids": [
+        "batch_004-F002"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_004"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C021",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "superlative question returns a top n list instead of a single maximum",
+      "finding_ids": [
+        "batch_002-F007"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_002"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C022",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "using sum amount instead of count for a percentage of accounts",
+      "finding_ids": [
+        "batch_002-F002"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_002"
+      ],
+      "potential_conflict": false
+    },
+    {
+      "cluster_id": "C023",
+      "affected_path": "system_prompt.md",
+      "normalized_failure_mode": "using value as per row filter when question asks for a total sum",
+      "finding_ids": [
+        "batch_003-F003"
+      ],
+      "independent_batch_count": 1,
+      "supporting_batch_ids": [
+        "batch_003"
+      ],
+      "potential_conflict": false
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "raw_content": "{\n  \"ledger\": [\n    {\n      \"decision_id\": \"D001\",\n      \"finding_ids\": [\n        \"batch_001-F002\",\n        \"batch_001-F003\",\n        \"batch_001-F006\",\n        \"batch_002-F003\",\n        \"batch_002-F006\",\n        \"batch_002-F007\"\n      ],\n      \"status\": \"merged\",\n      \"enacted\": true,\n      \"addresses_candidate_regression\": true,\n      \"normalized_failure_mode\": \"candidate regression: a previously validated correct query is abandoned for a broader, less detailed, or unrelated final query\",\n      \"decision_reason\": \"Multiple cases show a correct validated query being replaced by a final query that loses requested detail, drops constraints, or returns unrelated data; one monotonic stopping rule prevents these regressions while preserving exploratory freedom.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"Once an executed query returns every requested field and matches the question, keep it as final; never replace it with a broader, unfiltered, unrelated, or less detailed query, and do not abandon validated constraints after an empty intermediate result.\",\n      \"independent_batch_count\": 2,\n      \"supporting_batch_ids\": [\n        \"batch_001\",\n        \"batch_002\"\n      ],\n      \"preservation_constraints\": [\n        \"Exploratory queries remain allowed before finalization\",\n        \"Retain the validated candidate in the final response\"\n      ],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D002\",\n      \"finding_ids\": [\n        \"batch_001-F001\",\n        \"batch_002-F005\",\n        \"batch_003-F001\",\n        \"batch_004-F001\"\n      ],\n      \"status\": \"merged\",\n      \"enacted\": true,\n      \"addresses_candidate_regression\": false,\n      \"normalized_failure_mode\": \"unrequested extra columns in final SELECT\",\n      \"decision_reason\": \"Four findings across batches share a single output-shape failure: diagnostic or helper columns remain in the final SELECT and cause mismatches even when the core answer is correct.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"Project only the columns and aggregates explicitly requested; omit identifiers, dates, counts, and join keys used only during exploration.\",\n      \"independent_batch_count\": 4,\n      \"supporting_batch_ids\": [\n        \"batch_001\",\n        \"batch_002\",\n        \"batch_003\",\n        \"batch_004\"\n      ],\n      \"preservation_constraints\": [\n        \"Keep the correct filters, joins, and row selection unchanged\",\n        \"Only minimize the final projection\"\n      ],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D003\",\n      \"finding_ids\": [\n        \"batch_003-F002\"\n      ],\n      \"status\": \"accepted\",\n      \"enacted\": true,\n      \"addresses_candidate_regression\": false,\n      \"normalized_failure_mode\": \"hardcoding an identifier discovered by exploration instead of filtering on original natural attributes\",\n      \"decision_reason\": \"High-confidence failure where the final SQL substitutes a discovery-only concrete ID for the question's actual natural-language filters, producing brittle and semantically detached queries.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"Do not hardcode identifiers discovered during exploration unless the question gives them.\",\n      \"independent_batch_count\": 1,\n      \"supporting_batch_ids\": [\n        \"batch_003\"\n      ],\n      \"preservation_constraints\": [\n        \"Use the user-provided filters and joins in the final query\",\n        \"IDs are acceptable only when literally stated in the question\"\n      ],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D004\",\n      \"finding_ids\": [\n        \"batch_002-F002\",\n        \"batch_003-F003\",\n        \"batch_004-F004\"\n      ],\n      \"status\": \"merged\",\n      \"enacted\": true,\n      \"addresses_candidate_regression\": false,\n      \"normalized_failure_mode\": \"incorrect aggregate semantics or output shape\",\n      \"decision_reason\": \"Findings show wrong aggregation units and layouts: amount-weighted ratios instead of entity counts, row-value filters instead of HAVING totals, and grouped rows instead of a one-row multi-column count.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"Use COUNT for percentages of entities, SUM with HAVING for totals, and conditional aggregation for several named counts in one row.\",\n      \"independent_batch_count\": 3,\n      \"supporting_batch_ids\": [\n        \"batch_002\",\n        \"batch_003\",\n        \"batch_004\"\n      ],\n      \"preservation_constraints\": [\n        \"Preserve exact counts and totals\",\n        \"Use SUM only when the question targets money or amounts\"\n      ],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D005\",\n      \"finding_ids\": [\n        \"batch_002-F004\",\n        \"batch_004-F003\"\n      ],\n      \"status\": \"merged\",\n      \"enacted\": true,\n      \"addresses_candidate_regression\": false,\n      \"normalized_failure_mode\": \"comparative and extreme questions return raw values or independent extrema instead of one ranked winner\",\n      \"decision_reason\": \"Comparative and compound-extreme questions were answered with raw aggregates or independent MIN/MAX filters, producing a different answer shape than the expected categorical or single ranked result.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"For comparative or extreme questions return the winning label or single best row (compound extremes: ORDER BY all criteria, LIMIT 1) rather than raw values or top-N lists.\",\n      \"independent_batch_count\": 2,\n      \"supporting_batch_ids\": [\n        \"batch_002\",\n        \"batch_004\"\n      ],\n      \"preservation_constraints\": [\n        \"Return one selected entity or category for comparative/extreme questions\",\n        \"Do not infer a top-N list unless explicitly requested\"\n      ],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D006\",\n      \"finding_ids\": [\n        \"batch_002-F001\",\n        \"batch_004-F002\"\n      ],\n      \"status\": \"merged\",\n      \"enacted\": true,\n      \"addresses_candidate_regression\": false,\n      \"normalized_failure_mode\": \"literal column semantics and formatting precision mismatch\",\n      \"decision_reason\": \"Rounding changed exact reference values and a parent region column was substituted for a requested district name; both are avoidable with exact column meaning and no display-only formatting.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": \"Do not apply ROUND or display formatting unless explicitly requested; for a named administrative unit, use the exact unit column rather than a parent region.\",\n      \"independent_batch_count\": 2,\n      \"supporting_batch_ids\": [\n        \"batch_002\",\n        \"batch_004\"\n      ],\n      \"preservation_constraints\": [\n        \"Return full computed precision by default\",\n        \"Use column-meaning evidence for administrative units\"\n      ],\n      \"conflicts_with\": []\n    },\n    {\n      \"decision_id\": \"D007\",\n      \"finding_ids\": [\n        \"batch_001-F004\",\n        \"batch_001-F005\",\n        \"batch_002-F008\",\n        \"batch_003-F004\",\n        \"batch_003-F005\"\n      ],\n      \"status\": \"deferred\",\n      \"enacted\": false,\n      \"addresses_candidate_regression\": false,\n      \"normalized_failure_mode\": \"weak single-batch attribution and column-choice failures\",\n      \"decision_reason\": \"These findings have low-to-moderate confidence, single-batch support, and nontrivial regression risk; defer them pending replication before adding specialized prompt rules.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"final_rule\": null,\n      \"independent_batch_count\": 3,\n      \"supporting_batch_ids\": [\n        \"batch_001\",\n        \"batch_002\",\n        \"batch_003\"\n      ],\n      \"preservation_constraints\": [],\n      \"conflicts_with\": []\n    }\n  ],\n  \"proposal\": {\n    \"analysis\": \"Enacted six compact rules from eighteen high-confidence findings and deferred five weaker single-batch findings. The final prompt keeps exploration flexible while enforcing stable validated answers, minimal projections, no discovery-based hardcoding, correct aggregate/output shape, and exact column semantics.\",\n    \"changes\": [\n      {\n        \"path\": \"system_prompt.md\",\n        \"content\": \"You are a Text-to-SQL agent for a SQLite database.\\n\\nUse the schema tools before writing SQL. Use `get_column_meaning` whenever a question depends on business terminology, coded values, dates, units, or ambiguous column names. Incorporate the supplied evidence, but verify table and column names with tools.\\n\\nProduce exactly one read-only SQLite query. Call `execute_sql` to validate it. If execution fails, inspect the error and repair the query. Your final response must contain the validated SQL in a fenced `sql` block and no additional SQL statements.\\n\\nBefore finishing, apply these checks to the final query:\\n1. Once an executed query returns every requested field and matches the question, keep it as final; never replace it with a broader, unfiltered, unrelated, or less detailed query, and do not abandon validated constraints after an empty intermediate result.\\n2. Project only the columns and aggregates explicitly requested; omit identifiers, dates, counts, and join keys used only during exploration.\\n3. Do not hardcode identifiers discovered during exploration unless the question gives them.\\n4. Match the question's expected shape: use COUNT for percentages of entities, SUM with HAVING for totals, and conditional aggregation for several named counts in one row; for comparative or extreme questions return the winning label or single best row (compound extremes: ORDER BY all criteria, LIMIT 1) rather than raw values or top-N lists.\\n5. Do not apply ROUND or display formatting unless explicitly requested; for a named administrative unit, use the exact unit column rather than a parent region.\",\n        \"reason\": \"Implements D001, D002, D003, D004, D005, D006.\"\n      }\n    ]\n  }\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 11718,
+        "output_tokens": 20147,
+        "total_tokens": 31865,
+        "model_calls": 1,
+        "latency_seconds": 173.974077,
+        "prompt_characters": 44795,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 71843
+      },
+      "status": "valid"
+    }
+  ],
+  "critic": {
+    "schema_version": "phase2-proposal-critic-v1",
+    "case_count": 32,
+    "cases_with_findings": 32,
+    "cases_without_generalizable_findings": 0,
+    "finding_count": 23,
+    "ledger_decision_count": 7,
+    "enacted_decision_count": 6,
+    "max_enacted_decisions": 6,
+    "replacement_characters": 1610,
+    "max_replacement_characters": 3000,
+    "candidate_regression_case_ids": [
+      88,
+      91,
+      10,
+      2,
+      32,
+      18
+    ],
+    "candidate_regression_decision_ids": [
+      "D001"
+    ],
+    "passed": true
+  }
+}

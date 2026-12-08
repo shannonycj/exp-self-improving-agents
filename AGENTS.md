@@ -7,18 +7,24 @@ from the local `recursive-self-improvement` working tree. See `docs/migration.md
 for provenance and `experiment_protocol/README.md` for phase status. Preserve
 historical snapshots and distinguish observed results from planned experiments.
 
-Publish source, tests, generic prompts, frozen protocols, and curated aggregate
-reports only. Keep raw questions, reference SQL, schema data, databases, model
-responses, execution traces, and credentials local. Never copy source Git history
-or stage ignored artifacts as part of routine updates. Inspect staged changes
-and clear notebook outputs before pushing. `config/.env.example` must contain
-placeholders only; real configuration belongs in ignored `config/.env`.
+Publish source, tests, prompts, protocols, reports, benchmark inputs, databases,
+and the complete experiment evidence under `runs/`, including agent traces,
+model responses, proposals, and logs. The owner explicitly requested publication
+of these assets after the initial migration. Credentials remain excluded.
+Never copy source Git history or stage credential files. Scan new traces/logs
+for secrets and inspect staged changes before pushing. Clear notebook outputs
+unless they are an explicitly reviewed research artifact. `config/.env.example`
+must contain placeholders only; real configuration belongs in ignored
+`config/.env`. Preserve archived evidence byte-for-byte and record asset hashes
+in `docs/assets_inventory.json` when updating the archive. All current assets
+use regular Git; reassess storage before adding larger or frequently changing
+database files.
 
 ## Purpose and Architecture
 
 This repository experiments with recursive self-improvement of an agent harness while holding `deepseek-v4-flash` fixed. The first task is BIRD-style Text-to-SQL. `text_to_sql.py` builds the LangChain agent; `harness.py` provides version management and four fixed tools; `evaluation.py` compares SQL execution results; `experiment.py` writes evaluated JSONL traces; `improve.py` reflects on failures; and `loop.py` repeats evaluation and improvement.
 
-The canonical harness lives in `plugins/v0/`. A tagged experiment copies it to `plugins/<tag>/v0/`; accepted reflections create immutable `v1/`, `v2/`, and later snapshots. Reflection may change only `system_prompt.md` and four descriptions under `tools/`. Keep model configuration in `llm.py`, benchmark metadata in `data/bird-*/`, databases in `data/sqlite_dbs/`, tests in `tests/`, and generated traces in ignored `runs/`.
+The canonical harness lives in `plugins/v0/`. A tagged experiment copies it to `plugins/<tag>/v0/`; accepted reflections create immutable `v1/`, `v2/`, and later snapshots. Reflection may change only `system_prompt.md` and four descriptions under `tools/`. Keep model configuration in `llm.py`, benchmark metadata in `data/bird-*/`, databases in `data/sqlite_dbs/`, tests in `tests/`, and versioned experiment evidence in `runs/`.
 
 ## Environment and Commands
 
@@ -44,4 +50,4 @@ Use pytest with `test_*.py` files and `test_*` functions. Mock model/network cal
 
 ## Commits, Pull Requests, and Security
 
-Use concise imperative Git commits, for example `Add harness snapshot versioning`. Pull requests should describe the hypothesis, tag, dataset slice, compared versions, before/after accuracy, and verification commands. Never commit `config/.env`, API keys, databases, raw datasets, or `runs/`. Inspect reflection proposals before committing a new harness snapshot.
+Use concise imperative Git commits, for example `Add harness snapshot versioning`. Pull requests should describe the hypothesis, tag, dataset slice, compared versions, before/after accuracy, and verification commands. Never commit `config/.env` or API keys. Benchmark inputs, databases, traces, and logs are intentionally published after credential review. Inspect reflection proposals before committing a new harness snapshot.

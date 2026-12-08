@@ -1,0 +1,8 @@
+{
+  "tag": "phase1-s0-first",
+  "incumbent": "phase0-baseline-a/v0",
+  "incumbent_harness_sha256": "b901185c7bc910618fd0d574653d007ede24aeff868fdad1703dfd8954e8ba15",
+  "proposal_sha256": "5889f66776fef309a0da4021a19b5d941bd6e99ec3b05f6bf436658c44c167a8",
+  "version": 1,
+  "effective_changes": true
+}

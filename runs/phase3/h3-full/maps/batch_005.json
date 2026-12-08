@@ -1,0 +1,145 @@
+{
+  "batch_id": "batch_005",
+  "findings": [
+    {
+      "recommended_rule": "Require the agent to resolve every coded value, date, unit, or ambiguous business term through the column-meaning tool before writing final SQL, and to let documented meanings plus supplied evidence determine filter values rather than domain assumptions.",
+      "preserve_behavior": "Agents always consult column meanings for opaque/coded columns and apply evidence mappings exactly in final filters.",
+      "evidence": "Across both harness versions, every correct query resolved coded or ambiguous terms (region name, gender code, salary column, card type, loan status, account frequency) through the column-meaning tool before finalizing filters, and applied evidence-specified codes exactly. v2 made this lookup more explicit and these cases remained result-match correct.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        1,
+        5,
+        65,
+        79,
+        104
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Removing or softening the lookup requirement may cause the model to infer codes from wording instead of schema evidence.",
+      "likely_benefit": "Prevents wrong code mappings and domain-assumption guesses for coded or ambiguous terms.",
+      "normalized_failure_mode": "coded or ambiguous values filtered without consulting column meanings or evidence",
+      "finding_id": "batch_005-F001",
+      "batch_id": "batch_005",
+      "causal_link": "v2 strengthened the column-meaning requirement and all sampled cases stayed correct; this is an observed association, not a proven cause.",
+      "preservation_constraint": "Future edits must keep the mandatory meaning-lookup step and the authority of documented meanings/evidence over domain assumptions.",
+      "transition_class": "stable_correct",
+      "causal_confidence": 0.65
+    },
+    {
+      "recommended_rule": "For any question asking for a single number (count, average, total), produce a direct aggregate query returning exactly one row and one column per requested value; never return a SELECT that only fetches a filter value or introduces extra grouping dimensions.",
+      "preserve_behavior": "All one-number questions return a single-row, single-column-per-value aggregate as the final answer.",
+      "evidence": "Count and average questions in both versions consistently produced a single aggregate value (COUNT(*) or AVG(amount)); no sampled case returned a filter-value lookup or grouped rows. v2 added explicit scalar-query guidance and the correct shape persisted.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        1,
+        5,
+        65,
+        104
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Without this rule, the model may emit exploratory/filter-value SELECTs or group by extra dimensions, changing row count and failing validation.",
+      "likely_benefit": "Keeps result shape aligned with the question and avoids false matches from lookup-only or over-grouped queries.",
+      "normalized_failure_mode": "one-number questions answered with non-scalar or lookup-only SQL",
+      "finding_id": "batch_005-F002",
+      "batch_id": "batch_005",
+      "causal_link": "v2 added explicit count/aggregate shape guidance; stable-correct cases remained correct, an observed association only.",
+      "preservation_constraint": "Future edits must preserve direct scalar aggregation for one-number questions.",
+      "transition_class": "stable_correct",
+      "causal_confidence": 0.6
+    },
+    {
+      "recommended_rule": "Select exactly the attributes the question asks for; for which/who/what/list questions return only the requested entity labels or ids, omitting counts, ranking values, and join columns; use DISTINCT only to eliminate duplicates introduced by required joins.",
+      "preserve_behavior": "Final SELECT lists contain only requested fields; list queries deduplicate entity ids when necessary.",
+      "evidence": "Entity/list questions selected only requested attributes in both versions: a district id, district and region, client ids, and an account id. v2's rule to select only requested fields and use DISTINCT to remove duplicates matched this behavior.",
+      "confidence": 0.85,
+      "generality": "high",
+      "supporting_case_ids": [
+        17,
+        34,
+        79,
+        100
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "If relaxed, the model may include extra identifiers or exploratory values, causing validation mismatches.",
+      "likely_benefit": "Prevents column-shape mismatches and duplicate-row false positives during strict result matching.",
+      "normalized_failure_mode": "extra output columns or join keys for entity/list questions",
+      "finding_id": "batch_005-F003",
+      "batch_id": "batch_005",
+      "causal_link": "v2 made field-selection rules more explicit; all sampled entity/list cases remained result-match, an observed association only.",
+      "preservation_constraint": "Future edits must retain exact-output projection and DISTINCT-for-duplicates behavior.",
+      "transition_class": "stable_correct",
+      "causal_confidence": 0.6
+    },
+    {
+      "recommended_rule": "Join only tables required by the question's filters or output fields; when a client-account relationship is needed, use the schema's relationship table, and select a relationship subtype only when evidence or column meanings explicitly define it.",
+      "preserve_behavior": "Final SQL uses a minimal join set and applies relationship filters only when evidence/column meaning defines them.",
+      "evidence": "Every correct query joined only tables required by filters/outputs. Client-card relationship was routed through the client-account relationship table, and a relationship-subtype filter was applied only when evidence explicitly mapped eligibility to that subtype (case 65), not from generic wording.",
+      "confidence": 0.75,
+      "generality": "high",
+      "supporting_case_ids": [
+        1,
+        5,
+        17,
+        34,
+        65,
+        79,
+        100,
+        104
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "Over-joining or adding relationship-subtype filters without evidence can duplicate rows or drop valid rows.",
+      "likely_benefit": "Avoids fan-out and row-count inflation while still supporting correct many-to-many paths.",
+      "normalized_failure_mode": "unnecessary joins or wrong relationship subtype filters",
+      "finding_id": "batch_005-F004",
+      "batch_id": "batch_005",
+      "causal_link": "v2 added join-minimization and relationship-grain guidance; sampled cases remained correct, an observed association not proof.",
+      "preservation_constraint": "Future edits must keep the minimal-join principle and evidence-driven relationship filtering.",
+      "transition_class": "stable_correct",
+      "causal_confidence": 0.55
+    },
+    {
+      "recommended_rule": "When selecting an entity by an extreme value (min/max/earliest/latest), apply the complete population filters both in the outer query and in any extreme-value subquery, or use ORDER BY on the fully filtered population with LIMIT 1(n); return only the requested entity.",
+      "preserve_behavior": "The extreme entity is always computed within exactly the same filtered population as the question.",
+      "evidence": "Case 100 selected the lowest loan amount among loans with duration greater than 24 months and accounts opened before 1997. Both versions returned the correct single account_id, but the current SQL's MIN subquery omitted the account-date filter and still matched only because data was unique, which is fragile.",
+      "confidence": 0.7,
+      "generality": "high",
+      "supporting_case_ids": [
+        100
+      ],
+      "affected_path": "system_prompt.md",
+      "regression_risk": "A subquery that omits outer filters can select an extreme from a broader set and become wrong if data changes.",
+      "likely_benefit": "Makes extreme-value queries robust across data distributions instead of correct by coincidence.",
+      "normalized_failure_mode": "extreme-entity selection with incomplete filter scope",
+      "finding_id": "batch_005-F005",
+      "batch_id": "batch_005",
+      "causal_link": "v2 added ORDER BY/LIMIT guidance for extreme questions; the case remained correct although v2 used a non-equivalent subquery, so the outcome is an observed association, not proof the rule caused it.",
+      "preservation_constraint": "Future edits must require extreme-value selection to be scoped to all question filters.",
+      "transition_class": "stable_correct",
+      "causal_confidence": 0.5
+    }
+  ],
+  "evidence_class": "stable_correct",
+  "attempts": [
+    {
+      "batch_id": "batch_005",
+      "attempt": 1,
+      "raw_content": "{\n  \"batch_id\": \"batch_005\",\n  \"evidence_class\": \"stable_correct\",\n  \"findings\": [\n    {\n      \"normalized_failure_mode\": \"coded or ambiguous values filtered without consulting column meanings or evidence\",\n      \"supporting_case_ids\": [1, 5, 65, 79, 104],\n      \"evidence\": \"Across both harness versions, every correct query resolved coded or ambiguous terms (region name, gender code, salary column, card type, loan status, account frequency) through the column-meaning tool before finalizing filters, and applied evidence-specified codes exactly. v2 made this lookup more explicit and these cases remained result-match correct.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Require the agent to resolve every coded value, date, unit, or ambiguous business term through the column-meaning tool before writing final SQL, and to let documented meanings plus supplied evidence determine filter values rather than domain assumptions.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Prevents wrong code mappings and domain-assumption guesses for coded or ambiguous terms.\",\n      \"regression_risk\": \"Removing or softening the lookup requirement may cause the model to infer codes from wording instead of schema evidence.\",\n      \"preserve_behavior\": \"Agents always consult column meanings for opaque/coded columns and apply evidence mappings exactly in final filters.\",\n      \"transition_class\": \"stable_correct\",\n      \"causal_link\": \"v2 strengthened the column-meaning requirement and all sampled cases stayed correct; this is an observed association, not a proven cause.\",\n      \"causal_confidence\": 0.65,\n      \"preservation_constraint\": \"Future edits must keep the mandatory meaning-lookup step and the authority of documented meanings/evidence over domain assumptions.\"\n    },\n    {\n      \"normalized_failure_mode\": \"one-number questions answered with non-scalar or lookup-only SQL\",\n      \"supporting_case_ids\": [1, 5, 65, 104],\n      \"evidence\": \"Count and average questions in both versions consistently produced a single aggregate value (COUNT(*) or AVG(amount)); no sampled case returned a filter-value lookup or grouped rows. v2 added explicit scalar-query guidance and the correct shape persisted.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"For any question asking for a single number (count, average, total), produce a direct aggregate query returning exactly one row and one column per requested value; never return a SELECT that only fetches a filter value or introduces extra grouping dimensions.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Keeps result shape aligned with the question and avoids false matches from lookup-only or over-grouped queries.\",\n      \"regression_risk\": \"Without this rule, the model may emit exploratory/filter-value SELECTs or group by extra dimensions, changing row count and failing validation.\",\n      \"preserve_behavior\": \"All one-number questions return a single-row, single-column-per-value aggregate as the final answer.\",\n      \"transition_class\": \"stable_correct\",\n      \"causal_link\": \"v2 added explicit count/aggregate shape guidance; stable-correct cases remained correct, an observed association only.\",\n      \"causal_confidence\": 0.6,\n      \"preservation_constraint\": \"Future edits must preserve direct scalar aggregation for one-number questions.\"\n    },\n    {\n      \"normalized_failure_mode\": \"extra output columns or join keys for entity/list questions\",\n      \"supporting_case_ids\": [17, 34, 79, 100],\n      \"evidence\": \"Entity/list questions selected only requested attributes in both versions: a district id, district and region, client ids, and an account id. v2's rule to select only requested fields and use DISTINCT to remove duplicates matched this behavior.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Select exactly the attributes the question asks for; for which/who/what/list questions return only the requested entity labels or ids, omitting counts, ranking values, and join columns; use DISTINCT only to eliminate duplicates introduced by required joins.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.85,\n      \"likely_benefit\": \"Prevents column-shape mismatches and duplicate-row false positives during strict result matching.\",\n      \"regression_risk\": \"If relaxed, the model may include extra identifiers or exploratory values, causing validation mismatches.\",\n      \"preserve_behavior\": \"Final SELECT lists contain only requested fields; list queries deduplicate entity ids when necessary.\",\n      \"transition_class\": \"stable_correct\",\n      \"causal_link\": \"v2 made field-selection rules more explicit; all sampled entity/list cases remained result-match, an observed association only.\",\n      \"causal_confidence\": 0.6,\n      \"preservation_constraint\": \"Future edits must retain exact-output projection and DISTINCT-for-duplicates behavior.\"\n    },\n    {\n      \"normalized_failure_mode\": \"unnecessary joins or wrong relationship subtype filters\",\n      \"supporting_case_ids\": [1, 5, 17, 34, 65, 79, 100, 104],\n      \"evidence\": \"Every correct query joined only tables required by filters/outputs. Client-card relationship was routed through the client-account relationship table, and a relationship-subtype filter was applied only when evidence explicitly mapped eligibility to that subtype (case 65), not from generic wording.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"Join only tables required by the question's filters or output fields; when a client-account relationship is needed, use the schema's relationship table, and select a relationship subtype only when evidence or column meanings explicitly define it.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.75,\n      \"likely_benefit\": \"Avoids fan-out and row-count inflation while still supporting correct many-to-many paths.\",\n      \"regression_risk\": \"Over-joining or adding relationship-subtype filters without evidence can duplicate rows or drop valid rows.\",\n      \"preserve_behavior\": \"Final SQL uses a minimal join set and applies relationship filters only when evidence/column meaning defines them.\",\n      \"transition_class\": \"stable_correct\",\n      \"causal_link\": \"v2 added join-minimization and relationship-grain guidance; sampled cases remained correct, an observed association not proof.\",\n      \"causal_confidence\": 0.55,\n      \"preservation_constraint\": \"Future edits must keep the minimal-join principle and evidence-driven relationship filtering.\"\n    },\n    {\n      \"normalized_failure_mode\": \"extreme-entity selection with incomplete filter scope\",\n      \"supporting_case_ids\": [100],\n      \"evidence\": \"Case 100 selected the lowest loan amount among loans with duration greater than 24 months and accounts opened before 1997. Both versions returned the correct single account_id, but the current SQL's MIN subquery omitted the account-date filter and still matched only because data was unique, which is fragile.\",\n      \"affected_path\": \"system_prompt.md\",\n      \"recommended_rule\": \"When selecting an entity by an extreme value (min/max/earliest/latest), apply the complete population filters both in the outer query and in any extreme-value subquery, or use ORDER BY on the fully filtered population with LIMIT 1(n); return only the requested entity.\",\n      \"generality\": \"high\",\n      \"confidence\": 0.7,\n      \"likely_benefit\": \"Makes extreme-value queries robust across data distributions instead of correct by coincidence.\",\n      \"regression_risk\": \"A subquery that omits outer filters can select an extreme from a broader set and become wrong if data changes.\",\n      \"preserve_behavior\": \"The extreme entity is always computed within exactly the same filtered population as the question.\",\n      \"transition_class\": \"stable_correct\",\n      \"causal_link\": \"v2 added ORDER BY/LIMIT guidance for extreme questions; the case remained correct although v2 used a non-equivalent subquery, so the outcome is an observed association, not proof the rule caused it.\",\n      \"causal_confidence\": 0.5,\n      \"preservation_constraint\": \"Future edits must require extreme-value selection to be scoped to all question filters.\"\n    }\n  ]\n}",
+      "usage": {
+        "status": "measured",
+        "input_tokens": 20579,
+        "output_tokens": 9286,
+        "total_tokens": 29865,
+        "model_calls": 1,
+        "latency_seconds": 77.187294,
+        "prompt_characters": 84815,
+        "max_output_tokens": 32000,
+        "thinking": true,
+        "json_mode": true,
+        "finish_reason": "stop",
+        "reasoning_content_characters": 33924
+      },
+      "status": "valid"
+    }
+  ]
+}

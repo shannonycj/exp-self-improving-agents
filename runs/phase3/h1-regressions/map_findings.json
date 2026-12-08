@@ -1,0 +1,184 @@
+{
+  "findings": [
+    {
+      "evidence": "Predicted query joined loan and filtered status IN ('A','C') because the question said 'eligible for loans'; reference counted accounts in the region without any status filter. The column meaning only documented status meanings, not eligibility.",
+      "generality": "high",
+      "likely_benefit": "Avoids inventing filters from undefined domain terms such as eligible.",
+      "recommended_rule": "Do not treat a coded status or loan presence as an eligibility predicate unless the column meaning or question evidence explicitly states which codes mean eligible. If 'eligible' is not defined, preserve the full population implied by the question filters.",
+      "preserve_behavior": "Continue honoring explicit code mappings when column meanings define them.",
+      "normalized_failure_mode": "unjustified eligibility filter from loan status codes",
+      "regression_risk": "May under-apply legitimate status filters when eligibility is explicitly defined in the schema.",
+      "supporting_case_ids": [
+        2
+      ],
+      "confidence": 0.8,
+      "affected_path": "system_prompt.md",
+      "finding_id": "batch_001-F001",
+      "batch_id": "batch_001",
+      "causal_link": "Model applied the phrase 'eligible for loans' by selecting status codes from a domain assumption, producing fewer rows than the reference.",
+      "preservation_constraint": "Future edits must not forbid status filters that are explicitly grounded by column meanings; they should only suppress invented eligibility filters.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.7
+    },
+    {
+      "evidence": "Predicted used the latest transaction balance greater than 3000 to identify accounts owning money; reference counted accounts with any transaction amount greater than 3000. The question did not say balance or current balance.",
+      "generality": "high",
+      "likely_benefit": "Aligns with benchmark amount semantics and avoids over-engineering current balance queries.",
+      "recommended_rule": "When a question says an account has or owns an amount and does not mention balance or current balance, apply the predicate to the transaction amount column, not to a running balance or latest-state window. When 'different accounts' is requested, return DISTINCT account identifiers.",
+      "preserve_behavior": "Still use the balance column when the question explicitly asks for balance or current balance.",
+      "normalized_failure_mode": "latest-balance interpretation for amount-owned filter",
+      "regression_risk": "If a future question explicitly asks for current balance, an overly aggressive rule could suppress balance usage.",
+      "supporting_case_ids": [
+        14
+      ],
+      "confidence": 0.75,
+      "affected_path": "system_prompt.md",
+      "finding_id": "batch_001-F002",
+      "batch_id": "batch_001",
+      "causal_link": "The prompt's amount-vs-balance preference was not followed; the model chose balance and a latest-state construct.",
+      "preservation_constraint": "Preserve explicit balance requests while stopping automatic balance use for 'owns amount' phrasing.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.75
+    },
+    {
+      "evidence": "Predicted returned client_id and applied disp.type='OWNER' because evidence said account holder is the person who owns the account; reference returned only account_id and frequency without joining client or disp.",
+      "generality": "medium",
+      "likely_benefit": "Reduces extra columns and joins that cause result-shape mismatches.",
+      "recommended_rule": "When the requested output is account attributes such as account ID or frequency, return only those attributes. Do not add client IDs or disposition-type filters based on the phrase 'account holder' or evidence restating that a holder is a person; link through dispositions only when the question actually filters on or requests client information.",
+      "preserve_behavior": "When the question explicitly asks for client or person attributes, keep joining client and returning client data.",
+      "normalized_failure_mode": "extra client identifier and owner filter for account-only output",
+      "regression_risk": "Could omit client IDs in cases where the intended meaning of 'account holders' is literally the clients.",
+      "supporting_case_ids": [
+        32
+      ],
+      "confidence": 0.65,
+      "affected_path": "system_prompt.md",
+      "finding_id": "batch_001-F003",
+      "batch_id": "batch_001",
+      "causal_link": "The evidence paraphrase steered the model toward person semantics, adding an extra column not present in the reference.",
+      "preservation_constraint": "Do not lose the ability to return client attributes when explicitly requested.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.65
+    },
+    {
+      "evidence": "Predicted selected a region as branch_location and the district name; reference returned the district identifier and district name for the highest 1996 unemployment. No evidence maps the region to branch location.",
+      "generality": "high",
+      "likely_benefit": "Returns exact entity fields and the correct top-1 result.",
+      "recommended_rule": "For highest or lowest entity questions, ORDER BY the ranking metric with a deterministic tiebreaker and LIMIT 1; return the entity's own identifier and requested descriptive attributes. Do not relabel a broader geographic category as the branch location unless schema evidence explicitly identifies it as such.",
+      "preserve_behavior": "When column meanings explicitly identify a column as branch location, allow that mapping.",
+      "normalized_failure_mode": "mapping branch location to a broader region for top district query",
+      "regression_risk": "If a dataset legitimately calls a region column 'branch location', this rule could suppress a valid mapping.",
+      "supporting_case_ids": [
+        45
+      ],
+      "confidence": 0.8,
+      "affected_path": "system_prompt.md",
+      "finding_id": "batch_001-F004",
+      "batch_id": "batch_001",
+      "causal_link": "The model inferred branch location from a region column despite no such mapping and selected an extra unspecified attribute.",
+      "preservation_constraint": "Keep ORDER BY/LIMIT top-1 semantics and exact output fields while allowing explicit schema-based mappings.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.7
+    },
+    {
+      "evidence": "Predicted joined loan to disp and client without a disposition type filter for male clients; reference filtered on the owner disposition. Omitting the disposition type caused a different growth-rate total.",
+      "generality": "medium",
+      "likely_benefit": "Prevents non-owner dispositions from misattributing loans to the wrong client.",
+      "recommended_rule": "When aggregating client-attributed monetary facts through a client-account link and the question filters on a client attribute such as gender, use the owner disposition as the account-holder grain unless the question explicitly asks about all dispositions. Do not add an owner disposition when the output or filter is account-level only.",
+      "preserve_behavior": "Preserve account-only queries not adding owner filters, and preserve the ability to use all dispositions when explicitly requested.",
+      "normalized_failure_mode": "missing owner disposition in client-gender loan aggregation",
+      "regression_risk": "Different benchmark semantics may expect all dispositions for some client-filtered questions.",
+      "supporting_case_ids": [
+        81
+      ],
+      "confidence": 0.7,
+      "affected_path": "system_prompt.md",
+      "finding_id": "batch_001-F005",
+      "batch_id": "batch_001",
+      "causal_link": "The current prompt's blanket instruction not to add an owner filter for 'client' caused omission; the reference's owner grain produced a different result.",
+      "preservation_constraint": "Future edits must keep account-level queries free of owner filters while allowing the owner grain for client-attributed aggregates.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.7
+    },
+    {
+      "evidence": "Predicted returned one COUNT for disposition rows where type was owner or non-owner; reference returned separate counts for owner and non-owner dispositions.",
+      "generality": "high",
+      "likely_benefit": "Resolves the multiple-counts pattern reliably across similar questions.",
+      "recommended_rule": "When a question asks how many of two named categories exist, return one row with a separate count column per category. Do not collapse both categories into a single COUNT unless the question explicitly asks for the total across categories.",
+      "preserve_behavior": "Keep returning a single total when the question uses wording like 'total number of X and Y' or 'combined'.",
+      "normalized_failure_mode": "collapsing per-category counts into a combined total",
+      "regression_risk": "Could force separate columns in questions that intend a combined total despite using 'and'.",
+      "supporting_case_ids": [
+        84
+      ],
+      "confidence": 0.9,
+      "affected_path": "system_prompt.md",
+      "finding_id": "batch_001-F006",
+      "batch_id": "batch_001",
+      "causal_link": "The model read 'how many owner and non-owner dispositions' as one combined count instead of two per-category counts.",
+      "preservation_constraint": "Preserve support for explicit combined totals while making per-category count columns the default for named categories.",
+      "transition_class": "current_failure",
+      "causal_confidence": 0.9
+    },
+    {
+      "evidence": "A previously reference-matching two-column result (account_id, frequency) became a three-column result (client_id, account_id, frequency) after v2 added the instruction 'For which/who/what questions, return exactly the entity label/id ...' to system_prompt.md. The row count was unchanged, so the regression was purely the addition of client_id.",
+      "generality": "high",
+      "likely_benefit": "Prevents over-inclusion of referent entity IDs and preserves exact output-column matching for mixed who/list questions.",
+      "recommended_rule": "If a question explicitly lists the output attributes to return, treat that list as exhaustive and do not add an identifier for an entity introduced by a who/which/what subordinate clause, even when evidence defines that entity.",
+      "preserve_behavior": "Return exactly the fields the question asks for, with no exploratory IDs or context columns.",
+      "normalized_failure_mode": "extra identifier for who-referent despite explicit output list",
+      "regression_risk": "Could suppress genuinely requested identifiers in pure entity questions if the rule is applied without detecting an explicit output list.",
+      "supporting_case_ids": [
+        32
+      ],
+      "confidence": 0.75,
+      "affected_path": "system_prompt.md",
+      "finding_id": "batch_002-F001",
+      "batch_id": "batch_002",
+      "causal_link": "Observed association: the identical query shape plus added client_id appeared only after the entity-label/id directive was introduced in v2.",
+      "preservation_constraint": "When the question enumerates output fields, that enumeration is exhaustive; a who/what clause does not expand the output schema.",
+      "transition_class": "regression",
+      "causal_confidence": 0.6
+    },
+    {
+      "evidence": "For a 'branch location and district name' output, v1 selected the canonical district identifier (aliased as branch_location) and matched the reference. v2, after strengthening the 'list ... output exactly the listed attributes' and 'let column meanings determine semantics' guidance, selected a descriptive region column instead; row count and ordering stayed identical, making the failure a column-selection mismatch.",
+      "generality": "medium",
+      "likely_benefit": "Reduces replacement of identifier outputs with semantically evocative descriptive columns in alias-style list questions.",
+      "recommended_rule": "When a requested output label is an alias rather than a literal column name and multiple columns plausibly match it, resolve the label using the entity grain implied by the question and the evidence; prefer the canonical identifier for that entity over a descriptively similar column unless evidence or column meaning explicitly identifies the descriptive column as the intended output.",
+      "preserve_behavior": "Output each requested attribute using the column that the data model uses for that entity's identifier or grain.",
+      "normalized_failure_mode": "ambiguous output label mapped to descriptive column instead of canonical identifier",
+      "regression_risk": "Could make the model too conservative about using descriptive columns when the question actually wants the descriptive value; mitigated by evidence and column meaning.",
+      "supporting_case_ids": [
+        45
+      ],
+      "confidence": 0.65,
+      "affected_path": "system_prompt.md",
+      "finding_id": "batch_002-F002",
+      "batch_id": "batch_002",
+      "causal_link": "Observed association: output switched from canonical identifier to descriptive region column in the same transition that added stricter exact-list and column-meaning-first wording.",
+      "preservation_constraint": "Alias resolution for list outputs must not rely on surface semantic similarity alone; it must be checked against question grain and evidence before execution.",
+      "transition_class": "regression",
+      "causal_confidence": 0.5
+    },
+    {
+      "evidence": "v2 inserted guidance that a natural-language term such as 'account holder' is not a synonym for the owner relation unless the word 'owner' is explicitly used, while the case evidence states 'Accounts holder refers to the person who own this account.' In the v2 run the model output a client-level identifier for the account-holder question, suggesting the contradictory synonym guidance disrupted the owner/account-holder mapping.",
+      "generality": "medium",
+      "likely_benefit": "Prevents evidence-based term mappings from being overridden by blanket semantic rules, reducing incorrect owner/eligibility filters and entity selection.",
+      "recommended_rule": "Do not hard-code that a natural-language term is not a synonym for a schema relation when the supplied evidence explicitly defines that term as that relation; explicit evidence should override default synonymy guidance.",
+      "preserve_behavior": "Follow evidence-supplied definitions for business terms such as account holder/owner when choosing joins, filters, and output fields.",
+      "normalized_failure_mode": "hard-coded non-synonym rule contradicts evidence-defined term mapping",
+      "regression_risk": "Could open the door to applying owner/eligibility filters for casual terms without evidence; the rule should apply only when evidence explicitly maps the term.",
+      "supporting_case_ids": [
+        32
+      ],
+      "confidence": 0.5,
+      "affected_path": "system_prompt.md",
+      "finding_id": "batch_002-F003",
+      "batch_id": "batch_002",
+      "causal_link": "Observed association: the v2 transition added a blanket non-synonym rule that conflicts with the given evidence; the same transition produced a client-related output column for the account-holder question.",
+      "preservation_constraint": "When evidence explicitly equates a term with a schema relation, the prompt must not instruct the model to treat them as unrelated.",
+      "transition_class": "regression",
+      "causal_confidence": 0.4
+    }
+  ]
+}
